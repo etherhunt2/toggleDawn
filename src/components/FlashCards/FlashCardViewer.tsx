@@ -546,7 +546,7 @@ export const FlashCardViewer: React.FC<FlashCardViewerProps> = ({ bookOptions })
       {cards.length > 0 && (
         <div
           ref={progressRef}
-          className="relative z-20 border-t border-[#00f0ff]/10 bg-black/40 backdrop-blur-xl"
+          className="relative z-20 border-t border-[#00f0ff]/10 bg-black/40 backdrop-blur-xl pb-20"
         >
           <div className="max-w-5xl mx-auto px-4 py-3">
             <div className="flex items-center justify-between mb-2">

@@ -7,15 +7,10 @@ import { QuickActions } from './QuickActions'
 import { QuickInputRow } from './QuickInputRow'
 import { AnalyticsChart } from './AnalyticsChart'
 import { SummaryCards } from './SummaryCards'
-import { BottomNav } from './BottomNav'
-import { DashboardModals } from './Modals'
 import { ScheduleView } from './ScheduleView'
-import { DopamineReward } from './DopamineReward'
-import { CameraCaptureModal } from './CameraCaptureModal'
-import { TestEntryForm } from './TestEntryForm'
-import { TimeLogForm } from './TimeLogForm'
 import { PieChartComponent } from './PieChart'
 import { FlashCardWidget } from './FlashCardWidget'
+import { GoogleTasksWidget } from './GoogleTasksWidget'
 import { DashboardSearchTerminal } from './DashboardSearchTerminal'
 import { OpsTimerManageModal } from './OpsTimer/OpsTimerManageModal'
 import { PomodoroRatingPrompt } from './OpsTimer/PomodoroRatingPrompt'
@@ -26,10 +21,9 @@ import {
   useNotesStore,
   useTimeLogStore,
   useTestScoreStore,
-  useMissionStore,
-  useHabitStore,
   useScheduleStore,
   useOpsTimerStore,
+  useDashboardUIStore,
 } from '@/stores'
 
 export interface DashboardProps {
@@ -37,24 +31,41 @@ export interface DashboardProps {
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({ initialData }) => {
-  const [searchQuery, setSearchQuery] = useState('')
-  const [activeTab, setActiveTab] = useState<'home' | 'study' | 'schedule' | 'profile'>('home')
-  const [activeModal, setActiveModal] = useState<
-    'capture' | 'camera' | 'goal' | 'note' | 'habit' | 'time' | 'profile' | null
-  >(null)
-  const [dopamine, setDopamine] = useState<{ message: string; points: number } | null>(null)
+  const activeTab = useDashboardUIStore((s) => s.activeTab)
+  const setActiveTab = useDashboardUIStore((s) => s.setActiveTab)
+  const setActiveModal = useDashboardUIStore((s) => s.setActiveModal)
+  const triggerReward = useDashboardUIStore((s) => s.triggerReward)
+  const setRelationOptions = useDashboardUIStore((s) => s.setRelationOptions)
+  const setUserPreferences = useDashboardUIStore((s) => s.setUserPreferences)
+  const missionProgress = useDashboardUIStore((s) => s.missionProgress)
+  const goalsProgress = useDashboardUIStore((s) => s.goalsProgress)
+  const lastNoteSummary = useDashboardUIStore((s) => s.lastNoteSummary)
 
   // Prime Zustand stores with SSR initialData on mount
   useEffect(() => {
+    setRelationOptions(
+      initialData?.projects?.map((p) => ({ id: p.id, title: p.title })),
+      initialData?.missions?.map((m) => ({ id: m.id, title: m.title })),
+    )
+    if (initialData?.user?.preferences) {
+      setUserPreferences(initialData.user.preferences)
+    }
+    if (typeof window !== 'undefined' && window.location.search.includes('tab=schedule')) {
+      setActiveTab('schedule')
+    }
+
     if (initialData?.user && initialData.user.id) {
-      useAuthStore.setState({
+      useAuthStore.setState((s) => ({
         user: {
-          id: Number(initialData.user.id),
-          email: initialData.user.email || '',
-          name: initialData.user.name || undefined,
+          ...s.user,
+          id: Number(initialData.user!.id),
+          email: initialData.user!.email || '',
+          name: initialData.user!.name || undefined,
+          profileImageUrl: initialData.user!.profileImageUrl || s.user?.profileImageUrl || null,
+          authProvider: initialData.user!.authProvider || s.user?.authProvider || 'local',
         },
         isAuthenticated: true,
-      })
+      }))
     }
     const initNotes = initialData?.notes
     if (initNotes && initNotes.length > 0) {
@@ -70,11 +81,23 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialData }) => {
         totalDocs: Math.max(s.totalDocs, initLogs.length),
       }))
     }
-  }, [initialData])
+    const initTestScores = initialData?.testScores
+    if (initTestScores && initTestScores.length > 0) {
+      useTestScoreStore.setState((s) => ({
+        scores: s.scores.length > 0 ? s.scores : (initTestScores as any),
+        totalDocs: Math.max(s.totalDocs, initTestScores.length),
+      }))
+    }
+    const initExams = initialData?.exams
+    if (initExams && initExams.length > 0) {
+      useTestScoreStore.setState((s) => ({
+        exams: s.exams.length > 0 ? s.exams : (initExams as any),
+      }))
+    }
+  }, [initialData, setActiveTab, setRelationOptions, setUserPreferences])
 
   // Zustand subscriptions
   const notes = useNotesStore((s) => s.notes)
-  const timeLogs = useTimeLogStore((s) => s.logs)
   const scheduleEvents = useScheduleStore((s) => s.events)
 
   const [readingNoteTitle, setReadingNoteTitle] = useState(
@@ -85,20 +108,21 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialData }) => {
   const [readingNoteSlug, setReadingNoteSlug] = useState(
     initialData?.notes?.[0]?.slug || 'moment-of-inertia-formulas',
   )
-  const [missionProgress, setMissionProgress] = useState(64)
-  const [goalsProgress, setGoalsProgress] = useState(80)
 
-  // Sync note title if notes update
+  // Sync note title if notes or quick capture updates
+  useEffect(() => {
+    if (lastNoteSummary?.title) {
+      setReadingNoteTitle(`Summary: ${lastNoteSummary.title}`)
+      if (lastNoteSummary.slug) setReadingNoteSlug(lastNoteSummary.slug)
+    }
+  }, [lastNoteSummary])
+
   useEffect(() => {
     if (notes.length > 0 && notes[0]?.title) {
       setReadingNoteTitle(`Summary: ${notes[0].title}`)
       if (notes[0].slug) setReadingNoteSlug(notes[0].slug)
     }
   }, [notes])
-
-  const triggerReward = (message: string, points = 25) => {
-    setDopamine({ message, points })
-  }
 
   // OPS Timer subscriptions
   const isManageModalOpen = useOpsTimerStore((s) => s.isManageModalOpen)
@@ -112,26 +136,26 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialData }) => {
 
     const handleSessionComplete = (e: Event) => {
       const detail = (e as CustomEvent)?.detail
-      setDopamine({
-        message: `OBJECTIVE COMPLETE // ${detail?.targetTitle || 'SPRINT'} (${detail?.durationMinutes || 25}M)`,
-        points: 75,
-      })
+      triggerReward(
+        `OBJECTIVE COMPLETE // ${detail?.targetTitle || 'SPRINT'} (${detail?.durationMinutes || 25}M)`,
+        75,
+      )
     }
 
     const handleSessionQuit = (e: Event) => {
       const detail = (e as CustomEvent)?.detail
-      setDopamine({
-        message: `SESSION QUIT // ${detail?.elapsedMinutes || 0}M SAVED FOR ${detail?.targetTitle || 'OBJECTIVE'}`,
-        points: 15,
-      })
+      triggerReward(
+        `SESSION QUIT // ${detail?.elapsedMinutes || 0}M SAVED FOR ${detail?.targetTitle || 'OBJECTIVE'}`,
+        15,
+      )
     }
 
     const handleSessionTerminated = (e: Event) => {
       const detail = (e as CustomEvent)?.detail
-      setDopamine({
-        message: `SESSION TERMINATED // ALL DATA DESTROYED FOR ${detail?.targetTitle || 'OBJECTIVE'}`,
-        points: 0,
-      })
+      triggerReward(
+        `SESSION TERMINATED // ALL DATA DESTROYED FOR ${detail?.targetTitle || 'OBJECTIVE'}`,
+        0,
+      )
     }
 
     window.addEventListener('toggledawn:session-complete', handleSessionComplete)
@@ -143,7 +167,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialData }) => {
       window.removeEventListener('toggledawn:session-quit', handleSessionQuit)
       window.removeEventListener('toggledawn:session-terminated', handleSessionTerminated)
     }
-  }, [syncWithDatabase])
+  }, [syncWithDatabase, triggerReward])
 
   const handleSaveQuickNote = async (noteText: string) => {
     setReadingNoteTitle(`Summary: ${noteText}`)
@@ -155,48 +179,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialData }) => {
       })
       if (created?.slug) setReadingNoteSlug(created.slug)
     } catch (_e) {}
-  }
-
-  const handleModalSave = async (type: string, data: any) => {
-    if (type === 'note') {
-      if (data?.title) setReadingNoteTitle(`Summary: ${data.title}`)
-      triggerReward('BRIEFING FILED', 30)
-      try {
-        const created = await useNotesStore.getState().createNote({
-          title: data.title || 'Untitled Briefing',
-          noteType: 'note',
-        })
-        if (created?.slug) setReadingNoteSlug(created.slug)
-      } catch (_e) {}
-    } else if (type === 'goal') {
-      setGoalsProgress((p) => Math.min(100, p + 5))
-      triggerReward('OBJECTIVE LOCKED', 25)
-    } else if (type === 'time') {
-      setMissionProgress((p) => Math.min(100, p + 6))
-      triggerReward('OPS LOG RECORDED', 40)
-      try {
-        await useTimeLogStore.getState().createLog({
-          category: (data?.category || 'study').toLowerCase(),
-          duration: Number(data?.minutes) || 45,
-          description: `Focus block - ${data?.category || 'Study'}`,
-          startTime: new Date().toISOString(),
-          endTime: new Date(Date.now() + (Number(data?.minutes) || 45) * 60000).toISOString(),
-        })
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(new CustomEvent('time-log-added'))
-        }
-      } catch (_e) {}
-    } else if (type === 'habit') {
-      triggerReward('PROTOCOL REINFORCED', 50)
-      try {
-        await useHabitStore.getState().addHabit({
-          title: data?.title || 'New Protocol',
-          frequency: 'daily',
-        })
-      } catch (_e) {}
-    } else if (type === 'camera') {
-      triggerReward('ASSET UPLOADED TO VAULT', 20)
-    }
   }
 
   return (
@@ -249,7 +231,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialData }) => {
               {/* Desktop: 2-column grid / Mobile: stacked */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
                 {/* Left Column */}
-                <div className="lg:col-span-7 space-y-5 sm:space-y-6">
+                <div className="lg:col-span-7 min-w-0 space-y-5 sm:space-y-6">
                   {/* Data Terminals (Quick Inputs) */}
                   <div>
                     <div className="flex items-center gap-2 mb-3">
@@ -272,7 +254,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialData }) => {
                         Intelligence Feed
                       </span>
                     </div>
-                    <AnalyticsChart onManageTests={() => setActiveModal('goal')} />
+                    <AnalyticsChart onManageTests={() => setActiveModal('test-entry')} />
                   </div>
 
                   {/* Time Distribution (Pie Chart) */}
@@ -308,7 +290,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialData }) => {
                 </div>
 
                 {/* Right Column */}
-                <div className="lg:col-span-5 space-y-5 sm:space-y-6">
+                <div className="lg:col-span-5 min-w-0 space-y-5 sm:space-y-6">
                   {/* Flash Cards Widget */}
                   <div>
                     <div className="flex items-center gap-2 mb-3">
@@ -341,32 +323,18 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialData }) => {
                     />
                   </div>
 
-                  {/* Score Entry (Test Entry Form) */}
-                  <div>
+                  {/* Google Tasks (Replaced former Score Entry / TestEntryForm slot) */}
+                  <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-3">
-                      <div className="w-1 h-4 bg-purple-500/60 rounded-full" />
-                      <span className="font-hud text-[9px] sm:text-[10px] tracking-[3px] text-purple-500/50 uppercase">
-                        Score Entry
+                      <div className="w-1 h-4 bg-[#4285F4]/80 rounded-full" />
+                      <span className="font-hud text-[9px] sm:text-[10px] tracking-[3px] text-[#00f0ff]/60 uppercase">
+                        Google Tasks
                       </span>
                     </div>
-                    <TestEntryForm
-                      onSubmitScore={(data) => triggerReward('SCORE LOGGED', 35)}
-                    />
-                  </div>
-
-                  {/* Ops Log Entry (Time Log Form) */}
-                  <div>
-                    <div className="flex items-center gap-2 mb-3">
-                      <div className="w-1 h-4 bg-amber-500/60 rounded-full" />
-                      <span className="font-hud text-[9px] sm:text-[10px] tracking-[3px] text-amber-500/50 uppercase">
-                        Ops Log Entry
-                      </span>
-                    </div>
-                    <TimeLogForm
-                      onSubmitLog={(data) => {
-                        setMissionProgress((p) => Math.min(100, p + 6))
-                        triggerReward('OPS LOG RECORDED', 40)
-                      }}
+                    <GoogleTasksWidget
+                      onTaskCompleted={(title) =>
+                        triggerReward(`TASK COMPLETE // ${title.slice(0, 32)}`, 20)
+                      }
                     />
                   </div>
                 </div>
@@ -377,43 +345,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialData }) => {
             </div>
           )}
         </div>
-
-        {/* Bottom Command Dock */}
-        <BottomNav
-          activeTab={activeTab}
-          onTabChange={(tab) => {
-            setActiveTab(tab)
-            if (tab === 'profile') setActiveModal('profile')
-          }}
-          onPlusClick={() => setActiveModal('capture')}
-        />
       </div>
-
-      {/* Dopamine HUD Toast */}
-      {dopamine && (
-        <DopamineReward
-          message={dopamine.message}
-          points={dopamine.points}
-          onClose={() => setDopamine(null)}
-        />
-      )}
-
-      {/* Camera Capture & Structured Intake Modal */}
-      <CameraCaptureModal
-        isOpen={activeModal === 'camera'}
-        onClose={() => setActiveModal(null)}
-        onReward={(msg, pts) => triggerReward(msg, pts)}
-        projects={initialData?.projects?.map((p: any) => ({ id: p.id, title: p.title }))}
-        missions={initialData?.missions?.map((m: any) => ({ id: m.id, title: m.title }))}
-      />
-
-      {/* Modals */}
-      <DashboardModals
-        modalType={activeModal}
-        onClose={() => setActiveModal(null)}
-        userPreferences={initialData?.user?.preferences}
-        onSaveItem={handleModalSave}
-      />
 
       {/* Strategic Mobile-First OPS Pomodoro Timer Modal */}
       <OpsTimerManageModal

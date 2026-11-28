@@ -41,11 +41,14 @@ const COLLECTION_META: Record<OfflineCollection, { label: string; icon: React.Co
   'notes':            { label: 'Intel Notes',        icon: FileText,   color: '#10b981' },
   'flash-cards':      { label: 'Flash Cards',        icon: Layers,     color: '#00ff9d' },
   'time-logs':        { label: 'OPS Timer Logs',     icon: Clock,      color: '#f97316' },
+  'exams':            { label: 'Exam Series',        icon: Target,     color: '#00f0ff' },
   'test-scores':      { label: 'Test Scores',        icon: BarChart3,  color: '#ec4899' },
   'habits':           { label: 'Habit Tracker',      icon: CheckCircle2, color: '#14b8a6' },
   'schedules':        { label: 'Schedules',          icon: Calendar,   color: '#a855f7' },
   'categories':       { label: 'Categories',         icon: Tag,        color: '#64748b' },
   'drafts':           { label: 'Captured Drafts',    icon: Users,      color: '#f59e0b' },
+  'google-task-lists':{ label: 'Google Task Lists',  icon: CheckCircle2, color: '#4285f4' },
+  'google-tasks':     { label: 'Google Tasks Ticks', icon: CheckCircle2, color: '#00f0ff' },
 }
 
 // ---------------------------------------------------------------------------
@@ -109,7 +112,7 @@ export function SyncPageClient() {
   }
 
   return (
-    <main className="min-h-screen hud-bg relative py-8 px-4 md:px-8">
+    <main className="min-h-screen hud-bg relative pt-8 pb-28 px-4 md:px-8">
       <div className="scanline-overlay" />
 
       <div className="max-w-4xl mx-auto relative z-10">

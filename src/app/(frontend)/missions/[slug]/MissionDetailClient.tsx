@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useMemo } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import {
   ArrowLeft,
@@ -193,6 +193,11 @@ function getRelativeTime(dateStr: string): string {
 
 export const MissionDetailClient: React.FC<Props> = ({ data }) => {
   const { mission, timeLogs, planners, recentNotes, recentFlashCards } = data
+  const [nowMs, setNowMs] = useState<number | null>(null)
+
+  useEffect(() => {
+    setNowMs(Date.now())
+  }, [])
 
   const projectColor = mission.project?.color || '#00f0ff'
 
@@ -219,11 +224,12 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
   }, [timeLogs])
 
   const totalMinutesLast7Days = useMemo(() => {
-    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+    if (nowMs === null) return 0
+    const sevenDaysAgo = new Date(nowMs - 7 * 24 * 60 * 60 * 1000)
     return timeLogs
       .filter((tl) => new Date(tl.startTime) >= sevenDaysAgo)
       .reduce((sum, tl) => sum + (tl.duration || 0), 0)
-  }, [timeLogs])
+  }, [timeLogs, nowMs])
 
   const totalMinutesAllTime = useMemo(() => {
     return timeLogs.reduce((sum, tl) => sum + (tl.duration || 0), 0)
@@ -232,9 +238,10 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
   const maxBarMinutes = Math.max(...weeklyBreakdown.map((d) => d.minutes), 1)
 
   // Deadline calculation
-  const deadlineDays = mission.deadline
-    ? Math.ceil((new Date(mission.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
-    : null
+  const deadlineDays =
+    mission.deadline && nowMs !== null
+      ? Math.ceil((new Date(mission.deadline).getTime() - nowMs) / (1000 * 60 * 60 * 24))
+      : null
 
   // Progress computation
   const overallProgress = mission.computedProgress ?? 0

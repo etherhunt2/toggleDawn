@@ -11,6 +11,25 @@ interface Props {
   params: Promise<{ slug: string }>
 }
 
+async function fetchProjectRecentTimeLogs(
+  payload: Awaited<ReturnType<typeof getPayload>>,
+  missionIds: (number | string)[],
+) {
+  if (missionIds.length === 0) return []
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
+  const timeLogsRes = await payload.find({
+    collection: 'time-logs',
+    where: {
+      mission: { in: missionIds },
+      startTime: { greater_than: thirtyDaysAgo },
+    },
+    limit: 500,
+    sort: '-startTime',
+    depth: 0,
+  })
+  return timeLogsRes.docs || []
+}
+
 export default async function ProjectDetailPage({ params }: Props) {
   const { slug } = await params
   const decodedSlug = decodeURIComponent(slug)
@@ -63,21 +82,7 @@ export default async function ProjectDetailPage({ params }: Props) {
   const missionIds = missions.map((m: any) => m.id)
 
   // Fetch time logs linked to these missions (last 30 days)
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
-  let timeLogs: any[] = []
-  if (missionIds.length > 0) {
-    const timeLogsRes = await payload.find({
-      collection: 'time-logs',
-      where: {
-        mission: { in: missionIds },
-        startTime: { greater_than: thirtyDaysAgo },
-      },
-      limit: 500,
-      sort: '-startTime',
-      depth: 0,
-    })
-    timeLogs = timeLogsRes.docs || []
-  }
+  const timeLogs = await fetchProjectRecentTimeLogs(payload, missionIds)
 
   // Fetch recent notes
   const notesRes = await payload.find({

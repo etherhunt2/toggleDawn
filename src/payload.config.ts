@@ -17,6 +17,7 @@ import { Notes } from './collections/Notes'
 import { FlashCards } from './collections/FlashCards'
 import { Pages } from './collections/Pages'
 import { TimeLogs } from './collections/TimeLogs'
+import { Exams } from './collections/Exams'
 import { TestScores } from './collections/TestScores'
 import { Habits } from './collections/Habits'
 import { Schedules } from './collections/Schedules'
@@ -89,6 +90,7 @@ export default buildConfig({
     FlashCards,
     // Tracking
     TimeLogs,
+    Exams,
     TestScores,
     Habits,
     Schedules,

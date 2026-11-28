@@ -109,9 +109,11 @@ export const useOfflineStore = create<OfflineState>()(
           }
 
           for (const [collection, rawRecords] of byCollection) {
-            // For notes and flash-cards, deduplicate by remote id before syncing
+            // For notes, flash-cards, and google-tasks toggles, deduplicate by remote id before syncing (latest wins)
             const records =
-              collection === 'notes' || collection === 'flash-cards'
+              collection === 'notes' ||
+              collection === 'flash-cards' ||
+              collection === 'google-tasks'
                 ? deduplicateByRemoteId(rawRecords)
                 : rawRecords
 
@@ -163,10 +165,11 @@ export const useOfflineStore = create<OfflineState>()(
         if (!get().isOnline) return
 
         try {
-        // 'drafts' is a local-only collection (no server endpoint)
-          // Fetch all collections in parallel (text fields only)
+          // Skip local-only and specialized Google Tasks stores from generic REST hydration
           await Promise.allSettled(
-            OFFLINE_COLLECTIONS.filter((c) => c !== 'drafts').map(async (collection) => {
+            OFFLINE_COLLECTIONS.filter(
+              (c) => c !== 'drafts' && c !== 'google-tasks' && c !== 'google-task-lists',
+            ).map(async (collection) => {
               try {
                 const res = await fetch(
                   `/api/${collection}?limit=500&depth=0`,
@@ -228,6 +231,38 @@ async function pushRecordToServer(
   const operation = _operation ?? 'create'
 
   try {
+    // ---- GOOGLE TASKS (tick / untick sync with Google Tasks API + clear Redis queue) ----
+    if (collection === 'google-tasks') {
+      const taskId = String(payload.taskId || '')
+      const listId = String(payload.listId || '@default')
+      const status = payload.status === 'completed' ? 'completed' : 'needsAction'
+      if (!taskId) {
+        return { ok: false, remoteId: 0, error: 'google-tasks op missing taskId' }
+      }
+      const res = await fetch(`/api/google-tasks/tasks/${encodeURIComponent(taskId)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ listId, status }),
+      })
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}))
+        return {
+          ok: false,
+          remoteId: 0,
+          error: errData?.error ?? `HTTP ${res.status}`,
+        }
+      }
+      // Best-effort clear from Redis in-memory buffer as well
+      void fetch('/api/google-tasks/offline-sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ action: 'clear', items: [{ listId, taskId }] }),
+      }).catch(() => {})
+      return { ok: true, remoteId: `${listId}::${taskId}` }
+    }
+
     // ---- DELETE tombstone ----
     if (operation === 'delete') {
       if (_targetRemoteId == null) {

@@ -7,11 +7,33 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
+import type { User } from '@/payload-types'
+
 export interface AuthUser {
   id: number
   email: string
   name?: string
+  givenName?: string
+  familyName?: string
+  profileImageUrl?: string | null
+  authProvider?: 'local' | 'google'
   role?: 'admin' | 'user'
+}
+
+export function mapPayloadUser(raw: Partial<User> & { id: number; email: string }): AuthUser {
+  const mediaUrl =
+    typeof raw.profileImage === 'object' && raw.profileImage !== null ? raw.profileImage.url : null
+
+  return {
+    id: raw.id,
+    email: raw.email,
+    name: raw.name || undefined,
+    givenName: raw.givenName || undefined,
+    familyName: raw.familyName || undefined,
+    profileImageUrl: raw.profileImageUrl || mediaUrl || null,
+    authProvider: raw.authProvider === 'google' ? 'google' : 'local',
+    role: raw.role || 'user',
+  }
 }
 
 interface AuthState {
@@ -59,12 +81,7 @@ export const useAuthStore = create<AuthState>()(
 
           const data = await res.json()
           set({
-            user: {
-              id: data.user.id,
-              email: data.user.email,
-              name: data.user.name,
-              role: data.user.role || 'user',
-            },
+            user: mapPayloadUser(data.user),
             token: data.token || null,
             isAuthenticated: true,
             isLoading: false,
@@ -126,12 +143,7 @@ export const useAuthStore = create<AuthState>()(
             const data = await res.json()
             if (data.user) {
               set({
-                user: {
-                  id: data.user.id,
-                  email: data.user.email,
-                  name: data.user.name,
-                  role: data.user.role || 'user',
-                },
+                user: mapPayloadUser(data.user),
                 isAuthenticated: true,
               })
               return

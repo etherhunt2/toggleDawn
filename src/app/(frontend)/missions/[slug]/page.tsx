@@ -11,6 +11,23 @@ interface Props {
   params: Promise<{ slug: string }>
 }
 
+async function fetchMissionRecentTimeLogs(
+  payload: Awaited<ReturnType<typeof getPayload>>,
+  missionId: number | string,
+) {
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
+  return payload.find({
+    collection: 'time-logs',
+    where: {
+      mission: { equals: missionId },
+      startTime: { greater_than: thirtyDaysAgo },
+    },
+    limit: 500,
+    sort: '-startTime',
+    depth: 0,
+  })
+}
+
 export default async function MissionDetailPage({ params }: Props) {
   const { slug } = await params
   const decodedSlug = decodeURIComponent(slug)
@@ -53,17 +70,7 @@ export default async function MissionDetailPage({ params }: Props) {
   if (!mission) notFound()
 
   // Fetch time logs linked to this mission (last 30 days)
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
-  const timeLogsRes = await payload.find({
-    collection: 'time-logs',
-    where: {
-      mission: { equals: mission.id },
-      startTime: { greater_than: thirtyDaysAgo },
-    },
-    limit: 500,
-    sort: '-startTime',
-    depth: 0,
-  })
+  const timeLogsRes = await fetchMissionRecentTimeLogs(payload, mission.id)
   const timeLogs = timeLogsRes.docs || []
 
   // Fetch mission planners linked to this mission

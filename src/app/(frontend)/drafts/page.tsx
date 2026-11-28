@@ -63,7 +63,7 @@ export default async function DraftsPage() {
   }))
 
   return (
-    <main className="pt-2">
+    <main className="pt-2 pb-24">
       <DraftsManager projects={projectOptions} missions={missionOptions} />
     </main>
   )

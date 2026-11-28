@@ -3,29 +3,55 @@
 import React, { useState } from 'react'
 import {
   X,
-  Camera,
   Target,
   FilePlus,
   Repeat,
   Clock,
   Check,
-  Upload,
   User,
   ShieldCheck,
+  Timer,
+  FlaskConical,
+  ArrowLeft,
 } from 'lucide-react'
+import { TimeLogForm } from './TimeLogForm'
+import { TestEntryForm } from './TestEntryForm'
+
+export type DashboardModalType =
+  | 'capture'
+  | 'camera'
+  | 'goal'
+  | 'note'
+  | 'habit'
+  | 'time'
+  | 'time-log'
+  | 'test-entry'
+  | 'profile'
+  | null
+
+interface RelationOption {
+  id: number | string
+  title: string
+}
 
 export interface ModalsProps {
-  modalType: 'capture' | 'camera' | 'goal' | 'note' | 'habit' | 'time' | 'profile' | null
+  modalType: DashboardModalType
   onClose: () => void
+  onSwitchModal?: (modal: DashboardModalType) => void
   userPreferences?: any
   onSaveItem?: (type: string, data: any) => void
+  projects?: RelationOption[]
+  missions?: RelationOption[]
 }
 
 export const DashboardModals: React.FC<ModalsProps> = ({
   modalType,
   onClose,
+  onSwitchModal,
   userPreferences,
   onSaveItem,
+  projects = [],
+  missions = [],
 }) => {
   const [noteTitle, setNoteTitle] = useState('')
   const [noteBody, setNoteBody] = useState('')
@@ -34,10 +60,11 @@ export const DashboardModals: React.FC<ModalsProps> = ({
   const [habitName, setHabitName] = useState('')
   const [timeCategory, setTimeCategory] = useState('Study')
   const [timeMinutes, setTimeMinutes] = useState('45')
-  const [cameraSaved, setCameraSaved] = useState(false)
   const [savedSuccess, setSavedSuccess] = useState(false)
 
   if (!modalType || modalType === 'camera') return null
+
+  const isEmbeddedForm = modalType === 'time-log' || modalType === 'test-entry'
 
   const handleSave = (type: string, data: any) => {
     onSaveItem?.(type, data)
@@ -50,15 +77,41 @@ export const DashboardModals: React.FC<ModalsProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="hud-card-3d corner-brackets relative w-full max-w-md p-6 text-slate-100 overflow-hidden">
-        {/* Close Button */}
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-4 right-4 w-8 h-8 rounded-lg bg-[#00f0ff]/5 border border-[#00f0ff]/10 text-[#00f0ff]/50 hover:text-[#00f0ff] hover:border-[#00f0ff]/30 flex items-center justify-center transition-all z-10"
-        >
-          <X className="w-4 h-4" />
-        </button>
+      <div
+        className={`hud-card-3d corner-brackets relative w-full ${
+          modalType === 'test-entry' ? 'max-w-2xl' : 'max-w-md'
+        } max-h-[90vh] overflow-y-auto hud-scroll p-6 text-slate-100`}
+      >
+        {isEmbeddedForm ? (
+          <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#00f0ff]/10">
+            <button
+              type="button"
+              onClick={() => onSwitchModal?.('capture')}
+              className="inline-flex items-center gap-1.5 font-hud text-[9px] tracking-[2px] text-[#00f0ff]/70 hover:text-[#00f0ff] uppercase transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Quick Capture
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close modal"
+              className="w-8 h-8 rounded-lg bg-[#00f0ff]/5 border border-[#00f0ff]/10 text-[#00f0ff]/50 hover:text-[#00f0ff] hover:border-[#00f0ff]/30 flex items-center justify-center transition-all"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        ) : (
+          /* Close Button */
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close modal"
+            className="absolute top-4 right-4 w-8 h-8 rounded-lg bg-[#00f0ff]/5 border border-[#00f0ff]/10 text-[#00f0ff]/50 hover:text-[#00f0ff] hover:border-[#00f0ff]/30 flex items-center justify-center transition-all z-10"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
 
         {/* Success Banner */}
         {savedSuccess && (
@@ -77,36 +130,58 @@ export const DashboardModals: React.FC<ModalsProps> = ({
 
             <div className="grid grid-cols-2 gap-3 mb-4">
               {[
-                { key: 'note', icon: FilePlus, label: 'New Note', sub: 'Brain dump', color: 'emerald' },
-                { key: 'time', icon: Clock, label: 'Log Time', sub: 'Track focus', color: 'amber' },
-                { key: 'goal', icon: Target, label: 'Add Goal', sub: 'Set target', color: 'cyan' },
-                { key: 'habit', icon: Repeat, label: 'Add Habit', sub: 'Build streak', color: 'purple' },
+                { key: 'note' as const, icon: FilePlus, label: 'New Note', sub: 'Brain dump', color: 'emerald' },
+                { key: 'time' as const, icon: Clock, label: 'Log Time', sub: 'Track focus', color: 'amber' },
+                { key: 'goal' as const, icon: Target, label: 'Add Goal', sub: 'Set target', color: 'cyan' },
+                { key: 'habit' as const, icon: Repeat, label: 'Add Habit', sub: 'Build streak', color: 'purple' },
+                { key: 'time-log' as const, icon: Timer, label: 'Add Time Log', sub: 'OPS entry', color: 'orange' },
+                { key: 'test-entry' as const, icon: FlaskConical, label: 'Add Test', sub: 'Test score', color: 'fuchsia' },
               ].map((item) => {
                 const iconColors: Record<string, string> = {
                   emerald: 'text-emerald-400 bg-emerald-500/10',
                   amber: 'text-amber-400 bg-amber-500/10',
                   cyan: 'text-[#00f0ff] bg-[#00f0ff]/10',
                   purple: 'text-purple-400 bg-purple-500/10',
+                  orange: 'text-orange-400 bg-orange-500/10',
+                  fuchsia: 'text-fuchsia-400 bg-fuchsia-500/10',
                 }
                 return (
                   <button
                     key={item.key}
                     type="button"
-                    onClick={() => handleSave('quick_action', item.key)}
+                    onClick={() => onSwitchModal?.(item.key)}
                     className="hud-card flex items-center gap-3 p-3.5 text-left transition-all group"
                   >
-                    <div className={`w-9 h-9 rounded-lg ${iconColors[item.color]} flex items-center justify-center group-hover:scale-110 transition-transform`}>
+                    <div className={`w-9 h-9 rounded-lg shrink-0 ${iconColors[item.color]} flex items-center justify-center group-hover:scale-110 transition-transform`}>
                       <item.icon className="w-5 h-5" />
                     </div>
-                    <div>
-                      <span className="font-hud text-[9px] tracking-wider block text-slate-200 uppercase">{item.label}</span>
-                      <span className="font-data text-[10px] text-slate-500">{item.sub}</span>
+                    <div className="min-w-0">
+                      <span className="font-hud text-[9px] tracking-wider block text-slate-200 uppercase truncate">{item.label}</span>
+                      <span className="font-data text-[10px] text-slate-500 block truncate">{item.sub}</span>
                     </div>
                   </button>
                 )
               })}
             </div>
           </div>
+        )}
+
+        {/* 1b. Add Time Log (TimeLogForm) */}
+        {modalType === 'time-log' && (
+          <TimeLogForm
+            embedded
+            onSubmitLog={(data) => handleSave('time-log', data)}
+          />
+        )}
+
+        {/* 1c. Add Test Score (TestEntryForm) */}
+        {modalType === 'test-entry' && (
+          <TestEntryForm
+            embedded
+            projects={projects}
+            missions={missions}
+            onSubmitScore={(data) => handleSave('test-entry', data)}
+          />
         )}
 
         {/* 3. Goal Modal */}

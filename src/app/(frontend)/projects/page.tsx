@@ -12,6 +12,17 @@ export const metadata: Metadata = {
   description: 'View and manage all your projects.',
 }
 
+async function fetchRecentProjectTimeLogs(payload: Awaited<ReturnType<typeof getPayload>>) {
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
+  return payload.find({
+    collection: 'time-logs',
+    where: { startTime: { greater_than: thirtyDaysAgo } },
+    limit: 500,
+    sort: '-startTime',
+    depth: 0,
+  })
+}
+
 export default async function ProjectsIndexPage() {
   const payload = await getPayload({ config: configPromise })
   const headers = await getHeaders()
@@ -42,14 +53,7 @@ export default async function ProjectsIndexPage() {
   })
 
   // Fetch time logs from last 30 days
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
-  const timeLogsRes = await payload.find({
-    collection: 'time-logs',
-    where: { startTime: { greater_than: thirtyDaysAgo } },
-    limit: 500,
-    sort: '-startTime',
-    depth: 0,
-  })
+  const timeLogsRes = await fetchRecentProjectTimeLogs(payload)
 
   const serializedData = {
     projects: (projectsRes.docs || []).map((p: any) => ({

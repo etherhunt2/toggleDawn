@@ -16,6 +16,8 @@ export { useCapturedAssetsStore } from './useCapturedAssetsStore'
 export type { CapturedAsset, CapturedAssetType, CapturedAssetDetails } from './useCapturedAssetsStore'
 export { useOpsTimerStore } from './useOpsTimerStore'
 export { useToastStore, triggerHUDToast } from './useToastStore'
+export { useDashboardUIStore } from './useDashboardUIStore'
+export type { DashboardDockTab, DashboardRelationOption } from './useDashboardUIStore'
 export type { HUDToast, ToastType } from './useToastStore'
 export type {
   OpsTimerSession,

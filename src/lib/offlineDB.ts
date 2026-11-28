@@ -33,11 +33,14 @@ export const OFFLINE_COLLECTIONS = [
   'notes',
   'flash-cards',
   'time-logs',
+  'exams',
   'test-scores',
   'habits',
   'schedules',
   'categories',
   'drafts',
+  'google-task-lists',
+  'google-tasks',
 ] as const
 
 export type OfflineCollection = (typeof OFFLINE_COLLECTIONS)[number]
@@ -84,15 +87,18 @@ interface ToggleDawnOfflineDB extends DBSchema {
   'notes': StoreEntry
   'flash-cards': StoreEntry
   'time-logs': StoreEntry
+  'exams': StoreEntry
   'test-scores': StoreEntry
   'habits': StoreEntry
   'schedules': StoreEntry
   'categories': StoreEntry
   'drafts': StoreEntry
+  'google-task-lists': StoreEntry
+  'google-tasks': StoreEntry
 }
 
 const DB_NAME = 'toggledawn-offline-v1'
-const DB_VERSION = 2
+const DB_VERSION = 4
 
 let dbPromise: Promise<IDBPDatabase<ToggleDawnOfflineDB>> | null = null
 

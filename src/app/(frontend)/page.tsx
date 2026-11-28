@@ -35,9 +35,10 @@ export default async function HomePage() {
   let timeLogs: any[] = []
   let habits: any[] = []
   let chapters: any[] = []
+  let exams: any[] = []
 
   try {
-    const [projectsRes, missionsRes, booksRes, notesRes, testScoresRes, timeLogsRes, habitsRes, chaptersRes] =
+    const [projectsRes, missionsRes, booksRes, notesRes, testScoresRes, timeLogsRes, habitsRes, chaptersRes, examsRes] =
       await Promise.all([
         payload.find({
           collection: 'projects',
@@ -65,8 +66,12 @@ export default async function HomePage() {
         }),
         payload.find({
           collection: 'test-scores',
-          limit: 10,
+          limit: 50,
+          sort: '-examDate',
+          depth: 1,
           pagination: false,
+          overrideAccess: false,
+          user,
         }),
         payload.find({
           collection: 'time-logs',
@@ -84,6 +89,14 @@ export default async function HomePage() {
           limit: 50,
           pagination: false,
         }),
+        payload.find({
+          collection: 'exams',
+          limit: 100,
+          sort: 'title',
+          pagination: false,
+          overrideAccess: false,
+          user,
+        }),
       ])
 
     projects = projectsRes.docs || []
@@ -94,6 +107,7 @@ export default async function HomePage() {
     timeLogs = timeLogsRes.docs || []
     habits = habitsRes.docs || []
     chapters = chaptersRes.docs || []
+    exams = examsRes.docs || []
   } catch (_e) {
     // Database might be uninitialized during static build or fresh setup
   }
@@ -104,6 +118,10 @@ export default async function HomePage() {
         id: user.id,
         name: user.name,
         email: user.email,
+        profileImageUrl:
+          user.profileImageUrl ||
+          (typeof user.profileImage === 'object' ? user.profileImage?.url : null),
+        authProvider: user.authProvider || 'local',
         preferences: (user as any).preferences,
       }
       : null,
@@ -170,11 +188,50 @@ export default async function HomePage() {
     })),
     testScores: testScores.map((t) => ({
       id: t.id,
-      examName: t.examName,
-      subject: t.subject,
+      title: t.title || t.examName || 'Untitled Test',
+      slug: t.slug || null,
+      totalDuration: t.totalDuration ?? null,
+      exam:
+        typeof t.exam === 'object' && t.exam
+          ? { id: t.exam.id, title: t.exam.title, shortCode: t.exam.shortCode || null, slug: t.exam.slug || null }
+          : t.exam ?? null,
+      categories: Array.isArray(t.categories)
+        ? t.categories.map((c: any) =>
+            typeof c === 'object' && c
+              ? { id: c.id, title: c.title, color: c.color || null }
+              : c,
+          )
+        : null,
+      examName: t.examName || t.title || null,
+      subject: t.subject || null,
+      rank: t.rank ?? null,
       scoreObtained: t.scoreObtained,
       totalScore: t.totalScore,
-      examDate: t.examDate,
+      percentage: t.percentage ?? null,
+      totalQuestions: t.totalQuestions ?? null,
+      attemptedQuestions: t.attemptedQuestions ?? null,
+      wrongQuestions: t.wrongQuestions ?? null,
+      accuracyRate: t.accuracyRate ?? null,
+      percentile: t.percentile ?? null,
+      examDate: t.examDate || null,
+      examType: t.examType || null,
+      mission:
+        typeof t.mission === 'object' && t.mission
+          ? { id: t.mission.id, title: t.mission.title }
+          : t.mission ?? null,
+      project:
+        typeof t.project === 'object' && t.project
+          ? { id: t.project.id, title: t.project.title }
+          : t.project ?? null,
+    })),
+    exams: exams.map((ex) => ({
+      id: ex.id,
+      title: ex.title,
+      slug: ex.slug || null,
+      shortCode: ex.shortCode || null,
+      defaultDuration: ex.defaultDuration ?? null,
+      defaultFullMarks: ex.defaultFullMarks ?? null,
+      isSystem: ex.isSystem ?? false,
     })),
     timeLogs: timeLogs.map((tl) => ({
       id: tl.id,

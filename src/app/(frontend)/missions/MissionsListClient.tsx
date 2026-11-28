@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import {
   ArrowLeft,
@@ -199,6 +199,12 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
   const [statusFilter, setStatusFilter] = useState<(typeof STATUS_TABS)[number]>('all')
   const [priorityFilter, setPriorityFilter] = useState<(typeof PRIORITY_TABS)[number]>('all')
   const [searchQuery, setSearchQuery] = useState('')
+  const [nowMs, setNowMs] = useState<number>(0)
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => setNowMs(Date.now()))
+    return () => window.cancelAnimationFrame(id)
+  }, [])
 
   // Enrich missions with time-log data
   const enrichedMissions = useMemo(() => {
@@ -317,11 +323,10 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
                   key={tab}
                   type="button"
                   onClick={() => setStatusFilter(tab)}
-                  className={`font-hud text-[9px] uppercase tracking-wider px-2.5 py-1.5 rounded-lg border transition-all whitespace-nowrap ${
-                    statusFilter === tab
-                      ? 'bg-[#00f0ff]/15 text-[#00f0ff] border-[#00f0ff]/40 font-bold'
-                      : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-white/5'
-                  }`}
+                  className={`font-hud text-[9px] uppercase tracking-wider px-2.5 py-1.5 rounded-lg border transition-all whitespace-nowrap ${statusFilter === tab
+                    ? 'bg-[#00f0ff]/15 text-[#00f0ff] border-[#00f0ff]/40 font-bold'
+                    : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-white/5'
+                    }`}
                 >
                   {tab}
                 </button>
@@ -349,11 +354,10 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
                 key={tab}
                 type="button"
                 onClick={() => setPriorityFilter(tab)}
-                className={`font-hud text-[9px] uppercase tracking-wider px-2.5 py-1.5 rounded-lg border transition-all whitespace-nowrap ${
-                  priorityFilter === tab
-                    ? 'bg-amber-500/15 text-amber-300 border-amber-500/40 font-bold'
-                    : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-white/5'
-                }`}
+                className={`font-hud text-[9px] uppercase tracking-wider px-2.5 py-1.5 rounded-lg border transition-all whitespace-nowrap ${priorityFilter === tab
+                  ? 'bg-amber-500/15 text-amber-300 border-amber-500/40 font-bold'
+                  : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-white/5'
+                  }`}
               >
                 {tab === 'all' ? 'all priorities' : `${PRIORITY_EMOJI[tab] || ''} ${tab}`}
               </button>
@@ -377,12 +381,14 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
           ) : (
             filteredMissions.map((m) => {
               const deadlineLabel = getDeadlineLabel(m.deadline)
-              const isOverdue = m.deadline && new Date(m.deadline).getTime() < Date.now()
+              const isOverdue = Boolean(
+                nowMs > 0 && m.deadline && new Date(m.deadline).getTime() < nowMs,
+              )
               const targetLabel = getTargetLabel(m.targetConfig, m.targetHours)
               const projectColor = m.project?.color || '#00f0ff'
 
               return (
-                <Link key={m.id} href={`/missions/${m.slug || m.id}`} className="group block">
+                <div key={m.id} className="group block">
                   <div
                     className="hud-card relative overflow-hidden p-4 sm:p-5 transition-all duration-300 hover:shadow-[0_0_25px_rgba(0,240,255,0.12)] hover:border-[#00f0ff]/40"
                     style={{
@@ -404,7 +410,12 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
                         </div>
                         <div className="min-w-0">
                           <h3 className="font-hud text-sm sm:text-base font-bold text-slate-100 truncate group-hover:text-[#00f0ff] transition-colors">
-                            {m.title}
+                            <Link
+                              href={`/missions/${m.slug || m.id}`}
+                              className="after:absolute after:inset-0 after:z-0 focus:outline-none"
+                            >
+                              {m.title}
+                            </Link>
                           </h3>
                           <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                             {/* Mission type badge */}
@@ -501,9 +512,8 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
                       {/* Project link */}
                       {m.project && (
                         <Link
-                          href={`/projects/${m.project.id}`}
-                          onClick={(e) => e.stopPropagation()}
-                          className="flex items-center gap-1.5 hover:opacity-80 transition-opacity"
+                          href={`/projects/${m.project.slug || m.project.id}`}
+                          className="relative z-10 flex items-center gap-1.5 hover:opacity-80 transition-opacity"
                         >
                           <span
                             className="w-2 h-2 rounded-full shrink-0"
@@ -535,7 +545,7 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
                       </div>
                     )}
                   </div>
-                </Link>
+                </div>
               )
             })
           )}

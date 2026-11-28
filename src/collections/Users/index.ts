@@ -32,10 +32,13 @@ export const Users: CollectionConfig = {
     delete: ({ req: { user } }) => checkRole('admin', user),
   },
   admin: {
-    defaultColumns: ['name', 'email', 'role'],
+    defaultColumns: ['name', 'email', 'authProvider', 'role', 'lastLoginAt'],
     useAsTitle: 'name',
   },
-  auth: true,
+  auth: {
+    // 7-day JWT & session lifetime so offline PWA sessions stay valid without re-auth
+    tokenExpiration: 60 * 60 * 24 * 7,
+  },
   hooks: {
     beforeChange: [
       ({ req, data, operation, originalDoc }) => {
@@ -62,6 +65,142 @@ export const Users: CollectionConfig = {
     {
       name: 'name',
       type: 'text',
+    },
+    {
+      name: 'givenName',
+      type: 'text',
+      admin: {
+        description: 'First / given name synced from Google OAuth.',
+      },
+    },
+    {
+      name: 'familyName',
+      type: 'text',
+      admin: {
+        description: 'Last / family name synced from Google OAuth.',
+      },
+    },
+    {
+      name: 'profileImage',
+      type: 'upload',
+      relationTo: 'media',
+      admin: {
+        description: 'Stored avatar media asset (synced from Google on login when filesystem is writable).',
+      },
+    },
+    {
+      name: 'profileImageUrl',
+      type: 'text',
+      admin: {
+        description: 'Direct profile picture URL (automatically synced from Google OAuth).',
+      },
+    },
+    {
+      name: 'locale',
+      type: 'text',
+      admin: {
+        description: 'Preferred language/locale reported by OAuth provider.',
+      },
+    },
+    {
+      name: 'emailVerified',
+      type: 'checkbox',
+      defaultValue: false,
+      access: {
+        create: ({ req: { user } }) => checkRole('admin', user),
+        update: ({ req: { user } }) => checkRole('admin', user),
+      },
+      admin: {
+        position: 'sidebar',
+        description: 'Whether email address verification was confirmed by OAuth provider.',
+      },
+    },
+    {
+      name: 'authProvider',
+      type: 'select',
+      defaultValue: 'local',
+      options: [
+        { label: 'Email & Password', value: 'local' },
+        { label: 'Google OAuth', value: 'google' },
+      ],
+      access: {
+        create: ({ req: { user } }) => checkRole('admin', user),
+        update: ({ req: { user } }) => checkRole('admin', user),
+      },
+      admin: {
+        position: 'sidebar',
+        description: 'Primary authentication provider linked to this account.',
+      },
+    },
+    {
+      name: 'googleId',
+      type: 'text',
+      unique: true,
+      index: true,
+      access: {
+        create: ({ req: { user } }) => checkRole('admin', user),
+        update: ({ req: { user } }) => checkRole('admin', user),
+      },
+      admin: {
+        position: 'sidebar',
+        description: 'Unique Google OIDC subject identifier (sub).',
+      },
+    },
+    {
+      name: 'lastLoginAt',
+      type: 'date',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description: 'Timestamp of most recent authentication.',
+      },
+    },
+    {
+      name: 'authData',
+      type: 'group',
+      access: {
+        // Restrict raw OAuth tokens/profile payload strictly to administrators and server-side overrideAccess
+        read: ({ req: { user } }) => checkRole('admin', user),
+        create: ({ req: { user } }) => checkRole('admin', user),
+        update: ({ req: { user } }) => checkRole('admin', user),
+      },
+      admin: {
+        description: 'Stored OAuth authentication metadata and tokens from Google.',
+      },
+      fields: [
+        {
+          name: 'provider',
+          type: 'text',
+        },
+        {
+          name: 'providerAccountId',
+          type: 'text',
+        },
+        {
+          name: 'tokenType',
+          type: 'text',
+        },
+        {
+          name: 'scope',
+          type: 'text',
+        },
+        {
+          name: 'accessToken',
+          type: 'text',
+        },
+        {
+          name: 'refreshToken',
+          type: 'text',
+        },
+        {
+          name: 'expiresAt',
+          type: 'date',
+        },
+        {
+          name: 'rawProfile',
+          type: 'json',
+        },
+      ],
     },
     {
       name: 'role',

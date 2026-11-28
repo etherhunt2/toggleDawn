@@ -7,12 +7,12 @@ import type { Header as HeaderType } from '@/payload-types'
 import { useTheme } from '@/providers/Theme'
 import { themeLocalStorageKey } from '@/providers/Theme/ThemeSelector/types'
 import { useAuthStore } from '@/stores/useAuthStore'
+import { useDashboardUIStore } from '@/stores/useDashboardUIStore'
 import {
   LayoutDashboard,
   Layers,
   BookOpen,
   Search,
-  Shield,
   SlidersHorizontal,
   LogOut,
   LogIn,
@@ -20,11 +20,6 @@ import {
   Sun,
   Moon,
   Monitor,
-  Menu,
-  X,
-  Target,
-  Clock,
-  Sparkles,
   ExternalLink,
   Inbox,
   Download,
@@ -51,28 +46,6 @@ const PRIMARY_NAV: NavItem[] = [
     href: '/',
     icon: LayoutDashboard,
   },
-  {
-    label: 'FLASH CARDS',
-    href: '/flash-cards',
-    icon: Layers,
-    badge: 'DRILL',
-  },
-  {
-    label: 'MANUALS',
-    href: '/books',
-    icon: BookOpen,
-  },
-  {
-    label: 'CODEX',
-    href: '/search',
-    icon: Search,
-  },
-  {
-    label: 'DRAFTS',
-    href: '/drafts',
-    icon: Inbox,
-    badge: 'VAULT',
-  },
 ]
 
 export const HeaderClient: React.FC<HeaderClientProps> = () => {
@@ -85,11 +58,13 @@ export const HeaderClient: React.FC<HeaderClientProps> = () => {
   const [mounted, setMounted] = useState(false)
   const [currentThemeValue, setCurrentThemeValue] = useState<string>('auto')
   const [dropdownOpen, setDropdownOpen] = useState(false)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null)
 
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   const draftCount = mounted ? rawDraftCount : 0
+  const avatarSrc =
+    user?.profileImageUrl && user.profileImageUrl !== failedAvatarUrl ? user.profileImageUrl : null
 
   // Mount tracking to prevent hydration mismatch
   useEffect(() => {
@@ -110,7 +85,6 @@ export const HeaderClient: React.FC<HeaderClientProps> = () => {
   // Close menus on route change
   useEffect(() => {
     setDropdownOpen(false)
-    setMobileMenuOpen(false)
   }, [pathname])
 
   // Handle click outside & escape key
@@ -124,7 +98,6 @@ export const HeaderClient: React.FC<HeaderClientProps> = () => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setDropdownOpen(false)
-        setMobileMenuOpen(false)
       }
     }
 
@@ -207,100 +180,78 @@ export const HeaderClient: React.FC<HeaderClientProps> = () => {
   }
 
   return (
-    <header className="sticky top-2 z-40 w-full px-3 md:px-6 mb-3">
+    <header className="sticky top-2 z-40 w-full px-2 sm:px-4 md:px-6 mb-3">
       <div className="max-w-7xl mx-auto relative">
         {/* ===== MAIN SPATIAL DOCK ===== */}
-        <div className="relative flex items-center justify-between h-14 md:h-16 px-4 md:px-6 rounded-2xl bg-[#060e1a]/80 dark:bg-[#060e1a]/85 backdrop-blur-2xl border border-[rgba(0,240,255,0.22)] shadow-[0_8px_32px_rgba(0,0,0,0.6),0_0_20px_rgba(0,240,255,0.08),inset_0_1px_1px_rgba(255,255,255,0.15)] transition-all duration-300">
-          
+        <div className="relative flex items-center justify-between gap-2 md:gap-3 h-14 md:h-16 px-2.5 sm:px-4 md:px-6 rounded-2xl bg-[#060e1a]/80 dark:bg-[#060e1a]/85 backdrop-blur-2xl border border-[rgba(0,240,255,0.22)] shadow-[0_8px_32px_rgba(0,0,0,0.6),0_0_20px_rgba(0,240,255,0.08),inset_0_1px_1px_rgba(255,255,255,0.15)] transition-all duration-300">
+
           {/* Spatial Corner Accent Bracket (Top-Left) */}
           <div className="absolute top-1 left-1 w-2 h-2 border-t border-l border-[#00f0ff]/50 rounded-tl pointer-events-none" />
           {/* Spatial Corner Accent Bracket (Bottom-Right) */}
           <div className="absolute bottom-1 right-1 w-2 h-2 border-b border-r border-[#00f0ff]/50 rounded-br pointer-events-none" />
 
-          {/* ===== BRAND IDENTITY / LOGO ===== */}
-          <div className="flex items-center gap-3 shrink-0">
-            <Link href="/" className="flex items-center gap-2.5 group">
-              {/* Spatial Hex Badge */}
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#00f0ff]/20 via-[#00ff9d]/10 to-transparent border border-[#00f0ff]/40 flex items-center justify-center shadow-[0_0_12px_rgba(0,240,255,0.25)] group-hover:border-[#00f0ff] group-hover:shadow-[0_0_18px_rgba(0,240,255,0.4)] transition-all duration-300">
-                <Shield className="w-4 h-4 text-[#00f0ff] group-hover:scale-110 transition-transform duration-300" />
-              </div>
-              <div className="flex flex-col">
-                <span className="font-hud text-sm md:text-base font-black tracking-widest bg-gradient-to-r from-white via-[#00f0ff] to-[#00ff9d] bg-clip-text text-transparent group-hover:opacity-90 transition-opacity">
-                  TOGGLE DAWN
-                </span>
-                <span className="font-data text-[9px] tracking-wider text-[#00f0ff]/70 hidden sm:inline -mt-1 flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#00ff9d] shadow-[0_0_6px_#00ff9d] animate-pulse" />
-                  OPERATIONAL HUB // v2.4
-                </span>
-              </div>
-            </Link>
+          {/* ===== OPERATIONS LINK (REPLACES BRAND IDENTITY / LOGO) ===== */}
+          <div className="flex items-center shrink-0">
+            {PRIMARY_NAV.map((item) => {
+              const Icon = item.icon
+              const isActive =
+                item.href === '/'
+                  ? pathname === '/'
+                  : pathname?.startsWith(item.href)
+
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  prefetch={true}
+                  onClick={() => {
+                    if (item.href === '/') {
+                      useDashboardUIStore.getState().setActiveModal(null)
+                      useDashboardUIStore.getState().setActiveTab('home')
+                    }
+                  }}
+                  className={`relative flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-xl font-data text-[11px] sm:text-xs tracking-wider transition-all duration-200 group ${isActive
+                    ? 'bg-[rgba(0,240,255,0.15)] text-[#00f0ff] border border-[rgba(0,240,255,0.4)] shadow-[0_0_14px_rgba(0,240,255,0.2)] font-bold'
+                    : 'text-slate-400 hover:text-white hover:bg-white/[0.06] border border-transparent'
+                    }`}
+                >
+                  <Icon
+                    className={`w-3.5 h-3.5 shrink-0 transition-colors ${isActive ? 'text-[#00f0ff]' : 'text-slate-400 group-hover:text-white'
+                      }`}
+                  />
+                  <span className="whitespace-nowrap">{item.label}</span>
+
+                  {isActive && (
+                    <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-3 h-0.5 rounded-full bg-[#00f0ff] shadow-[0_0_6px_#00f0ff]" />
+                  )}
+                </Link>
+              )
+            })}
           </div>
 
-          {/* ===== CENTER: SPATIAL NAVIGATION CAPSULE (Restricted to Authenticated Operators) ===== */}
+          {/* ===== CENTER: FULL-WIDTH CODEX SEARCH TRIGGER ===== */}
           {isAuth ? (
-            <nav className="hidden md:flex items-center gap-1.5 bg-black/40 p-1 rounded-xl border border-white/5 backdrop-blur-md">
-              {PRIMARY_NAV.map((item) => {
-                const Icon = item.icon
-                const isActive =
-                  item.href === '/'
-                    ? pathname === '/'
-                    : pathname?.startsWith(item.href)
-
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    prefetch={true}
-                    className={`relative flex items-center gap-2 px-3.5 py-1.5 rounded-lg font-data text-xs tracking-wider transition-all duration-200 group ${
-                      isActive
-                        ? 'bg-[rgba(0,240,255,0.15)] text-[#00f0ff] border border-[rgba(0,240,255,0.4)] shadow-[0_0_14px_rgba(0,240,255,0.2)] font-bold'
-                        : 'text-slate-400 hover:text-white hover:bg-white/[0.06] border border-transparent'
-                    }`}
-                  >
-                    <Icon
-                      className={`w-3.5 h-3.5 transition-colors ${
-                        isActive ? 'text-[#00f0ff]' : 'text-slate-400 group-hover:text-white'
-                      }`}
-                    />
-                    <span>{item.label}</span>
-
-                    {item.href === '/drafts' && draftCount > 0 ? (
-                      <span className="px-1.5 py-0.2 text-[9px] font-mono tracking-normal uppercase rounded bg-amber-500/25 text-amber-300 border border-amber-500/40 animate-pulse">
-                        {draftCount} DRAFT
-                      </span>
-                    ) : item.badge ? (
-                      <span className="px-1.5 py-0.2 text-[9px] font-mono tracking-normal uppercase rounded bg-[#00ff9d]/20 text-[#00ff9d] border border-[#00ff9d]/40">
-                        {item.badge}
-                      </span>
-                    ) : null}
-
-                    {isActive && (
-                      <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-3 h-0.5 rounded-full bg-[#00f0ff] shadow-[0_0_6px_#00f0ff]" />
-                    )}
-                  </Link>
-                )
-              })}
-            </nav>
-          ) : null}
-
-          {/* ===== RIGHT CONTROLS: SEARCH, THEME & USER AVATAR ===== */}
-          <div className="flex items-center gap-2 md:gap-3">
-            {/* Quick Search Trigger (Only for Authenticated Operators) */}
-            {isAuth ? (
-              <Link
-                href="/search"
-                aria-label="Search Codex"
-                className="hidden lg:flex items-center gap-2 bg-[#0b1322]/80 hover:bg-[#101b30] border border-[rgba(0,240,255,0.15)] hover:border-[rgba(0,240,255,0.4)] rounded-xl px-3 py-1.5 transition-all duration-200 group"
-              >
-                <Search className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#00f0ff] transition-colors" />
-                <span className="font-data text-xs text-slate-400 group-hover:text-slate-200">
+            <Link
+              href="/search"
+              aria-label="Search Codex"
+              className="flex flex-1 min-w-0 items-center justify-between gap-2 bg-[#0b1322]/80 hover:bg-[#101b30] border border-[rgba(0,240,255,0.15)] hover:border-[rgba(0,240,255,0.4)] rounded-xl px-2.5 sm:px-3 py-1.5 transition-all duration-200 group"
+            >
+              <span className="flex items-center gap-2 min-w-0">
+                <Search className="w-3.5 h-3.5 shrink-0 text-slate-400 group-hover:text-[#00f0ff] transition-colors" />
+                <span className="font-data text-[11px] sm:text-xs text-slate-400 group-hover:text-slate-200 truncate">
                   Search Codex
                 </span>
-                <kbd className="font-mono text-[10px] text-slate-500 bg-black/50 border border-white/10 rounded px-1.5 py-0.5">
-                  ⌘K
-                </kbd>
-              </Link>
-            ) : null}
+              </span>
+              <kbd className="hidden sm:inline-flex shrink-0 font-mono text-[10px] text-slate-500 bg-black/50 border border-white/10 rounded px-1.5 py-0.5">
+                ⌘K
+              </kbd>
+            </Link>
+          ) : (
+            <div className="flex-1" />
+          )}
+
+          {/* ===== RIGHT CONTROLS: THEME & USER AVATAR ===== */}
+          <div className="flex items-center gap-1.5 sm:gap-2 md:gap-3 shrink-0">
 
             {/* Spatial Theme Cycler */}
             <button
@@ -323,18 +274,27 @@ export const HeaderClient: React.FC<HeaderClientProps> = () => {
                 <button
                   type="button"
                   onClick={() => setDropdownOpen((prev) => !prev)}
-                  className={`flex items-center gap-2.5 p-1 rounded-xl transition-all duration-200 border ${
-                    dropdownOpen
-                      ? 'bg-[rgba(0,240,255,0.12)] border-[#00f0ff]/50 shadow-[0_0_15px_rgba(0,240,255,0.25)]'
-                      : 'hover:bg-white/[0.05] border-transparent hover:border-white/10'
-                  }`}
+                  className={`flex items-center gap-2.5 p-1 rounded-xl transition-all duration-200 border ${dropdownOpen
+                    ? 'bg-[rgba(0,240,255,0.12)] border-[#00f0ff]/50 shadow-[0_0_15px_rgba(0,240,255,0.25)]'
+                    : 'hover:bg-white/[0.05] border-transparent hover:border-white/10'
+                    }`}
                   aria-expanded={dropdownOpen}
                   aria-haspopup="true"
                 >
                   {/* Glowing Spatial Avatar Ring */}
                   <div className="relative">
-                    <div className="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-gradient-to-br from-[#00f0ff]/25 via-[#00ff9d]/15 to-[#050b14] border border-[#00f0ff]/50 flex items-center justify-center font-hud text-xs font-bold text-[#00f0ff] shadow-[0_0_10px_rgba(0,240,255,0.25)]">
-                      {getInitials()}
+                    <div className="w-8 h-8 md:w-9 md:h-9 rounded-xl overflow-hidden bg-gradient-to-br from-[#00f0ff]/25 via-[#00ff9d]/15 to-[#050b14] border border-[#00f0ff]/50 flex items-center justify-center font-hud text-xs font-bold text-[#00f0ff] shadow-[0_0_10px_rgba(0,240,255,0.25)]">
+                      {avatarSrc ? (
+                        <img
+                          src={avatarSrc}
+                          alt={user?.name || 'Operator Avatar'}
+                          referrerPolicy="no-referrer"
+                          onError={() => setFailedAvatarUrl(avatarSrc)}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        getInitials()
+                      )}
                     </div>
                     {/* Live Status Beacon */}
                     <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#00ff9d] border-2 border-[#060e1a] shadow-[0_0_6px_#00ff9d] animate-pulse" />
@@ -351,21 +311,30 @@ export const HeaderClient: React.FC<HeaderClientProps> = () => {
                   </div>
 
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
-                      dropdownOpen ? 'rotate-180 text-[#00f0ff]' : ''
-                    }`}
+                    className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${dropdownOpen ? 'rotate-180 text-[#00f0ff]' : ''
+                      }`}
                   />
                 </button>
 
                 {/* ===== SPATIAL DROPDOWN MENU ===== */}
                 {dropdownOpen && (
-                  <div className="absolute right-0 top-full mt-3 w-80 z-50 rounded-2xl bg-[#060e1d]/95 backdrop-blur-2xl border border-[rgba(0,240,255,0.25)] shadow-[0_20px_50px_rgba(0,0,0,0.9),0_0_30px_rgba(0,240,255,0.12),inset_0_1px_1px_rgba(255,255,255,0.12)] p-2.5 animate-in fade-in zoom-in-95 duration-150">
-                    
+                  <div className="absolute right-0 top-full mt-3 w-80 max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-5.5rem)] overflow-y-auto z-50 rounded-2xl bg-[#060e1d]/95 backdrop-blur-2xl border border-[rgba(0,240,255,0.25)] shadow-[0_20px_50px_rgba(0,0,0,0.9),0_0_30px_rgba(0,240,255,0.12),inset_0_1px_1px_rgba(255,255,255,0.12)] p-2.5 animate-in fade-in zoom-in-95 duration-150">
+
                     {/* Header: Operator Credentials Card */}
                     <div className="p-3 rounded-xl bg-gradient-to-br from-[rgba(0,240,255,0.08)] to-transparent border border-[rgba(0,240,255,0.15)] mb-2">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00f0ff]/20 to-[#00ff9d]/20 border border-[#00f0ff]/40 flex items-center justify-center font-hud text-sm font-bold text-[#00f0ff] shadow-[0_0_12px_rgba(0,240,255,0.3)]">
-                          {getInitials()}
+                        <div className="w-10 h-10 rounded-xl overflow-hidden shrink-0 bg-gradient-to-br from-[#00f0ff]/20 to-[#00ff9d]/20 border border-[#00f0ff]/40 flex items-center justify-center font-hud text-sm font-bold text-[#00f0ff] shadow-[0_0_12px_rgba(0,240,255,0.3)]">
+                          {avatarSrc ? (
+                            <img
+                              src={avatarSrc}
+                              alt={user?.name || 'Operator Avatar'}
+                              referrerPolicy="no-referrer"
+                              onError={() => setFailedAvatarUrl(avatarSrc)}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            getInitials()
+                          )}
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="font-hud text-xs font-bold text-white tracking-wider truncate">
@@ -377,16 +346,22 @@ export const HeaderClient: React.FC<HeaderClientProps> = () => {
                         </div>
                       </div>
 
-                      <div className="mt-2.5 pt-2 border-t border-white/5 flex items-center justify-between font-data text-[10px]">
-                        <span
-                          className={`px-2 py-0.5 rounded font-semibold tracking-wider ${
-                            isAdmin
+                      <div className="mt-2.5 pt-2 border-t border-white/5 flex items-center justify-between gap-2 font-data text-[10px]">
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`px-2 py-0.5 rounded font-semibold tracking-wider ${isAdmin
                               ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
                               : 'bg-[#00f0ff]/15 text-[#00f0ff] border border-[#00f0ff]/30'
-                          }`}
-                        >
-                          {isAdmin ? 'ADMINISTRATOR' : 'FIELD OPERATOR'}
-                        </span>
+                              }`}
+                          >
+                            {isAdmin ? 'ADMINISTRATOR' : 'FIELD OPERATOR'}
+                          </span>
+                          {user?.authProvider === 'google' && (
+                            <span className="px-1.5 py-0.5 rounded bg-white/5 text-slate-300 border border-white/10 font-mono text-[9px]">
+                              GOOGLE
+                            </span>
+                          )}
+                        </div>
                         <span className="text-[#00ff9d] flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-[#00ff9d] shadow-[0_0_6px_#00ff9d] animate-pulse" />
                           ENCRYPTED SESSION
@@ -603,11 +578,10 @@ export const HeaderClient: React.FC<HeaderClientProps> = () => {
                         <button
                           type="button"
                           onClick={() => applyTheme('dark')}
-                          className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg font-data text-[11px] transition-all ${
-                            currentThemeValue === 'dark'
-                              ? 'bg-[rgba(0,240,255,0.2)] text-[#00f0ff] border border-[rgba(0,240,255,0.4)] font-bold'
-                              : 'text-slate-400 hover:text-white'
-                          }`}
+                          className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg font-data text-[11px] transition-all ${currentThemeValue === 'dark'
+                            ? 'bg-[rgba(0,240,255,0.2)] text-[#00f0ff] border border-[rgba(0,240,255,0.4)] font-bold'
+                            : 'text-slate-400 hover:text-white'
+                            }`}
                         >
                           <Moon className="w-3 h-3" />
                           <span>Dark</span>
@@ -615,11 +589,10 @@ export const HeaderClient: React.FC<HeaderClientProps> = () => {
                         <button
                           type="button"
                           onClick={() => applyTheme('light')}
-                          className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg font-data text-[11px] transition-all ${
-                            currentThemeValue === 'light'
-                              ? 'bg-[rgba(0,240,255,0.2)] text-[#00f0ff] border border-[rgba(0,240,255,0.4)] font-bold'
-                              : 'text-slate-400 hover:text-white'
-                          }`}
+                          className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg font-data text-[11px] transition-all ${currentThemeValue === 'light'
+                            ? 'bg-[rgba(0,240,255,0.2)] text-[#00f0ff] border border-[rgba(0,240,255,0.4)] font-bold'
+                            : 'text-slate-400 hover:text-white'
+                            }`}
                         >
                           <Sun className="w-3 h-3" />
                           <span>Light</span>
@@ -627,11 +600,10 @@ export const HeaderClient: React.FC<HeaderClientProps> = () => {
                         <button
                           type="button"
                           onClick={() => applyTheme('auto')}
-                          className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg font-data text-[11px] transition-all ${
-                            currentThemeValue === 'auto'
-                              ? 'bg-[rgba(0,240,255,0.2)] text-[#00f0ff] border border-[rgba(0,240,255,0.4)] font-bold'
-                              : 'text-slate-400 hover:text-white'
-                          }`}
+                          className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg font-data text-[11px] transition-all ${currentThemeValue === 'auto'
+                            ? 'bg-[rgba(0,240,255,0.2)] text-[#00f0ff] border border-[rgba(0,240,255,0.4)] font-bold'
+                            : 'text-slate-400 hover:text-white'
+                            }`}
                         >
                           <Monitor className="w-3 h-3" />
                           <span>Auto</span>
@@ -664,124 +636,8 @@ export const HeaderClient: React.FC<HeaderClientProps> = () => {
                 <span>LOGIN</span>
               </Link>
             )}
-
-            {/* ===== MOBILE MENU TRIGGER BUTTON ===== */}
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-              aria-label="Toggle Navigation Menu"
-              className="flex md:hidden items-center justify-center w-9 h-9 rounded-xl bg-black/30 hover:bg-white/[0.08] border border-white/5 text-slate-300 hover:text-white transition-colors"
-            >
-              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-            </button>
           </div>
         </div>
-
-        {/* ===== MOBILE SPATIAL DRAWER ===== */}
-        {mobileMenuOpen && (
-          <div className="md:hidden absolute top-full left-0 right-0 mt-2 p-3 rounded-2xl bg-[#060e1d]/95 backdrop-blur-2xl border border-[rgba(0,240,255,0.25)] shadow-[0_20px_50px_rgba(0,0,0,0.9)] z-40 animate-in fade-in slide-in-from-top-2 duration-200">
-            
-            {/* Primary Nav Links (Only for Authenticated Operators) */}
-            {isAuth ? (
-              <div className="space-y-1 mb-3">
-                {PRIMARY_NAV.map((item) => {
-                  const Icon = item.icon
-                  const isActive =
-                    item.href === '/'
-                      ? pathname === '/'
-                      : pathname?.startsWith(item.href)
-
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      prefetch={true}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className={`flex items-center justify-between px-3 py-2.5 rounded-xl font-data text-xs tracking-wider transition-all ${
-                        isActive
-                          ? 'bg-[rgba(0,240,255,0.15)] text-[#00f0ff] border border-[rgba(0,240,255,0.4)] font-bold'
-                          : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <Icon className="w-4 h-4 text-[#00f0ff]" />
-                        <span>{item.label}</span>
-                      </div>
-                      {item.href === '/drafts' && draftCount > 0 ? (
-                        <span className="px-1.5 py-0.5 text-[9px] rounded bg-amber-500/25 text-amber-300 border border-amber-500/40 animate-pulse">
-                          {draftCount} DRAFT
-                        </span>
-                      ) : item.badge ? (
-                        <span className="px-1.5 py-0.5 text-[9px] rounded bg-[#00ff9d]/20 text-[#00ff9d] border border-[#00ff9d]/40">
-                          {item.badge}
-                        </span>
-                      ) : null}
-                    </Link>
-                  )
-                })}
-              </div>
-            ) : null}
-
-            {/* Quick Link: Admin Panel (Only for Administrators) */}
-            {isAdmin && (
-              <a
-                href="/super-master"
-                className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-300 font-hud text-xs font-bold mb-3"
-              >
-                <div className="flex items-center gap-2.5">
-                  <SlidersHorizontal className="w-4 h-4 text-amber-400" />
-                  <span>PAYLOAD CMS CORE</span>
-                </div>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            )}
-
-            {/* Mobile PWA Install Trigger */}
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false)
-                triggerPWAInstall()
-              }}
-              className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-[rgba(0,240,255,0.08)] border border-[rgba(0,240,255,0.25)] text-slate-200 font-hud text-xs font-bold mb-3 hover:bg-[rgba(0,240,255,0.15)] transition-all"
-            >
-              <div className="flex items-center gap-2.5">
-                <Download className="w-4 h-4 text-[#00f0ff]" />
-                <span>INSTALL APP (PWA)</span>
-              </div>
-              <span className="font-mono text-[9px] bg-[#00f0ff]/20 text-[#00f0ff] border border-[#00f0ff]/40 rounded px-1.5 py-0.5">
-                OFFLINE
-              </span>
-            </button>
-
-            {/* Mobile Auth Status & Actions */}
-            {isAuth ? (
-              <div className="pt-2 border-t border-white/5 space-y-2">
-                <div className="flex items-center justify-between px-2 font-data text-xs text-slate-400">
-                  <span className="truncate max-w-[180px]">{user?.email}</span>
-                  <span className="text-[#00ff9d] text-[10px]">ACTIVE</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="w-full flex items-center justify-center gap-2 py-2 rounded-xl font-hud text-xs text-red-400 bg-red-500/10 border border-red-500/20"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>TERMINATE SESSION</span>
-                </button>
-              </div>
-            ) : (
-              <Link
-                href="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl font-hud text-xs text-[#00f0ff] bg-[rgba(0,240,255,0.15)] border border-[rgba(0,240,255,0.4)]"
-              >
-                <LogIn className="w-3.5 h-3.5" />
-                <span>OPERATOR AUTHENTICATION</span>
-              </Link>
-            )}
-          </div>
-        )}
       </div>
     </header>
   )

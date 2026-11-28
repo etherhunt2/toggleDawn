@@ -4,6 +4,8 @@ import * as migration_20261110_115833_add_user_role from './20261110_115833_add_
 import * as migration_20261117_045355_add_project_enhancements from './20261117_045355_add_project_enhancements';
 import * as migration_20261117_064010_enhance_missions_system from './20261117_064010_enhance_missions_system';
 import * as migration_20261118_155833_add_slug_to_projects_and_missions from './20261118_155833_add_slug_to_projects_and_missions';
+import * as migration_20261127_124403_add_google_oauth_user_fields from './20261127_124403_add_google_oauth_user_fields';
+import * as migration_20261128_163916_add_exams_and_test_score_fields from './20261128_163916_add_exams_and_test_score_fields';
 
 export const migrations = [
   {
@@ -34,6 +36,16 @@ export const migrations = [
   {
     up: migration_20261118_155833_add_slug_to_projects_and_missions.up,
     down: migration_20261118_155833_add_slug_to_projects_and_missions.down,
-    name: '20261118_155833_add_slug_to_projects_and_missions'
+    name: '20261118_155833_add_slug_to_projects_and_missions',
+  },
+  {
+    up: migration_20261127_124403_add_google_oauth_user_fields.up,
+    down: migration_20261127_124403_add_google_oauth_user_fields.down,
+    name: '20261127_124403_add_google_oauth_user_fields',
+  },
+  {
+    up: migration_20261128_163916_add_exams_and_test_score_fields.up,
+    down: migration_20261128_163916_add_exams_and_test_score_fields.down,
+    name: '20261128_163916_add_exams_and_test_score_fields'
   },
 ];

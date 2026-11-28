@@ -76,6 +76,7 @@ export interface Config {
     notes: Note;
     'flash-cards': FlashCard;
     'time-logs': TimeLog;
+    exams: Exam;
     'test-scores': TestScore;
     habits: Habit;
     schedules: Schedule;
@@ -102,12 +103,16 @@ export interface Config {
     missions: {
       books: 'books';
       planners: 'mission-planners';
+      testScores: 'test-scores';
     };
     books: {
       chapters: 'chapters';
     };
     chapters: {
       notes: 'notes';
+    };
+    exams: {
+      testScores: 'test-scores';
     };
     'payload-folders': {
       documentsAndFolders: 'payload-folders' | 'media';
@@ -123,6 +128,7 @@ export interface Config {
     notes: NotesSelect<false> | NotesSelect<true>;
     'flash-cards': FlashCardsSelect<false> | FlashCardsSelect<true>;
     'time-logs': TimeLogsSelect<false> | TimeLogsSelect<true>;
+    exams: ExamsSelect<false> | ExamsSelect<true>;
     'test-scores': TestScoresSelect<false> | TestScoresSelect<true>;
     habits: HabitsSelect<false> | HabitsSelect<true>;
     schedules: SchedulesSelect<false> | SchedulesSelect<true>;
@@ -594,6 +600,14 @@ export interface Mission {
     totalDocs?: number;
   };
   /**
+   * All test scores linked to this mission (computed join — read only).
+   */
+  testScores?: {
+    docs?: (number | TestScore)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
    * Owner is set automatically on creation.
    */
   owner?: (number | null) | User;
@@ -803,6 +817,63 @@ export interface MissionType {
 export interface User {
   id: number;
   name?: string | null;
+  /**
+   * First / given name synced from Google OAuth.
+   */
+  givenName?: string | null;
+  /**
+   * Last / family name synced from Google OAuth.
+   */
+  familyName?: string | null;
+  /**
+   * Stored avatar media asset (synced from Google on login when filesystem is writable).
+   */
+  profileImage?: (number | null) | Media;
+  /**
+   * Direct profile picture URL (automatically synced from Google OAuth).
+   */
+  profileImageUrl?: string | null;
+  /**
+   * Preferred language/locale reported by OAuth provider.
+   */
+  locale?: string | null;
+  /**
+   * Whether email address verification was confirmed by OAuth provider.
+   */
+  emailVerified?: boolean | null;
+  /**
+   * Primary authentication provider linked to this account.
+   */
+  authProvider?: ('local' | 'google') | null;
+  /**
+   * Unique Google OIDC subject identifier (sub).
+   */
+  googleId?: string | null;
+  /**
+   * Timestamp of most recent authentication.
+   */
+  lastLoginAt?: string | null;
+  /**
+   * Stored OAuth authentication metadata and tokens from Google.
+   */
+  authData?: {
+    provider?: string | null;
+    providerAccountId?: string | null;
+    tokenType?: string | null;
+    scope?: string | null;
+    accessToken?: string | null;
+    refreshToken?: string | null;
+    expiresAt?: string | null;
+    rawProfile?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
   /**
    * Only administrators can modify roles or grant access to the /super-master dashboard.
    */
@@ -1089,6 +1160,146 @@ export interface MissionPlanner {
   createdAt: string;
 }
 /**
+ * Record detailed test results, question telemetry, ranks, and decimal percentiles for performance graphs.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "test-scores".
+ */
+export interface TestScore {
+  id: number;
+  /**
+   * Test title (e.g. JEE Main Full Mock #4).
+   */
+  title: string;
+  /**
+   * Foreign Key to the Exam series used for grouping performance graphs.
+   */
+  exam?: (number | null) | Exam;
+  /**
+   * Exam categories / tags for filtering and analysis.
+   */
+  categories?: (number | Category)[] | null;
+  /**
+   * Total allotted duration of the test in minutes.
+   */
+  totalDuration?: number | null;
+  /**
+   * Rank achieved in this test.
+   */
+  rank?: number | null;
+  /**
+   * Full / maximum possible marks for the test.
+   */
+  totalScore: number;
+  /**
+   * Score / marks obtained (supports decimals & negative marking).
+   */
+  scoreObtained: number;
+  /**
+   * Total number of questions in the test.
+   */
+  totalQuestions?: number | null;
+  /**
+   * Total questions attempted.
+   */
+  attemptedQuestions?: number | null;
+  /**
+   * Total wrong answers.
+   */
+  wrongQuestions?: number | null;
+  /**
+   * Percentage of attempted questions answered correctly (supports decimals).
+   */
+  accuracyRate?: number | null;
+  /**
+   * Test percentile (supports decimals such as 98.45) plotted on AnalyticsChart Y-axis.
+   */
+  percentile?: number | null;
+  /**
+   * Auto-calculated score percentage.
+   */
+  percentage?: number | null;
+  /**
+   * Synced exam display name for legacy compatibility.
+   */
+  examName?: string | null;
+  /**
+   * Subject area tested.
+   */
+  subject?: string | null;
+  examDate: string;
+  examType?: ('quiz' | 'test' | 'midterm' | 'final' | 'mock' | 'practice') | null;
+  /**
+   * Reflections, mistakes to review, weak areas.
+   */
+  notes?: string | null;
+  /**
+   * Foreign Key to the parent study project for relational tracking.
+   */
+  project?: (number | null) | Project;
+  /**
+   * Foreign Key to the study mission this test belongs to.
+   */
+  mission?: (number | null) | Mission;
+  owner?: (number | null) | User;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Exam series referenced by TestScores for relational grouping and percentile performance graphs.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "exams".
+ */
+export interface Exam {
+  id: number;
+  /**
+   * Exam series name (e.g., JEE Main, GATE CS, NEET UG).
+   */
+  title: string;
+  /**
+   * Short badge code shown in charts (e.g., JEEM, GATE).
+   */
+  shortCode?: string | null;
+  /**
+   * Typical duration in minutes used to prefill new test entries.
+   */
+  defaultDuration?: number | null;
+  /**
+   * Typical maximum marks used to prefill new test entries.
+   */
+  defaultFullMarks?: number | null;
+  /**
+   * Syllabus scope or pattern details for this exam.
+   */
+  description?: string | null;
+  /**
+   * System exams are selectable by all operators.
+   */
+  isSystem?: boolean | null;
+  /**
+   * All test scores linked to this exam (computed join — read only).
+   */
+  testScores?: {
+    docs?: (number | TestScore)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  owner?: (number | null) | User;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Flash cards for quick revision — text, image, or PDF per card.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1179,49 +1390,6 @@ export interface TimeLog {
    * Was this entry filled in after the fact?
    */
   isRetroactive?: boolean | null;
-  owner?: (number | null) | User;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Record exam results for trend analysis and weakness mapping.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "test-scores".
- */
-export interface TestScore {
-  id: number;
-  /**
-   * Name of the exam or test.
-   */
-  examName: string;
-  /**
-   * Subject area tested.
-   */
-  subject: string;
-  /**
-   * Marks/score obtained.
-   */
-  scoreObtained: number;
-  /**
-   * Maximum possible marks/score.
-   */
-  totalScore: number;
-  /**
-   * Auto-calculated percentage.
-   */
-  percentage?: number | null;
-  examDate: string;
-  examType?: ('quiz' | 'test' | 'midterm' | 'final' | 'mock' | 'practice') | null;
-  /**
-   * Reflections, mistakes to review, weak areas.
-   */
-  notes?: string | null;
-  /**
-   * Link to the study mission this exam belongs to.
-   */
-  mission?: (number | null) | Mission;
-  categories?: (number | Category)[] | null;
   owner?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
@@ -2061,6 +2229,10 @@ export interface PayloadLockedDocument {
         value: number | TimeLog;
       } | null)
     | ({
+        relationTo: 'exams';
+        value: number | Exam;
+      } | null)
+    | ({
         relationTo: 'test-scores';
         value: number | TestScore;
       } | null)
@@ -2300,6 +2472,7 @@ export interface MissionsSelect<T extends boolean = true> {
   notes?: T;
   books?: T;
   planners?: T;
+  testScores?: T;
   owner?: T;
   generateSlug?: T;
   slug?: T;
@@ -2467,20 +2640,50 @@ export interface TimeLogsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "exams_select".
+ */
+export interface ExamsSelect<T extends boolean = true> {
+  title?: T;
+  shortCode?: T;
+  defaultDuration?: T;
+  defaultFullMarks?: T;
+  description?: T;
+  isSystem?: T;
+  testScores?: T;
+  owner?: T;
+  generateSlug?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "test-scores_select".
  */
 export interface TestScoresSelect<T extends boolean = true> {
+  title?: T;
+  exam?: T;
+  categories?: T;
+  totalDuration?: T;
+  rank?: T;
+  totalScore?: T;
+  scoreObtained?: T;
+  totalQuestions?: T;
+  attemptedQuestions?: T;
+  wrongQuestions?: T;
+  accuracyRate?: T;
+  percentile?: T;
+  percentage?: T;
   examName?: T;
   subject?: T;
-  scoreObtained?: T;
-  totalScore?: T;
-  percentage?: T;
   examDate?: T;
   examType?: T;
   notes?: T;
+  project?: T;
   mission?: T;
-  categories?: T;
   owner?: T;
+  generateSlug?: T;
+  slug?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2956,6 +3159,27 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  givenName?: T;
+  familyName?: T;
+  profileImage?: T;
+  profileImageUrl?: T;
+  locale?: T;
+  emailVerified?: T;
+  authProvider?: T;
+  googleId?: T;
+  lastLoginAt?: T;
+  authData?:
+    | T
+    | {
+        provider?: T;
+        providerAccountId?: T;
+        tokenType?: T;
+        scope?: T;
+        accessToken?: T;
+        refreshToken?: T;
+        expiresAt?: T;
+        rawProfile?: T;
+      };
   role?: T;
   preferences?:
     | T

@@ -78,14 +78,16 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({
   notes = [],
 }) => {
   const [isMounted, setIsMounted] = useState(false)
+  const [nowMs, setNowMs] = useState<number | null>(null)
 
   React.useEffect(() => {
     setIsMounted(true)
+    setNowMs(Date.now())
   }, [])
 
   // Build enriched project list with metrics
   const enrichedProjects = useMemo((): ProjectWithMetrics[] => {
-    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+    const sevenDaysAgo = nowMs !== null ? new Date(nowMs - 7 * 24 * 60 * 60 * 1000) : null
 
     return (projects || []).map((p) => {
       // Find all missions for this project
@@ -100,7 +102,7 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({
         if (!tl.mission || !missionIds.has(String(tl.mission))) continue
         if (!tl.startTime) continue
         const logDate = new Date(tl.startTime)
-        if (logDate >= sevenDaysAgo) {
+        if (sevenDaysAgo && logDate >= sevenDaysAgo) {
           totalMinutesLast7d += tl.duration || 0
         }
       }
@@ -146,7 +148,7 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({
         progressPercent,
       }
     })
-  }, [projects, missions, timeLogs, notes])
+  }, [projects, missions, timeLogs, notes, nowMs])
 
   // Sort by recent activity (updatedAt descending)
   const sortedByRecent = useMemo(() => {
@@ -168,15 +170,15 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({
 
   // Last 7 days active: projects that had time logged or were updated in last 7 days
   const sevenDayProjects = useMemo(() => {
-    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+    const sevenDaysAgo = nowMs !== null ? new Date(nowMs - 7 * 24 * 60 * 60 * 1000) : null
     return sortedByRecent
       .filter((p) => {
         if (p.hoursLast7Days > 0) return true
-        if (p.updatedAt && new Date(p.updatedAt) >= sevenDaysAgo) return true
+        if (sevenDaysAgo && p.updatedAt && new Date(p.updatedAt) >= sevenDaysAgo) return true
         return false
       })
       .slice(0, 5)
-  }, [sortedByRecent])
+  }, [sortedByRecent, nowMs])
 
   // All active projects (not completed, not archived)
   const allActiveProjects = useMemo(() => {
@@ -423,7 +425,7 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({
               {allActiveProjects.map((p) => {
                 const deadlineLabel = getDeadlineLabel(p.deadline)
                 const isOverdue =
-                  p.deadline && new Date(p.deadline).getTime() < Date.now()
+                  Boolean(nowMs !== null && p.deadline && new Date(p.deadline).getTime() < nowMs)
 
                 return (
                   <Link

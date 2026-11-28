@@ -10,7 +10,7 @@
  *   const { isOnline, isSyncing, lastSyncAt, triggerSync } = useNetworkStatus()
  */
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 
 interface NetworkStatus {
   /** True when the browser detects an active network connection */
@@ -32,6 +32,7 @@ export function useNetworkStatus(): NetworkStatus {
   const [isSyncing, setIsSyncing] = useState(false)
   const [lastSyncAt, setLastSyncAt] = useState<string | null>(null)
   const [pendingWrites, setPendingWrites] = useState(0)
+  const syncingRef = useRef(false)
 
   // -------------------------------------------------------------------------
   // Poll the Redis status endpoint every 30s
@@ -48,12 +49,40 @@ export function useNetworkStatus(): NetworkStatus {
     }
   }, [])
 
-  useEffect(() => {
-    // Initial poll
-    void pollStatus()
+  // -------------------------------------------------------------------------
+  // Manual sync trigger (declared before online listener effect)
+  // -------------------------------------------------------------------------
+  const triggerSync = useCallback(async () => {
+    if (syncingRef.current) return
+    syncingRef.current = true
+    setIsSyncing(true)
 
-    const interval = setInterval(pollStatus, 30_000)
-    return () => clearInterval(interval)
+    try {
+      const res = await fetch('/api/redis/status?action=sync', { method: 'POST' })
+      if (res.ok) {
+        setLastSyncAt(new Date().toISOString())
+        await pollStatus()
+      }
+    } catch {
+      // Network unavailable — sync will auto-run on next online event
+    } finally {
+      syncingRef.current = false
+      setIsSyncing(false)
+    }
+  }, [pollStatus])
+
+  useEffect(() => {
+    const rafId = window.requestAnimationFrame(() => {
+      void pollStatus()
+    })
+
+    const interval = setInterval(() => {
+      void pollStatus()
+    }, 30_000)
+    return () => {
+      window.cancelAnimationFrame(rafId)
+      clearInterval(interval)
+    }
   }, [pollStatus])
 
   // -------------------------------------------------------------------------
@@ -62,7 +91,6 @@ export function useNetworkStatus(): NetworkStatus {
   useEffect(() => {
     const handleOnline = () => {
       setIsOnline(true)
-      // Auto-trigger sync when connectivity is restored
       void triggerSync()
     }
     const handleOffline = () => setIsOnline(false)
@@ -74,28 +102,7 @@ export function useNetworkStatus(): NetworkStatus {
       window.removeEventListener('online', handleOnline)
       window.removeEventListener('offline', handleOffline)
     }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
-
-  // -------------------------------------------------------------------------
-  // Manual sync trigger
-  // -------------------------------------------------------------------------
-  const triggerSync = useCallback(async () => {
-    if (isSyncing) return
-    setIsSyncing(true)
-
-    try {
-      const res = await fetch('/api/redis/status?action=sync', { method: 'POST' })
-      if (res.ok) {
-        setLastSyncAt(new Date().toISOString())
-        // Refresh pending count after sync
-        await pollStatus()
-      }
-    } catch {
-      // Network unavailable — sync will auto-run on next online event
-    } finally {
-      setIsSyncing(false)
-    }
-  }, [isSyncing, pollStatus])
+  }, [triggerSync])
 
   return { isOnline, isSyncing, lastSyncAt, pendingWrites, triggerSync }
 }

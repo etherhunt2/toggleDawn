@@ -547,6 +547,15 @@ export const Missions: CollectionConfig = {
         description: 'All planners linked to this mission (computed join — read only).',
       },
     },
+    {
+      name: 'testScores',
+      type: 'join',
+      collection: 'test-scores',
+      on: 'mission',
+      admin: {
+        description: 'All test scores linked to this mission (computed join — read only).',
+      },
+    },
 
     // ─────────────────────────────────────────────────────────────
     // 14. OWNER — auto-set by setOwner hook

@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { Home, BookOpen, Calendar, User, Plus } from 'lucide-react'
 
 export interface BottomNavProps {
-  activeTab?: 'home' | 'study' | 'schedule' | 'profile'
+  activeTab?: 'home' | 'study' | 'schedule' | 'profile' | 'none'
   onTabChange?: (tab: 'home' | 'study' | 'schedule' | 'profile') => void
   onPlusClick: () => void
 }
@@ -24,9 +24,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   ]
 
   return (
-    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-6xl z-50 pointer-events-none">
+    <nav
+      aria-label="Global Command Dock"
+      className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-6xl z-50 pointer-events-none pb-[env(safe-area-inset-bottom)]"
+    >
       <div className="hud-dock pointer-events-auto mx-2 sm:mx-4 mb-2 sm:mb-3 rounded-2xl backdrop-blur-xl px-2 sm:px-4 py-2.5 flex items-center justify-between shadow-[0_-4px_30px_rgba(0,0,0,0.5)]">
-        {tabs.map((tab, i) => {
+        {tabs.map((tab) => {
           if (!tab) {
             // Center action button — fused with panel, prominent in center, no personal border
             return (
@@ -53,9 +56,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             </>
           )
 
-          const className = `relative flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
-            isActive ? 'text-[#00f0ff]' : 'text-slate-600 hover:text-slate-400'
-          }`
+          const className = `relative flex flex-col items-center justify-center flex-1 py-1 transition-colors ${isActive ? 'text-[#00f0ff]' : 'text-slate-600 hover:text-slate-400'
+            }`
 
           if (tab.isLink && tab.href) {
             return (

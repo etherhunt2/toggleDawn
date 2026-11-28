@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import {
   ArrowLeft,
@@ -101,10 +101,15 @@ export const ProjectsListClient: React.FC<Props> = ({ data }) => {
   const { projects, missions, timeLogs } = data
   const [activeTab, setActiveTab] = useState<(typeof STATUS_TABS)[number]>('all')
   const [searchQuery, setSearchQuery] = useState('')
+  const [nowMs, setNowMs] = useState<number | null>(null)
+
+  useEffect(() => {
+    setNowMs(Date.now())
+  }, [])
 
   // Compute per-project metrics
   const enrichedProjects = useMemo(() => {
-    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+    const sevenDaysAgo = nowMs !== null ? new Date(nowMs - 7 * 24 * 60 * 60 * 1000) : null
 
     return projects.map((p) => {
       const projectMissions = missions.filter(
@@ -118,7 +123,7 @@ export const ProjectsListClient: React.FC<Props> = ({ data }) => {
         if (!tl.mission || !missionIds.has(String(tl.mission))) continue
         const logDate = new Date(tl.startTime)
         minutesLast30d += tl.duration || 0
-        if (logDate >= sevenDaysAgo) {
+        if (sevenDaysAgo && logDate >= sevenDaysAgo) {
           minutesLast7d += tl.duration || 0
         }
       }
@@ -143,7 +148,7 @@ export const ProjectsListClient: React.FC<Props> = ({ data }) => {
         totalTargetHours,
       }
     })
-  }, [projects, missions, timeLogs])
+  }, [projects, missions, timeLogs, nowMs])
 
   // Filter by tab and search
   const filteredProjects = useMemo(() => {
@@ -291,7 +296,7 @@ export const ProjectsListClient: React.FC<Props> = ({ data }) => {
             filteredProjects.map((p) => {
               const deadlineLabel = getDeadlineLabel(p.deadline)
               const isOverdue =
-                p.deadline && new Date(p.deadline).getTime() < Date.now()
+                Boolean(nowMs !== null && p.deadline && new Date(p.deadline).getTime() < nowMs)
 
               return (
                 <Link

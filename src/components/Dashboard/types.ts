@@ -3,6 +3,8 @@ export interface DashboardData {
     id?: string | number
     name?: string | null
     email?: string | null
+    profileImageUrl?: string | null
+    authProvider?: 'local' | 'google' | null
     preferences?: {
       theme?: 'light' | 'dark' | 'system' | null
       dailyGoalHours?: number | null
@@ -99,11 +101,35 @@ export interface DashboardData {
   }>
   testScores?: Array<{
     id: string | number
-    examName: string
+    title?: string | null
+    slug?: string | null
+    totalDuration?: number | null
+    exam?: { id: number | string; title: string; shortCode?: string | null; slug?: string | null } | number | null
+    categories?: Array<{ id: number | string; title: string; color?: string | null } | number> | null
+    examName?: string | null
     subject?: string | null
+    rank?: number | null
     scoreObtained: number
     totalScore: number
+    percentage?: number | null
+    totalQuestions?: number | null
+    attemptedQuestions?: number | null
+    wrongQuestions?: number | null
+    accuracyRate?: number | null
+    percentile?: number | null
     examDate?: string | null
+    examType?: string | null
+    mission?: { id: number | string; title: string } | number | null
+    project?: { id: number | string; title: string } | number | null
+  }>
+  exams?: Array<{
+    id: number | string
+    title: string
+    slug?: string | null
+    shortCode?: string | null
+    defaultDuration?: number | null
+    defaultFullMarks?: number | null
+    isSystem?: boolean | null
   }>
   timeLogs?: Array<{
     id: string | number

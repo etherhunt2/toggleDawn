@@ -527,13 +527,18 @@ async function seed() {
   for (const ts of testScoreData) {
     const d = new Date(today)
     d.setDate(d.getDate() - ts.daysAgo)
+    const pct = Math.round((ts.scoreObtained / ts.totalScore) * 10000) / 100
     await payload.create({
       collection: 'test-scores',
       data: {
+        title: ts.examName,
+        slug: `${slugify(ts.examName)}-${slugify(ts.subject)}-${ts.daysAgo}`,
         examName: ts.examName,
         subject: ts.subject,
         scoreObtained: ts.scoreObtained,
         totalScore: ts.totalScore,
+        totalDuration: 180,
+        percentile: Math.min(99.95, Math.max(40, Math.round((pct + 6.35) * 100) / 100)),
         examType: ts.examType as any,
         examDate: d.toISOString().split('T')[0],
         mission: ts.subject === 'Physics' ? mission1.id : ts.subject === 'Mathematics' ? mission2.id : mission4.id,

@@ -1,3 +1,4 @@
+import Script from 'next/script'
 import React from 'react'
 
 import { defaultTheme, themeLocalStorageKey } from '../ThemeSelector/types'
@@ -37,9 +38,10 @@ export const InitTheme: React.FC = () => {
   })();`
 
   return (
-    <script
+    // eslint-disable-next-line @next/next/no-before-interactive-script-outside-document
+    <Script
       id="theme-script"
-      suppressHydrationWarning
+      strategy="beforeInteractive"
       dangerouslySetInnerHTML={{
         __html: scriptContent,
       }}

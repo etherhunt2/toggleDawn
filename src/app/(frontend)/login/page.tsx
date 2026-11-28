@@ -8,7 +8,18 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent } from '@/components/ui/card'
-import { useAuthStore } from '@/stores/useAuthStore'
+import { useAuthStore, mapPayloadUser } from '@/stores/useAuthStore'
+
+const GOOGLE_OAUTH_ERROR_MESSAGES: Record<string, string> = {
+  google_not_configured:
+    'Google OAuth is not configured yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to your environment variables.',
+  google_access_denied: 'Google sign-in was cancelled before authorization completed.',
+  google_state_mismatch: 'Security state verification failed or expired. Please try logging in with Google again.',
+  google_token_exchange_failed: 'Could not exchange Google authorization code for access tokens.',
+  google_profile_fetch_failed: 'Could not retrieve your Google profile details (name/email).',
+  google_email_unverified: 'Your Google account email must be verified before accessing ToggleDawn.',
+  google_auth_failed: 'Google authentication failed. Please try again or use your access code.',
+}
 
 export default function LoginPage({ initialMode }: { initialMode?: 'login' | 'signup' } = {}) {
   const router = useRouter()
@@ -28,12 +39,27 @@ export default function LoginPage({ initialMode }: { initialMode?: 'login' | 'si
   const [showPassword, setShowPassword] = useState(false)
   const [validationError, setValidationError] = useState<string | null>(null)
   const [isVerifying, setIsVerifying] = useState(true)
+  const [isGoogleRedirecting, setIsGoogleRedirecting] = useState(false)
 
   const containerRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
   const logoRef = useRef<HTMLDivElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
   const gridRef = useRef<HTMLDivElement>(null)
+
+  // Read any OAuth callback error code after hydration without triggering cascading effect renders
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const params = new URLSearchParams(window.location.search)
+    const errCode = params.get('error')
+    if (!errCode) return
+    const id = window.requestAnimationFrame(() => {
+      setValidationError(
+        GOOGLE_OAUTH_ERROR_MESSAGES[errCode] ?? 'Authentication failed. Please try again.',
+      )
+    })
+    return () => window.cancelAnimationFrame(id)
+  }, [])
 
   // Verify server session on mount to prevent stale-session redirect loops
   useEffect(() => {
@@ -46,12 +72,7 @@ export default function LoginPage({ initialMode }: { initialMode?: 'login' | 'si
           const data = await res.json()
           if (data?.user) {
             useAuthStore.setState({
-              user: {
-                id: data.user.id,
-                email: data.user.email,
-                name: data.user.name,
-                role: data.user.role || 'user',
-              },
+              user: mapPayloadUser(data.user),
               isAuthenticated: true,
             })
             if (isMounted) {
@@ -268,11 +289,10 @@ export default function LoginPage({ initialMode }: { initialMode?: 'login' | 'si
                   clearError()
                   setValidationError(null)
                 }}
-                className={`flex-1 py-2 text-center rounded-lg transition-all ${
-                  authMode === 'login'
-                    ? 'bg-[#00ff9d]/20 text-[#00ff9d] border border-[#00ff9d]/40 shadow-[0_0_10px_rgba(0,255,157,0.2)] font-bold'
-                    : 'text-slate-400 hover:text-white'
-                }`}
+                className={`flex-1 py-2 text-center rounded-lg transition-all ${authMode === 'login'
+                  ? 'bg-[#00ff9d]/20 text-[#00ff9d] border border-[#00ff9d]/40 shadow-[0_0_10px_rgba(0,255,157,0.2)] font-bold'
+                  : 'text-slate-400 hover:text-white'
+                  }`}
               >
                 ACCESS CODE // LOGIN
               </button>
@@ -283,11 +303,10 @@ export default function LoginPage({ initialMode }: { initialMode?: 'login' | 'si
                   clearError()
                   setValidationError(null)
                 }}
-                className={`flex-1 py-2 text-center rounded-lg transition-all ${
-                  authMode === 'signup'
-                    ? 'bg-[#00f0ff]/20 text-[#00f0ff] border border-[#00f0ff]/40 shadow-[0_0_10px_rgba(0,240,255,0.2)] font-bold'
-                    : 'text-slate-400 hover:text-white'
-                }`}
+                className={`flex-1 py-2 text-center rounded-lg transition-all ${authMode === 'signup'
+                  ? 'bg-[#00f0ff]/20 text-[#00f0ff] border border-[#00f0ff]/40 shadow-[0_0_10px_rgba(0,240,255,0.2)] font-bold'
+                  : 'text-slate-400 hover:text-white'
+                  }`}
               >
                 NEW OPERATOR // SIGN UP
               </button>
@@ -425,14 +444,14 @@ export default function LoginPage({ initialMode }: { initialMode?: 'login' | 'si
               <div className="form-field pt-2">
                 <Button
                   type="submit"
-                  disabled={isLoading || !email || !password || (authMode === 'signup' && !confirmPassword)}
+                  disabled={isLoading || isGoogleRedirecting || !email || !password || (authMode === 'signup' && !confirmPassword)}
                   className="w-full h-11 font-hud text-xs sm:text-sm tracking-widest uppercase transition-all duration-300 disabled:opacity-40"
                   style={{
                     background: isLoading
                       ? 'rgba(0, 255, 157, 0.1)'
                       : authMode === 'signup'
-                      ? 'linear-gradient(135deg, rgba(0, 240, 255, 0.25), rgba(0, 240, 255, 0.1))'
-                      : 'linear-gradient(135deg, rgba(0, 255, 157, 0.2), rgba(0, 255, 157, 0.1))',
+                        ? 'linear-gradient(135deg, rgba(0, 240, 255, 0.25), rgba(0, 240, 255, 0.1))'
+                        : 'linear-gradient(135deg, rgba(0, 255, 157, 0.2), rgba(0, 255, 157, 0.1))',
                     border:
                       authMode === 'signup'
                         ? '1px solid rgba(0, 240, 255, 0.5)'
@@ -453,6 +472,63 @@ export default function LoginPage({ initialMode }: { initialMode?: 'login' | 'si
                 </Button>
               </div>
             </form>
+
+            {/* Google OAuth Divider & Button */}
+            <div className="my-5 flex items-center gap-3">
+              <div className="h-px flex-1 bg-white/10" />
+              <span className="font-data text-[10px] tracking-[2px] text-slate-400 uppercase">
+                OR FEDERATED AUTH
+              </span>
+              <div className="h-px flex-1 bg-white/10" />
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isLoading || isGoogleRedirecting}
+              onClick={() => {
+                clearError()
+                setValidationError(null)
+                setIsGoogleRedirecting(true)
+                window.location.assign('/api/auth/google?redirect=/')
+              }}
+              className="w-full h-11 font-hud text-xs sm:text-sm tracking-wider transition-all duration-300 flex items-center justify-center gap-3 disabled:opacity-40 hover:brightness-125"
+              style={{
+                background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.75))',
+                border: '1px solid rgba(0, 240, 255, 0.35)',
+                color: '#f8fafc',
+                boxShadow: '0 0 16px rgba(0, 240, 255, 0.1)',
+              }}
+            >
+              {isGoogleRedirecting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin text-[#00f0ff]" />
+                  <span>REDIRECTING TO GOOGLE...</span>
+                </>
+              ) : (
+                <>
+                  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      fill="#4285F4"
+                      d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M12 24c3.3 0 6.08-1.09 8.105-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.225 1.18-3.24 0-5.98-2.19-6.96-5.13H1.03v3.14C3.045 21.18 7.21 24 12 24Z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M5.04 14.04A7.22 7.22 0 0 1 4.66 12c0-.71.13-1.4.38-2.04V6.82H1.03A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.03 5.18l4.01-3.14Z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M12 4.75c1.8 0 3.41.62 4.68 1.83l3.51-3.51C18.075 1.19 15.295 0 12 0 7.21 0 3.045 2.82 1.03 6.82l4.01 3.14c.98-2.94 3.72-5.21 6.96-5.21Z"
+                    />
+                  </svg>
+                  <span>Login With Google</span>
+                </>
+              )}
+            </Button>
 
             {/* Demo & Admin credentials hint (in login mode) */}
             {authMode === 'login' ? (

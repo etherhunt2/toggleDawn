@@ -16,7 +16,7 @@
  * manage retry/sync directly.
  */
 
-const CACHE_VERSION = 'v3'
+const CACHE_VERSION = 'v4'
 const STATIC_CACHE = `toggledawn-static-${CACHE_VERSION}`
 const API_CACHE = `toggledawn-api-${CACHE_VERSION}`
 const PAGES_CACHE = `toggledawn-pages-${CACHE_VERSION}`
@@ -54,6 +54,7 @@ const CACHEABLE_API_PREFIXES = [
   '/api/notes',
   '/api/flash-cards',
   '/api/time-logs',
+  '/api/exams',
   '/api/test-scores',
   '/api/habits',
   '/api/schedules',
@@ -63,6 +64,10 @@ const CACHEABLE_API_PREFIXES = [
 // Routes that must NEVER be cached
 const NEVER_CACHE = [
   '/super-master',
+  '/login',
+  '/signup',
+  '/api/auth',
+  '/api/google-tasks',
   '/api/users',
   '/api/users/login',
   '/api/users/logout',
@@ -114,6 +119,10 @@ self.addEventListener('fetch', (event) => {
 
   // Skip Payload admin
   if (url.pathname.startsWith('/super-master')) return
+
+  // Always bypass static chunk caching on localhost so Next.js dev updates appear immediately
+  const isLocalhost = url.hostname === 'localhost' || url.hostname === '127.0.0.1'
+  if (isLocalhost && url.pathname.startsWith('/_next/')) return
 
   // ── API GET requests → Network-first, API-cache fallback ──────────────────
   if (

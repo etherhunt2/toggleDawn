@@ -17,9 +17,14 @@ const CATEGORIES = [
 interface TimeLogFormProps {
   onManageTime?: () => void
   onSubmitLog?: (data: any) => void
+  embedded?: boolean
 }
 
-export const TimeLogForm: React.FC<TimeLogFormProps> = ({ onManageTime, onSubmitLog }) => {
+export const TimeLogForm: React.FC<TimeLogFormProps> = ({
+  onManageTime,
+  onSubmitLog,
+  embedded = false,
+}) => {
   const [timeFrom, setTimeFrom] = useState('')
   const [timeTo, setTimeTo] = useState('')
   const [category, setCategory] = useState<string>('Study')
@@ -69,7 +74,7 @@ export const TimeLogForm: React.FC<TimeLogFormProps> = ({ onManageTime, onSubmit
   const duration = calcDuration()
 
   return (
-    <div className="hud-card corner-brackets p-4 sm:p-5 space-y-4">
+    <div className={embedded ? 'space-y-4' : 'hud-card corner-brackets p-4 sm:p-5 space-y-4'}>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Timer className="w-4 h-4 text-amber-400" />

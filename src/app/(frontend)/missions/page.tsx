@@ -12,6 +12,17 @@ export const metadata: Metadata = {
   description: 'View and manage all your missions.',
 }
 
+async function fetchRecentMissionTimeLogs(payload: Awaited<ReturnType<typeof getPayload>>) {
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
+  return payload.find({
+    collection: 'time-logs',
+    where: { startTime: { greater_than: thirtyDaysAgo } },
+    limit: 500,
+    sort: '-startTime',
+    depth: 0,
+  })
+}
+
 export default async function MissionsIndexPage() {
   const payload = await getPayload({ config: configPromise })
   const headers = await getHeaders()
@@ -35,14 +46,7 @@ export default async function MissionsIndexPage() {
   })
 
   // Fetch time logs from last 30 days
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
-  const timeLogsRes = await payload.find({
-    collection: 'time-logs',
-    where: { startTime: { greater_than: thirtyDaysAgo } },
-    limit: 500,
-    sort: '-startTime',
-    depth: 0,
-  })
+  const timeLogsRes = await fetchRecentMissionTimeLogs(payload)
 
   const serializedData = {
     missions: (missionsRes.docs || []).map((m: any) => ({
