@@ -100,6 +100,16 @@ export default async function ProjectDetailPage({ params }: Props) {
     depth: 0,
   })
 
+  // Fetch planners linked to this project
+  const plannersRes = await payload.find({
+    collection: 'planners',
+    where: { project: { equals: project.id } },
+    limit: 50,
+    sort: 'sortOrder',
+    depth: 0,
+  })
+  const projectPlanners = plannersRes.docs || []
+
   const serializedData = {
     project: {
       id: project.id,
@@ -167,6 +177,19 @@ export default async function ProjectDetailPage({ params }: Props) {
       id: fc.id,
       title: fc.title,
       updatedAt: fc.updatedAt,
+    })),
+    planners: projectPlanners.map((p: any) => ({
+      id: p.id,
+      title: p.title,
+      slug: p.slug || null,
+      description: p.description || null,
+      planTypes: p.planTypes || [],
+      status: p.status || 'draft',
+      color: p.color || '#00f0ff',
+      sortOrder: p.sortOrder || 0,
+      tags: p.tags || [],
+      category: p.category || [],
+      updatedAt: p.updatedAt,
     })),
   }
 

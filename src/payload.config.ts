@@ -11,6 +11,7 @@ import { Projects } from './collections/Projects'
 import { Missions } from './collections/Missions'
 import { MissionTypes } from './collections/MissionTypes'
 import { MissionPlanners } from './collections/MissionPlanners'
+import { Planners } from './collections/Planners'
 import { Books } from './collections/Books'
 import { Chapters } from './collections/Chapters'
 import { Notes } from './collections/Notes'
@@ -83,6 +84,7 @@ export default buildConfig({
     MissionTypes,
     Missions,
     MissionPlanners,
+    Planners,
     // Study (SEO-enabled silo)
     Books,
     Chapters,

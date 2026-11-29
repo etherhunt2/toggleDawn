@@ -27,6 +27,7 @@ import {
   Moon,
   Crosshair,
 } from 'lucide-react'
+import { PlannerSection } from '@/components/Planner/PlannerSection'
 
 // ─── Interfaces ────────────────────────────────────────────────
 
@@ -112,6 +113,19 @@ interface MissionDetailData {
     title: string
     updatedAt: string
   }>
+  canvasPlanners: Array<{
+    id: number
+    title: string
+    slug?: string | null
+    description?: string | null
+    planTypes?: string[] | null
+    status: string
+    color: string
+    sortOrder: number
+    tags?: string[] | null
+    category?: string[] | null
+    updatedAt: string
+  }>
 }
 
 interface Props {
@@ -192,7 +206,7 @@ function getRelativeTime(dateStr: string): string {
 // ─── Component ────────────────────────────────────────────────
 
 export const MissionDetailClient: React.FC<Props> = ({ data }) => {
-  const { mission, timeLogs, planners, recentNotes, recentFlashCards } = data
+  const { mission, timeLogs, planners, recentNotes, recentFlashCards, canvasPlanners } = data
   const [nowMs, setNowMs] = useState<number | null>(null)
 
   useEffect(() => {
@@ -797,6 +811,16 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
             </div>
           )}
         </div>
+
+        {/* ═════════════════════════════════════ */}
+        {/* TACTICAL PLANNERS (new canvas-based)  */}
+        {/* ═════════════════════════════════════ */}
+        <PlannerSection
+          planners={canvasPlanners}
+          missionId={mission.id}
+          missionSlug={mission.slug || undefined}
+          missionTitle={mission.title}
+        />
 
         {/* ═════════════════════════════════════ */}
         {/* RECENT NOTES & FLASH CARDS            */}

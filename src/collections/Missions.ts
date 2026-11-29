@@ -544,7 +544,16 @@ export const Missions: CollectionConfig = {
       collection: 'mission-planners',
       on: 'mission',
       admin: {
-        description: 'All planners linked to this mission (computed join — read only).',
+        description: 'All legacy planners linked to this mission (computed join — read only).',
+      },
+    },
+    {
+      name: 'canvasPlanners',
+      type: 'join',
+      collection: 'planners',
+      on: 'mission',
+      admin: {
+        description: 'All canvas planners linked to this mission (computed join — read only).',
       },
     },
     {

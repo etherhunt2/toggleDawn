@@ -279,20 +279,16 @@ export const Projects: CollectionConfig = {
     },
 
     // ─────────────────────────────────────────────────────────────
-    // 10. PLANNER LINK (placeholder for future feature)
-    //     FK: projects.plannerId → planners.id  (future collection)
-    //     This field is a text UUID placeholder until the Planner
-    //     collection is created. Rename to a relationship once ready.
+    // 10. PLANNER LINK — Reverse join to Planners collection
+    //     planners.project → projects.id  (virtual join)
     // ─────────────────────────────────────────────────────────────
     {
-      name: 'plannerId',
-      label: 'Planner ID (Future)',
-      type: 'text',
+      name: 'planners',
+      type: 'join',
+      collection: 'planners',
+      on: 'project',
       admin: {
-        position: 'sidebar',
-        description:
-          '🔗 Reserved for future Planner / Mind-Map feature. Store the planner document ID here to link this project to a planner board.',
-        condition: () => false, // Hidden in admin UI for now — field exists in DB for future migration
+        description: 'All planners linked to this project (computed join — read only).',
       },
     },
 

@@ -52,7 +52,9 @@ export const GlobalBottomDock: React.FC = () => {
     pathname === '/signup' ||
     pathname?.startsWith('/login') ||
     pathname?.startsWith('/signup') ||
-    pathname?.startsWith('/super-master')
+    pathname?.startsWith('/super-master') ||
+    pathname === '/planners/create' ||
+    Boolean(pathname && /^\/planners\/[^/]+\/(edit|preview)/.test(pathname))
 
   // Lazily fetch projects & missions for Test Entry / Camera modals if opened away from `/`
   useEffect(() => {

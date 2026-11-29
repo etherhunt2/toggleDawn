@@ -3,6 +3,8 @@ import type { NextRequest } from 'next/server'
 import { getFieldsToSign, jwtSign, type Payload } from 'payload'
 import type { User } from '@/payload-types'
 
+export const GOOGLE_CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.events'
+
 export const GOOGLE_OAUTH_SCOPES = [
   'openid',
   'email',
@@ -99,12 +101,14 @@ export function buildGoogleAuthorizationUrl(params: {
   redirectUri: string
   state: string
   codeChallenge: string
+  extraScopes?: string[]
 }): string {
+  const scopes = Array.from(new Set([...GOOGLE_OAUTH_SCOPES, ...(params.extraScopes || [])]))
   const url = new URL('https://accounts.google.com/o/oauth2/v2/auth')
   url.searchParams.set('client_id', params.clientId)
   url.searchParams.set('redirect_uri', params.redirectUri)
   url.searchParams.set('response_type', 'code')
-  url.searchParams.set('scope', GOOGLE_OAUTH_SCOPES.join(' '))
+  url.searchParams.set('scope', scopes.join(' '))
   url.searchParams.set('state', params.state)
   url.searchParams.set('code_challenge', params.codeChallenge)
   url.searchParams.set('code_challenge_method', 'S256')

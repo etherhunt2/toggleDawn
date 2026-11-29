@@ -20,6 +20,7 @@ import {
   Code,
   Flame,
 } from 'lucide-react'
+import { PlannerSection } from '@/components/Planner/PlannerSection'
 
 interface ProjectDetailData {
   project: {
@@ -73,6 +74,19 @@ interface ProjectDetailData {
   recentFlashCards: Array<{
     id: number
     title: string
+    updatedAt: string
+  }>
+  planners: Array<{
+    id: number
+    title: string
+    slug?: string | null
+    description?: string | null
+    planTypes?: string[] | null
+    status: string
+    color: string
+    sortOrder: number
+    tags?: string[] | null
+    category?: string[] | null
     updatedAt: string
   }>
 }
@@ -133,7 +147,7 @@ function getRelativeTime(dateStr: string): string {
 }
 
 export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
-  const { project, missions, timeLogs, recentNotes, recentFlashCards } = data
+  const { project, missions, timeLogs, recentNotes, recentFlashCards, planners } = data
   const [nowMs, setNowMs] = useState<number | null>(null)
 
   useEffect(() => {
@@ -599,6 +613,16 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
             </div>
           )}
         </div>
+
+        {/* ═════════════════════════════════════ */}
+        {/* TACTICAL PLANNERS                     */}
+        {/* ═════════════════════════════════════ */}
+        <PlannerSection
+          planners={planners}
+          projectId={project.id}
+          projectSlug={project.slug || undefined}
+          projectTitle={project.title}
+        />
 
         {/* ═════════════════════════════════════ */}
         {/* RECENT NOTES & FLASH CARDS            */}

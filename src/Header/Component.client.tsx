@@ -11,6 +11,7 @@ import { useDashboardUIStore } from '@/stores/useDashboardUIStore'
 import {
   LayoutDashboard,
   Layers,
+  GitBranch,
   BookOpen,
   Search,
   SlidersHorizontal,
@@ -434,6 +435,25 @@ export const HeaderClient: React.FC<HeaderClientProps> = () => {
                           </p>
                           <p className="font-data text-[10px] text-slate-400">
                             Spaced repetition drills
+                          </p>
+                        </div>
+                      </Link>
+
+                      {/* Tactical Planners */}
+                      <Link
+                        href="/planners"
+                        prefetch={true}
+                        className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/[0.05] border border-transparent hover:border-white/10 transition-all group"
+                      >
+                        <div className="w-7 h-7 rounded-lg bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 group-hover:scale-105 transition-transform">
+                          <GitBranch className="w-3.5 h-3.5" />
+                        </div>
+                        <div>
+                          <p className="font-hud text-xs font-semibold text-slate-200 group-hover:text-purple-300 transition-colors">
+                            TACTICAL PLANNERS
+                          </p>
+                          <p className="font-data text-[10px] text-slate-400">
+                            Flow charts, maps & strategy boards
                           </p>
                         </div>
                       </Link>

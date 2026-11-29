@@ -71,6 +71,7 @@ export interface Config {
     'mission-types': MissionType;
     missions: Mission;
     'mission-planners': MissionPlanner;
+    planners: Planner;
     books: Book;
     chapters: Chapter;
     notes: Note;
@@ -95,6 +96,7 @@ export interface Config {
   };
   collectionsJoins: {
     projects: {
+      planners: 'planners';
       missions: 'missions';
     };
     'mission-types': {
@@ -103,6 +105,7 @@ export interface Config {
     missions: {
       books: 'books';
       planners: 'mission-planners';
+      canvasPlanners: 'planners';
       testScores: 'test-scores';
     };
     books: {
@@ -123,6 +126,7 @@ export interface Config {
     'mission-types': MissionTypesSelect<false> | MissionTypesSelect<true>;
     missions: MissionsSelect<false> | MissionsSelect<true>;
     'mission-planners': MissionPlannersSelect<false> | MissionPlannersSelect<true>;
+    planners: PlannersSelect<false> | PlannersSelect<true>;
     books: BooksSelect<false> | BooksSelect<true>;
     chapters: ChaptersSelect<false> | ChaptersSelect<true>;
     notes: NotesSelect<false> | NotesSelect<true>;
@@ -253,9 +257,13 @@ export interface Project {
    */
   categories?: (number | Category)[] | null;
   /**
-   * 🔗 Reserved for future Planner / Mind-Map feature. Store the planner document ID here to link this project to a planner board.
+   * All planners linked to this project (computed join — read only).
    */
-  plannerId?: string | null;
+  planners?: {
+    docs?: (number | Planner)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   /**
    * All missions linked to this project (computed join — read only).
    */
@@ -431,6 +439,108 @@ export interface Category {
   createdAt: string;
 }
 /**
+ * Flexible planning boards for missions and projects. Create flow charts, checklists, mind-maps, and more.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "planners".
+ */
+export interface Planner {
+  id: number;
+  /**
+   * Name of this planner (e.g. "Sprint Plan Week 1", "Project Roadmap").
+   */
+  title: string;
+  /**
+   * Brief summary of what this planner covers.
+   */
+  description?: string | null;
+  /**
+   * Link this planner to a specific mission (optional).
+   */
+  mission?: (number | null) | Mission;
+  /**
+   * Link this planner to a specific project (optional).
+   */
+  project?: (number | null) | Project;
+  status: 'draft' | 'published' | 'archived';
+  /**
+   * Auto-detected from canvas content. Shows what types of planning elements are used in this planner.
+   */
+  planTypes?:
+    | (
+        | 'flowchart'
+        | 'checklist'
+        | 'outline'
+        | 'mindmap'
+        | 'richtext'
+        | 'calendar'
+        | 'google-tasks'
+        | 'media'
+        | 'emoji'
+        | 'map'
+        | 'clock'
+      )[]
+    | null;
+  /**
+   * Stores the xyflow canvas state: nodes, edges, viewport. Managed by the frontend canvas editor.
+   */
+  canvasData?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Optional standalone rich text content (can also be embedded in flow nodes).
+   */
+  richContent?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Categorize this planner for filtering.
+   */
+  category?:
+    ('strategy' | 'sprint' | 'roadmap' | 'brainstorm' | 'study' | 'habit' | 'business' | 'goals' | 'general')[] | null;
+  /**
+   * Add tags for search and filtering (e.g. "week-1", "frontend", "urgent").
+   */
+  tags?: string[] | null;
+  /**
+   * Visual color for HUD display.
+   */
+  color?: string | null;
+  /**
+   * Display order among planners.
+   */
+  sortOrder?: number | null;
+  /**
+   * Owner is set automatically on creation.
+   */
+  owner?: (number | null) | User;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Focused goals within a project. Flexibly measured by timer hours, streaks, notes, tasks, or time-slots.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -592,10 +702,18 @@ export interface Mission {
     totalDocs?: number;
   };
   /**
-   * All planners linked to this mission (computed join — read only).
+   * All legacy planners linked to this mission (computed join — read only).
    */
   planners?: {
     docs?: (number | MissionPlanner)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * All canvas planners linked to this mission (computed join — read only).
+   */
+  canvasPlanners?: {
+    docs?: (number | Planner)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
@@ -2209,6 +2327,10 @@ export interface PayloadLockedDocument {
         value: number | MissionPlanner;
       } | null)
     | ({
+        relationTo: 'planners';
+        value: number | Planner;
+      } | null)
+    | ({
         relationTo: 'books';
         value: number | Book;
       } | null)
@@ -2332,7 +2454,7 @@ export interface ProjectsSelect<T extends boolean = true> {
   startDate?: T;
   color?: T;
   categories?: T;
-  plannerId?: T;
+  planners?: T;
   missions?: T;
   notes?: T;
   priority?: T;
@@ -2472,6 +2594,7 @@ export interface MissionsSelect<T extends boolean = true> {
   notes?: T;
   books?: T;
   planners?: T;
+  canvasPlanners?: T;
   testScores?: T;
   owner?: T;
   generateSlug?: T;
@@ -2521,6 +2644,29 @@ export interface MissionPlannersSelect<T extends boolean = true> {
   color?: T;
   sortOrder?: T;
   owner?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "planners_select".
+ */
+export interface PlannersSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  mission?: T;
+  project?: T;
+  status?: T;
+  planTypes?: T;
+  canvasData?: T;
+  richContent?: T;
+  category?: T;
+  tags?: T;
+  color?: T;
+  sortOrder?: T;
+  owner?: T;
+  generateSlug?: T;
+  slug?: T;
   updatedAt?: T;
   createdAt?: T;
 }

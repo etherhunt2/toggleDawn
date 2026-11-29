@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import {
+  GOOGLE_CALENDAR_SCOPE,
   OAUTH_COOKIES,
   OAUTH_TEMP_COOKIE_MAX_AGE,
   buildGoogleAuthorizationUrl,
@@ -23,12 +24,14 @@ export async function GET(req: NextRequest) {
   const codeVerifier = generateCodeVerifier()
   const codeChallenge = deriveCodeChallenge(codeVerifier)
   const redirectAfterLogin = sanitizeRedirectTarget(req.nextUrl.searchParams.get('redirect'))
+  const includeCalendar = req.nextUrl.searchParams.get('calendar') === '1'
 
   const authUrl = buildGoogleAuthorizationUrl({
     clientId,
     redirectUri,
     state,
     codeChallenge,
+    extraScopes: includeCalendar ? [GOOGLE_CALENDAR_SCOPE] : undefined,
   })
 
   const isHttps = origin.startsWith('https://')

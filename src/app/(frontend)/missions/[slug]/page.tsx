@@ -73,7 +73,7 @@ export default async function MissionDetailPage({ params }: Props) {
   const timeLogsRes = await fetchMissionRecentTimeLogs(payload, mission.id)
   const timeLogs = timeLogsRes.docs || []
 
-  // Fetch mission planners linked to this mission
+  // Fetch mission planners linked to this mission (legacy collection)
   const plannersRes = await payload.find({
     collection: 'mission-planners',
     where: { mission: { equals: mission.id } },
@@ -82,6 +82,16 @@ export default async function MissionDetailPage({ params }: Props) {
     depth: 0,
   })
   const planners = plannersRes.docs || []
+
+  // Fetch new tactical planners linked to this mission
+  const canvasPlannersRes = await payload.find({
+    collection: 'planners',
+    where: { mission: { equals: mission.id } },
+    limit: 50,
+    sort: 'sortOrder',
+    depth: 0,
+  })
+  const canvasPlanners = canvasPlannersRes.docs || []
 
   // Fetch recent notes
   const notesRes = await payload.find({
@@ -163,6 +173,19 @@ export default async function MissionDetailPage({ params }: Props) {
       status: p.status || 'draft',
       color: p.color || '#00f0ff',
       sortOrder: p.sortOrder || 0,
+    })),
+    canvasPlanners: canvasPlanners.map((p: any) => ({
+      id: p.id,
+      title: p.title,
+      slug: p.slug || null,
+      description: p.description || null,
+      planTypes: p.planTypes || [],
+      status: p.status || 'draft',
+      color: p.color || '#00f0ff',
+      sortOrder: p.sortOrder || 0,
+      tags: p.tags || [],
+      category: p.category || [],
+      updatedAt: p.updatedAt,
     })),
     recentNotes: (notesRes.docs || []).slice(0, 5).map((n: any) => ({
       id: n.id,
