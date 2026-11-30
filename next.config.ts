@@ -41,6 +41,10 @@ const nextConfig: NextConfig = {
         hostname: 'lh3.googleusercontent.com',
         protocol: 'https',
       },
+      {
+        hostname: '*.backblazeb2.com',
+        protocol: 'https',
+      },
     ],
   },
   webpack: (webpackConfig) => {

@@ -233,14 +233,14 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({ onManageTests })
     <div className="hud-card corner-brackets p-4 sm:p-5">
       {/* Tab Toggle & Relational Exam Selector */}
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-black/30 dark:bg-black/30 border border-[#00f0ff]/10">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-[#00f0ff]/10">
           <button
             type="button"
             onClick={() => setActiveTab('habits')}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-md font-hud text-[9px] tracking-[1px] uppercase transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1 rounded-md font-hud text-[9px] tracking-[1px] uppercase transition-all cursor-pointer ${
               activeTab === 'habits'
-                ? 'bg-[#00f0ff]/10 text-[#00f0ff] shadow-sm'
-                : 'text-slate-500 hover:text-slate-300'
+                ? 'bg-white text-sky-700 shadow-xs border border-sky-200 dark:border-transparent dark:bg-[#00f0ff]/10 dark:text-[#00f0ff] dark:shadow-sm font-bold'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-500 dark:hover:text-slate-300'
             }`}
           >
             <BarChart2 className="w-3 h-3" />
@@ -249,10 +249,10 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({ onManageTests })
           <button
             type="button"
             onClick={() => setActiveTab('tests')}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-md font-hud text-[9px] tracking-[1px] uppercase transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1 rounded-md font-hud text-[9px] tracking-[1px] uppercase transition-all cursor-pointer ${
               activeTab === 'tests'
-                ? 'bg-[#00f0ff]/10 text-[#00f0ff] shadow-sm'
-                : 'text-slate-500 hover:text-slate-300'
+                ? 'bg-white text-sky-700 shadow-xs border border-sky-200 dark:border-transparent dark:bg-[#00f0ff]/10 dark:text-[#00f0ff] dark:shadow-sm font-bold'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-500 dark:hover:text-slate-300'
             }`}
           >
             <TrendingUp className="w-3 h-3" />
@@ -277,7 +277,7 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({ onManageTests })
                 </option>
               ))}
             </select>
-            <ChevronDown className="w-3.5 h-3.5 text-[#00f0ff]/40 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown className="w-3.5 h-3.5 text-sky-700/60 dark:text-[#00f0ff]/40 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
         )}
       </div>
@@ -286,7 +286,7 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({ onManageTests })
       {activeTab === 'habits' && (
         <div>
           <div className="relative h-44 sm:h-48 w-full flex items-end pt-4 pb-2">
-            <div className="absolute inset-y-0 left-0 w-8 flex flex-col justify-between font-data text-[10px] text-[#00f0ff]/30 pointer-events-none select-none">
+            <div className="absolute inset-y-0 left-0 w-8 flex flex-col justify-between font-data text-[10px] text-slate-500 dark:text-[#00f0ff]/35 pointer-events-none select-none">
               <span>100</span>
               <span>75</span>
               <span>50</span>
@@ -295,7 +295,7 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({ onManageTests })
             </div>
             <div className="absolute inset-y-0 left-9 right-0 flex flex-col justify-between pointer-events-none">
               {[0, 1, 2, 3, 4].map((i) => (
-                <div key={i} className="border-b border-[#00f0ff]/5 w-full" />
+                <div key={i} className="border-b border-slate-200 dark:border-[#00f0ff]/5 w-full" />
               ))}
             </div>
             <div className="ml-10 w-full h-full flex justify-around items-end z-10 px-2 sm:px-6">
@@ -304,7 +304,7 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({ onManageTests })
                   <div
                     key={i}
                     style={{ height: `${h}%` }}
-                    className="w-4 sm:w-6 bg-gradient-to-t from-amber-700 via-amber-500 to-amber-300 rounded-t-sm shadow-[0_0_12px_rgba(245,158,11,0.3)] transition-all hover:brightness-125"
+                    className="w-4 sm:w-6 bg-gradient-to-t from-amber-600 via-amber-500 to-amber-300 dark:from-amber-700 dark:via-amber-500 dark:to-amber-300 rounded-t-sm shadow-xs dark:shadow-[0_0_12px_rgba(245,158,11,0.3)] transition-all hover:brightness-110"
                   />
                 ))}
               </div>
@@ -313,15 +313,15 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({ onManageTests })
                   <div
                     key={i}
                     style={{ height: `${h}%` }}
-                    className="w-4 sm:w-6 bg-gradient-to-t from-purple-800 via-purple-500 to-fuchsia-400 rounded-t-sm shadow-[0_0_12px_rgba(168,85,247,0.3)] transition-all hover:brightness-125"
+                    className="w-4 sm:w-6 bg-gradient-to-t from-purple-700 via-purple-500 to-fuchsia-400 dark:from-purple-800 dark:via-purple-500 dark:to-fuchsia-400 rounded-t-sm shadow-xs dark:shadow-[0_0_12px_rgba(168,85,247,0.3)] transition-all hover:brightness-110"
                   />
                 ))}
               </div>
             </div>
           </div>
-          <div className="ml-10 flex justify-around font-hud text-[8px] tracking-[1px] uppercase pt-2 border-t border-[#00f0ff]/5">
-            <span className="text-amber-400/80">Time Ops</span>
-            <span className="text-purple-400/80">Habit Protocol</span>
+          <div className="ml-10 flex justify-around font-hud text-[8px] tracking-[1px] uppercase pt-2 border-t border-slate-200 dark:border-[#00f0ff]/5">
+            <span className="text-amber-700 dark:text-amber-400/80 font-bold">Time Ops</span>
+            <span className="text-purple-700 dark:text-purple-400/80 font-bold">Habit Protocol</span>
           </div>
         </div>
       )}
@@ -331,13 +331,13 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({ onManageTests })
         <div>
           {!currentGroup || !chartGeometry ? (
             <div className="h-44 flex flex-col items-center justify-center text-center gap-3">
-              <p className="font-data text-xs text-slate-400">
+              <p className="font-data text-xs text-slate-600 dark:text-slate-400">
                 No test entries logged yet. Record a test to chart percentile progression.
               </p>
               <button
                 type="button"
                 onClick={onManageTests}
-                className="hud-btn px-4 py-1.5 rounded-lg text-[10px] inline-flex items-center gap-1.5"
+                className="hud-btn px-4 py-1.5 rounded-lg text-[10px] inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 ADD TEST
@@ -353,8 +353,8 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({ onManageTests })
                 >
                   <defs>
                     <linearGradient id="cyanGlowHud" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#00f0ff" stopOpacity="0.22" />
-                      <stop offset="100%" stopColor="#00f0ff" stopOpacity="0.0" />
+                      <stop offset="0%" stopColor="var(--td-chart-line)" stopOpacity="0.22" />
+                      <stop offset="100%" stopColor="var(--td-chart-line)" stopOpacity="0.0" />
                     </linearGradient>
                   </defs>
 
@@ -362,7 +362,7 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({ onManageTests })
                   <text
                     x="4"
                     y="9"
-                    fill="rgba(0,240,255,0.5)"
+                    fill="var(--td-chart-label)"
                     fontSize="7"
                     fontFamily="var(--font-share-tech-mono)"
                   >
@@ -382,14 +382,14 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({ onManageTests })
                           y1={y}
                           x2={chartGeometry.leftPad + chartGeometry.plotWidth}
                           y2={y}
-                          stroke="rgba(0,240,255,0.08)"
+                          stroke="var(--td-chart-grid)"
                           strokeDasharray="3 3"
                         />
                         <text
                           x={chartGeometry.leftPad - 6}
                           y={y + 3}
                           textAnchor="end"
-                          fill="rgba(0,240,255,0.45)"
+                          fill="var(--td-chart-label)"
                           fontSize="7.5"
                           fontFamily="var(--font-share-tech-mono)"
                         >
@@ -409,11 +409,10 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({ onManageTests })
                     <path
                       d={chartGeometry.linePath}
                       fill="none"
-                      stroke="#00f0ff"
+                      stroke="var(--td-chart-line)"
                       strokeWidth="2.2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      className="drop-shadow-[0_0_8px_rgba(0,240,255,0.55)]"
                     />
                   )}
 
@@ -434,15 +433,15 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({ onManageTests })
                           cx={pt.x}
                           cy={pt.y}
                           r={isActive ? 5 : 3.5}
-                          fill="#030712"
-                          stroke={isActive ? '#00ff9d' : '#00f0ff'}
+                          fill="var(--td-chart-node-fill)"
+                          stroke={isActive ? 'var(--td-chart-emerald)' : 'var(--td-chart-line)'}
                           strokeWidth="2"
                         />
                         <text
                           x={pt.x}
                           y={Math.max(10, pt.y - 8)}
                           textAnchor="middle"
-                          fill={isActive ? '#00ff9d' : '#00f0ff'}
+                          fill={isActive ? 'var(--td-chart-emerald)' : 'var(--td-chart-line)'}
                           fontSize="7.5"
                           fontWeight="600"
                           fontFamily="var(--font-share-tech-mono)"
@@ -453,7 +452,7 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({ onManageTests })
                           x={pt.x}
                           y={chartGeometry.svgHeight - 6}
                           textAnchor="middle"
-                          fill="rgba(148,163,184,0.75)"
+                          fill="var(--td-chart-label)"
                           fontSize="6.5"
                           fontFamily="var(--font-share-tech-mono)"
                         >
@@ -466,29 +465,29 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({ onManageTests })
               </div>
 
               {/* Right Telemetry Panel */}
-              <div className="flex flex-col items-start sm:items-end justify-center gap-2.5 sm:border-l sm:border-[#00f0ff]/10 sm:pl-4">
+              <div className="flex flex-col items-start sm:items-end justify-center gap-2.5 sm:border-l sm:border-slate-200 dark:sm:border-[#00f0ff]/10 sm:pl-4">
                 <div className="w-full sm:text-right">
-                  <span className="font-hud text-[8px] tracking-[2px] text-[#00f0ff]/50 uppercase block">
+                  <span className="font-hud text-[8px] tracking-[2px] text-sky-700/80 dark:text-[#00f0ff]/50 uppercase block font-semibold">
                     {currentGroup.name} ({currentGroup.items.length})
                   </span>
                   {activePoint && (
                     <div className="mt-1 space-y-0.5">
-                      <div className="font-data text-sm text-slate-200 truncate" title={activePoint.title}>
+                      <div className="font-data text-sm text-slate-900 dark:text-slate-200 truncate font-semibold" title={activePoint.title}>
                         {activePoint.title}
                       </div>
-                      <div className="font-data text-xs text-slate-300">
+                      <div className="font-data text-xs text-slate-700 dark:text-slate-300">
                         Percentile:{' '}
-                        <span className="text-[#00f0ff] font-semibold">
+                        <span className="text-sky-700 dark:text-[#00f0ff] font-bold">
                           {formatDecimal(activePoint.percentile)}
                           {activePoint.isFallbackPct ? '%' : '%ile'}
                         </span>
                       </div>
-                      <div className="font-data text-[11px] text-slate-400">
+                      <div className="font-data text-[11px] text-slate-600 dark:text-slate-400">
                         Score: {activePoint.scoreObtained}/{activePoint.totalScore}
                         {activePoint.rank != null ? ` · Rank #${activePoint.rank}` : ''}
                       </div>
                       {activePoint.accuracyRate != null && (
-                        <div className="font-data text-[11px] text-emerald-400/90">
+                        <div className="font-data text-[11px] text-emerald-700 dark:text-emerald-400/90 font-medium">
                           Accuracy: {formatDecimal(activePoint.accuracyRate)}%
                         </div>
                       )}
@@ -499,7 +498,7 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({ onManageTests })
                 <button
                   type="button"
                   onClick={onManageTests}
-                  className="hud-btn px-3.5 py-1.5 rounded-lg text-[10px] inline-flex items-center gap-1.5"
+                  className="hud-btn px-3.5 py-1.5 rounded-lg text-[10px] inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-3 h-3" />
                   Add Test

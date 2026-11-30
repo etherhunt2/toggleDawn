@@ -77,12 +77,12 @@ export const TimeLogForm: React.FC<TimeLogFormProps> = ({
     <div className={embedded ? 'space-y-4' : 'hud-card corner-brackets p-4 sm:p-5 space-y-4'}>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Timer className="w-4 h-4 text-amber-400" />
-          <h3 className="font-hud text-[10px] sm:text-xs tracking-[2px] text-amber-400 text-glow-amber uppercase">
+          <Timer className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+          <h3 className="font-hud text-[10px] sm:text-xs tracking-[2px] text-amber-700 dark:text-amber-400 text-glow-amber uppercase font-bold">
             New Time Log Entry
           </h3>
         </div>
-        <span className="stamp-classified" style={{ position: 'static', color: 'rgba(245,158,11,0.4)', borderColor: 'rgba(245,158,11,0.2)' }}>
+        <span className="stamp-classified" style={{ position: 'static', color: 'rgba(180,83,9,0.55)', borderColor: 'rgba(180,83,9,0.28)' }}>
           OPS LOG
         </span>
       </div>
@@ -90,7 +90,7 @@ export const TimeLogForm: React.FC<TimeLogFormProps> = ({
       <form onSubmit={handleSubmit} className="space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="font-hud text-[7px] tracking-[2px] text-amber-400/50 uppercase block mb-1">Time From *</label>
+            <label className="font-hud text-[7px] tracking-[2px] text-amber-700/80 dark:text-amber-400/50 uppercase block mb-1 font-semibold">Time From *</label>
             <input
               type="time"
               value={timeFrom}
@@ -100,7 +100,7 @@ export const TimeLogForm: React.FC<TimeLogFormProps> = ({
             />
           </div>
           <div>
-            <label className="font-hud text-[7px] tracking-[2px] text-amber-400/50 uppercase block mb-1">Time To *</label>
+            <label className="font-hud text-[7px] tracking-[2px] text-amber-700/80 dark:text-amber-400/50 uppercase block mb-1 font-semibold">Time To *</label>
             <input
               type="time"
               value={timeTo}
@@ -112,13 +112,13 @@ export const TimeLogForm: React.FC<TimeLogFormProps> = ({
         </div>
 
         {duration > 0 && (
-          <div className="font-data text-[11px] text-amber-400/70 text-center">
+          <div className="font-data text-[11px] text-amber-700 dark:text-amber-400/70 text-center font-semibold">
             Duration: {Math.floor(duration / 60)}h {duration % 60}m
           </div>
         )}
 
         <div>
-          <label className="font-hud text-[7px] tracking-[2px] text-amber-400/50 uppercase block mb-1">Category *</label>
+          <label className="font-hud text-[7px] tracking-[2px] text-amber-700/80 dark:text-amber-400/50 uppercase block mb-1 font-semibold">Category *</label>
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
@@ -132,7 +132,7 @@ export const TimeLogForm: React.FC<TimeLogFormProps> = ({
         </div>
 
         <div>
-          <label className="font-hud text-[7px] tracking-[2px] text-amber-400/50 uppercase block mb-1">Description</label>
+          <label className="font-hud text-[7px] tracking-[2px] text-amber-700/80 dark:text-amber-400/50 uppercase block mb-1 font-semibold">Description</label>
           <input
             type="text"
             value={description}
@@ -145,8 +145,7 @@ export const TimeLogForm: React.FC<TimeLogFormProps> = ({
         <button
           type="submit"
           disabled={submitting}
-          className="hud-btn w-full py-2.5 rounded-lg text-[10px] tracking-wider flex items-center justify-center gap-2"
-          style={{ borderColor: 'rgba(245,158,11,0.3)', color: '#f59e0b' }}
+          className="w-full py-2.5 rounded-lg font-hud text-[10px] tracking-wider flex items-center justify-center gap-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 border border-amber-500/40 dark:bg-amber-500/10 dark:text-[#f59e0b] dark:border-amber-500/30 transition-all cursor-pointer"
         >
           <Send className="w-3 h-3" />
           {success ? '// TIME LOGGED //' : submitting ? '// RECORDING... //' : '// LOG TIME //'}
@@ -156,7 +155,7 @@ export const TimeLogForm: React.FC<TimeLogFormProps> = ({
       <button
         type="button"
         onClick={onManageTime ?? (() => window.open('/super-master/collections/time-logs', '_blank'))}
-        className="hud-btn w-full py-2 rounded-lg text-[9px] tracking-wider flex items-center justify-center gap-2"
+        className="hud-btn w-full py-2 rounded-lg text-[9px] tracking-wider flex items-center justify-center gap-2 cursor-pointer"
       >
         <ListChecks className="w-3 h-3" />
         MANAGE ALL TIME LOGS

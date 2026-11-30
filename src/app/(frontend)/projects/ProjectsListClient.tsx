@@ -53,13 +53,13 @@ interface Props {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  active: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-  planning: 'bg-blue-500/20 text-blue-300 border-blue-500/40',
-  'on-hold': 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-  completed: 'bg-[#00f0ff]/20 text-[#00f0ff] border-[#00f0ff]/40',
-  archived: 'bg-slate-500/20 text-slate-400 border-slate-500/40',
-  terminated: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
-  'admin-completed': 'bg-[#00f0ff]/20 text-[#00f0ff] border-[#00f0ff]/40',
+  active: 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/40',
+  planning: 'bg-sky-100 text-sky-800 border-sky-300 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-500/40',
+  'on-hold': 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/40',
+  completed: 'bg-cyan-100 text-cyan-800 border-cyan-300 dark:bg-[#00f0ff]/20 dark:text-[#00f0ff] dark:border-[#00f0ff]/40',
+  archived: 'bg-slate-200 text-slate-700 border-slate-300 dark:bg-slate-500/20 dark:text-slate-400 dark:border-slate-500/40',
+  terminated: 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-500/20 dark:text-rose-300 dark:border-rose-500/40',
+  'admin-completed': 'bg-cyan-100 text-cyan-800 border-cyan-300 dark:bg-[#00f0ff]/20 dark:text-[#00f0ff] dark:border-[#00f0ff]/40',
 }
 
 const STATUS_TABS = ['all', 'active', 'planning', 'on-hold', 'completed', 'archived'] as const
@@ -176,17 +176,17 @@ export const ProjectsListClient: React.FC<Props> = ({ data }) => {
   )
 
   return (
-    <div className="hud-bg min-h-screen text-slate-100 font-body">
+    <div className="hud-bg min-h-screen text-slate-900 dark:text-slate-100 font-body">
       <div className="scanline-overlay" />
 
       <div className="relative z-10 max-w-5xl mx-auto px-3 sm:px-6 py-6 sm:py-8 pb-32">
         {/* Back Navigation */}
         <Link
           href="/"
-          className="inline-flex items-center gap-2 mb-6 px-3 py-2 rounded-lg bg-white/5 border border-white/10 hover:border-[#00f0ff]/30 hover:bg-white/10 transition-all group"
+          className="inline-flex items-center gap-2 mb-6 px-3 py-2 rounded-lg bg-white/85 border border-slate-200 hover:border-sky-400 hover:bg-sky-50 dark:bg-white/5 dark:border-white/10 dark:hover:border-[#00f0ff]/30 dark:hover:bg-white/10 transition-all group"
         >
-          <ArrowLeft className="w-4 h-4 text-slate-400 group-hover:text-[#00f0ff] transition-colors" />
-          <span className="font-hud text-[10px] uppercase tracking-wider text-slate-400 group-hover:text-[#00f0ff] transition-colors">
+          <ArrowLeft className="w-4 h-4 text-slate-600 group-hover:text-sky-700 dark:text-slate-400 dark:group-hover:text-[#00f0ff] transition-colors" />
+          <span className="font-hud text-[10px] uppercase tracking-wider text-slate-700 group-hover:text-sky-700 dark:text-slate-400 dark:group-hover:text-[#00f0ff] transition-colors font-semibold">
             Back to Operations
           </span>
         </Link>
@@ -195,18 +195,18 @@ export const ProjectsListClient: React.FC<Props> = ({ data }) => {
         {/* PAGE HEADER                         */}
         {/* ═══════════════════════════════════ */}
         <div className="hud-card relative overflow-hidden p-5 sm:p-6 mb-6">
-          <div className="absolute top-1 left-1 w-3 h-3 border-t-2 border-l-2 border-[#00f0ff]/40 rounded-tl pointer-events-none" />
-          <div className="absolute bottom-1 right-1 w-3 h-3 border-b-2 border-r-2 border-[#00f0ff]/40 rounded-br pointer-events-none" />
+          <div className="absolute top-1 left-1 w-3 h-3 border-t-2 border-l-2 border-sky-600/40 dark:border-[#00f0ff]/40 rounded-tl pointer-events-none" />
+          <div className="absolute bottom-1 right-1 w-3 h-3 border-b-2 border-r-2 border-sky-600/40 dark:border-[#00f0ff]/40 rounded-br pointer-events-none" />
 
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
-              <FolderKanban className="w-5 h-5 text-emerald-400" />
+            <div className="w-10 h-10 rounded-xl bg-emerald-100 border border-emerald-300 dark:bg-emerald-500/15 dark:border-emerald-500/30 flex items-center justify-center">
+              <FolderKanban className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
             </div>
             <div>
-              <h1 className="font-hud text-lg sm:text-xl font-bold text-slate-100 uppercase tracking-wider">
+              <h1 className="font-hud text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider">
                 All Projects
               </h1>
-              <span className="font-data text-[9px] text-slate-500 uppercase tracking-wider">
+              <span className="font-data text-[9px] text-slate-600 dark:text-slate-500 uppercase tracking-wider">
                 Project Command Registry
               </span>
             </div>
@@ -214,27 +214,27 @@ export const ProjectsListClient: React.FC<Props> = ({ data }) => {
 
           {/* Summary Stats */}
           <div className="grid grid-cols-3 gap-3">
-            <div className="rounded-xl bg-black/40 border border-white/5 p-3 text-center">
-              <span className="font-data text-lg font-bold text-[#00f0ff] block">
+            <div className="rounded-xl bg-slate-100 border border-slate-200 dark:bg-black/40 dark:border-white/5 p-3 text-center">
+              <span className="font-data text-lg font-bold text-sky-700 dark:text-[#00f0ff] block">
                 {totalProjects}
               </span>
-              <span className="font-data text-[8px] text-slate-500 uppercase tracking-wider">
+              <span className="font-data text-[8px] text-slate-600 dark:text-slate-500 uppercase tracking-wider">
                 Total Projects
               </span>
             </div>
-            <div className="rounded-xl bg-black/40 border border-white/5 p-3 text-center">
-              <span className="font-data text-lg font-bold text-emerald-300 block">
+            <div className="rounded-xl bg-slate-100 border border-slate-200 dark:bg-black/40 dark:border-white/5 p-3 text-center">
+              <span className="font-data text-lg font-bold text-emerald-700 dark:text-emerald-300 block">
                 {activeCount}
               </span>
-              <span className="font-data text-[8px] text-slate-500 uppercase tracking-wider">
+              <span className="font-data text-[8px] text-slate-600 dark:text-slate-500 uppercase tracking-wider">
                 Active
               </span>
             </div>
-            <div className="rounded-xl bg-black/40 border border-white/5 p-3 text-center">
-              <span className="font-data text-lg font-bold text-amber-300 block">
+            <div className="rounded-xl bg-slate-100 border border-slate-200 dark:bg-black/40 dark:border-white/5 p-3 text-center">
+              <span className="font-data text-lg font-bold text-amber-700 dark:text-amber-300 block">
                 {formatHours(totalHoursLast7Days)}
               </span>
-              <span className="font-data text-[8px] text-slate-500 uppercase tracking-wider">
+              <span className="font-data text-[8px] text-slate-600 dark:text-slate-500 uppercase tracking-wider">
                 Last 7 Days
               </span>
             </div>
@@ -254,10 +254,10 @@ export const ProjectsListClient: React.FC<Props> = ({ data }) => {
                   key={tab}
                   type="button"
                   onClick={() => setActiveTab(tab)}
-                  className={`font-hud text-[9px] uppercase tracking-wider px-2.5 py-1.5 rounded-lg border transition-all whitespace-nowrap ${
+                  className={`font-hud text-[9px] uppercase tracking-wider px-2.5 py-1.5 rounded-lg border transition-all whitespace-nowrap cursor-pointer ${
                     activeTab === tab
-                      ? 'bg-[#00f0ff]/15 text-[#00f0ff] border-[#00f0ff]/40 font-bold'
-                      : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-white/5'
+                      ? 'bg-sky-100 text-sky-800 border-sky-400 dark:bg-[#00f0ff]/15 dark:text-[#00f0ff] dark:border-[#00f0ff]/40 font-bold'
+                      : 'text-slate-600 border-transparent hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-white/5'
                   }`}
                 >
                   {tab}
@@ -273,7 +273,7 @@ export const ProjectsListClient: React.FC<Props> = ({ data }) => {
                 placeholder="Search projects..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-3 py-2 rounded-lg bg-black/40 border border-white/10 focus:border-[#00f0ff]/40 font-data text-[11px] text-slate-200 placeholder-slate-500 outline-none transition-colors"
+                className="hud-input w-full pl-8 pr-3 py-2 rounded-lg font-data text-[11px] outline-none transition-colors"
               />
             </div>
           </div>
@@ -285,8 +285,8 @@ export const ProjectsListClient: React.FC<Props> = ({ data }) => {
         <div className="space-y-3">
           {filteredProjects.length === 0 ? (
             <div className="hud-card p-8 text-center">
-              <FolderKanban className="w-10 h-10 text-slate-600 mx-auto mb-3" />
-              <p className="font-hud text-[11px] text-slate-400 uppercase tracking-wider">
+              <FolderKanban className="w-10 h-10 text-slate-400 dark:text-slate-600 mx-auto mb-3" />
+              <p className="font-hud text-[11px] text-slate-600 dark:text-slate-400 uppercase tracking-wider font-semibold">
                 {searchQuery
                   ? 'No projects match your search'
                   : `No ${activeTab === 'all' ? '' : activeTab + ' '}projects found`}
@@ -305,9 +305,9 @@ export const ProjectsListClient: React.FC<Props> = ({ data }) => {
                   className="group block"
                 >
                   <div
-                    className="hud-card relative overflow-hidden p-4 sm:p-5 transition-all duration-300 hover:shadow-[0_0_25px_rgba(0,240,255,0.12)] hover:border-[#00f0ff]/40"
+                    className="hud-card relative overflow-hidden p-4 sm:p-5 transition-all duration-300 hover:shadow-lg dark:hover:shadow-[0_0_25px_rgba(0,240,255,0.12)] hover:border-sky-500/45 dark:hover:border-[#00f0ff]/40"
                     style={{
-                      borderLeftColor: p.color || '#00f0ff',
+                      borderLeftColor: p.color || '#0284c7',
                       borderLeftWidth: '3px',
                     }}
                   >
@@ -315,7 +315,7 @@ export const ProjectsListClient: React.FC<Props> = ({ data }) => {
                     <div className="flex items-start justify-between gap-3 mb-3">
                       <div className="flex items-center gap-2.5 min-w-0">
                         {p.featuredImage?.url ? (
-                          <div className="w-10 h-10 rounded-xl overflow-hidden shrink-0 border border-white/10 bg-black/40">
+                          <div className="w-10 h-10 rounded-xl overflow-hidden shrink-0 border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-black/40">
                             <img
                               src={p.featuredImage.url}
                               alt={p.featuredImage.alt || p.title}
@@ -326,18 +326,18 @@ export const ProjectsListClient: React.FC<Props> = ({ data }) => {
                           <div
                             className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border"
                             style={{
-                              backgroundColor: `${p.color || '#00f0ff'}15`,
-                              borderColor: `${p.color || '#00f0ff'}40`,
+                              backgroundColor: `${p.color || '#0284c7'}18`,
+                              borderColor: `${p.color || '#0284c7'}45`,
                             }}
                           >
                             <FolderKanban
                               className="w-4 h-4"
-                              style={{ color: p.color || '#00f0ff' }}
+                              style={{ color: p.color || '#0284c7' }}
                             />
                           </div>
                         )}
                         <div className="min-w-0">
-                          <h3 className="font-hud text-sm sm:text-base font-bold text-slate-100 truncate group-hover:text-[#00f0ff] transition-colors">
+                          <h3 className="font-hud text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 truncate group-hover:text-sky-700 dark:group-hover:text-[#00f0ff] transition-colors">
                             {p.title}
                           </h3>
                           <div className="flex items-center gap-2 mt-0.5 flex-wrap">
@@ -354,7 +354,7 @@ export const ProjectsListClient: React.FC<Props> = ({ data }) => {
                               </span>
                             )}
                             {p.priority && (
-                              <span className="font-hud text-[7px] px-1.5 py-0.5 rounded border uppercase tracking-wider bg-white/5 border-white/10 text-slate-400">
+                              <span className="font-hud text-[7px] px-1.5 py-0.5 rounded border uppercase tracking-wider bg-slate-100 border-slate-300 text-slate-700 dark:bg-white/5 dark:border-white/10 dark:text-slate-400">
                                 {p.priority === 'critical' ? '🔴' : p.priority === 'high' ? '🟠' : p.priority === 'medium' ? '🟡' : '🟢'} {p.priority}
                               </span>
                             )}
@@ -365,12 +365,12 @@ export const ProjectsListClient: React.FC<Props> = ({ data }) => {
                         </div>
                       </div>
 
-                      <ChevronRight className="w-4 h-4 text-slate-600 group-hover:text-[#00f0ff] transition-colors shrink-0 mt-1" />
+                      <ChevronRight className="w-4 h-4 text-slate-400 dark:text-slate-600 group-hover:text-sky-700 dark:group-hover:text-[#00f0ff] transition-colors shrink-0 mt-1" />
                     </div>
 
                     {/* Description */}
                     {p.description && (
-                      <p className="font-body text-[10px] sm:text-[11px] text-slate-400 leading-relaxed mb-3 line-clamp-1">
+                      <p className="font-body text-[10px] sm:text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed mb-3 line-clamp-1">
                         {p.description}
                       </p>
                     )}
@@ -378,8 +378,8 @@ export const ProjectsListClient: React.FC<Props> = ({ data }) => {
                     {/* Metrics row */}
                     <div className="flex items-center gap-4 sm:gap-6 flex-wrap">
                       <div className="flex items-center gap-1.5">
-                        <Clock className="w-3 h-3 text-[#00f0ff]/60" />
-                        <span className="font-data text-[10px] text-slate-300 font-bold">
+                        <Clock className="w-3 h-3 text-sky-600 dark:text-[#00f0ff]/60" />
+                        <span className="font-data text-[10px] text-slate-800 dark:text-slate-300 font-bold">
                           {formatHours(p.minutesLast7d)}
                         </span>
                         <span className="font-data text-[8px] text-slate-500">
@@ -388,8 +388,8 @@ export const ProjectsListClient: React.FC<Props> = ({ data }) => {
                       </div>
 
                       <div className="flex items-center gap-1.5">
-                        <Layers className="w-3 h-3 text-purple-400/60" />
-                        <span className="font-data text-[10px] text-slate-300 font-bold">
+                        <Layers className="w-3 h-3 text-purple-600 dark:text-purple-400/60" />
+                        <span className="font-data text-[10px] text-slate-800 dark:text-slate-300 font-bold">
                           {p.missionCount}
                         </span>
                         <span className="font-data text-[8px] text-slate-500">
@@ -400,10 +400,10 @@ export const ProjectsListClient: React.FC<Props> = ({ data }) => {
                       {deadlineLabel && (
                         <div className="flex items-center gap-1.5">
                           <CalendarClock
-                            className={`w-3 h-3 ${isOverdue ? 'text-rose-400/60' : 'text-amber-400/60'}`}
+                            className={`w-3 h-3 ${isOverdue ? 'text-rose-600 dark:text-rose-400/60' : 'text-amber-600 dark:text-amber-400/60'}`}
                           />
                           <span
-                            className={`font-data text-[10px] font-bold ${isOverdue ? 'text-rose-400' : 'text-slate-300'}`}
+                            className={`font-data text-[10px] font-bold ${isOverdue ? 'text-rose-700 dark:text-rose-400' : 'text-slate-800 dark:text-slate-300'}`}
                           >
                             {deadlineLabel}
                           </span>
@@ -414,17 +414,17 @@ export const ProjectsListClient: React.FC<Props> = ({ data }) => {
                     {/* Progress bar */}
                     {p.totalTargetHours > 0 && (
                       <div className="mt-3 flex items-center gap-2">
-                        <div className="flex-1 h-1.5 rounded-full bg-black/60 border border-white/5 overflow-hidden">
+                        <div className="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-black/60 border border-slate-300/60 dark:border-white/5 overflow-hidden">
                           <div
                             className="h-full rounded-full transition-all duration-500"
                             style={{
                               width: `${p.progressPercent}%`,
-                              backgroundColor: p.color || '#00f0ff',
-                              boxShadow: `0 0 6px ${p.color || '#00f0ff'}60`,
+                              backgroundColor: p.color || '#0284c7',
+                              boxShadow: `0 0 6px ${p.color || '#0284c7'}45`,
                             }}
                           />
                         </div>
-                        <span className="font-data text-[8px] text-slate-500 w-8 text-right shrink-0">
+                        <span className="font-data text-[8px] text-slate-600 dark:text-slate-500 w-8 text-right shrink-0">
                           {p.progressPercent}%
                         </span>
                       </div>

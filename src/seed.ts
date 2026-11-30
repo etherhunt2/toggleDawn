@@ -451,6 +451,7 @@ async function seed() {
       collection: 'flash-cards',
       data: {
         title: fc.title,
+        slug: slugify(fc.title),
         contentType: 'text',
         textContent: richText(fc.text),
         book: fc.book,

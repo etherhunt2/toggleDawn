@@ -135,14 +135,14 @@ interface Props {
 // ─── Constants ────────────────────────────────────────────────
 
 const STATUS_COLORS: Record<string, string> = {
-  active: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-  planning: 'bg-blue-500/20 text-blue-300 border-blue-500/40',
-  paused: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-  'on-hold': 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-  completed: 'bg-[#00f0ff]/20 text-[#00f0ff] border-[#00f0ff]/40',
-  archived: 'bg-slate-500/20 text-slate-400 border-slate-500/40',
-  terminated: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
-  'admin-completed': 'bg-[#00f0ff]/20 text-[#00f0ff] border-[#00f0ff]/40',
+  active: 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/40',
+  planning: 'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-500/40',
+  paused: 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/40',
+  'on-hold': 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/40',
+  completed: 'bg-sky-100 text-sky-800 border-sky-300 dark:bg-[#00f0ff]/20 dark:text-[#00f0ff] dark:border-[#00f0ff]/40',
+  archived: 'bg-slate-200 text-slate-600 border-slate-300 dark:bg-slate-500/20 dark:text-slate-400 dark:border-slate-500/40',
+  terminated: 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-500/20 dark:text-rose-300 dark:border-rose-500/40',
+  'admin-completed': 'bg-sky-100 text-sky-800 border-sky-300 dark:bg-[#00f0ff]/20 dark:text-[#00f0ff] dark:border-[#00f0ff]/40',
 }
 
 const PRESET_ICON_EMOJI: Record<string, string> = {
@@ -161,18 +161,18 @@ const PRESET_ICON_EMOJI: Record<string, string> = {
 }
 
 const PLANNER_TYPE_ICONS: Record<string, React.ReactNode> = {
-  checklist: <ListChecks className="w-3.5 h-3.5 text-emerald-400" />,
-  outline: <AlignLeft className="w-3.5 h-3.5 text-blue-400" />,
-  mindmap: <Network className="w-3.5 h-3.5 text-purple-400" />,
-  freeform: <Edit3 className="w-3.5 h-3.5 text-amber-400" />,
+  checklist: <ListChecks className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />,
+  outline: <AlignLeft className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />,
+  mindmap: <Network className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />,
+  freeform: <Edit3 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />,
 }
 
 const SLOT_ICONS: Record<string, React.ReactNode> = {
-  morning: <Sunrise className="w-3.5 h-3.5 text-amber-300" />,
-  afternoon: <Sun className="w-3.5 h-3.5 text-amber-400" />,
-  evening: <Sunset className="w-3.5 h-3.5 text-rose-400" />,
-  night: <Moon className="w-3.5 h-3.5 text-indigo-400" />,
-  custom: <Clock className="w-3.5 h-3.5 text-[#00f0ff]" />,
+  morning: <Sunrise className="w-3.5 h-3.5 text-amber-600 dark:text-amber-300" />,
+  afternoon: <Sun className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />,
+  evening: <Sunset className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />,
+  night: <Moon className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />,
+  custom: <Clock className="w-3.5 h-3.5 text-sky-600 dark:text-[#00f0ff]" />,
 }
 
 // ─── Helpers ──────────────────────────────────────────────────
@@ -213,7 +213,7 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
     setNowMs(Date.now())
   }, [])
 
-  const projectColor = mission.project?.color || '#00f0ff'
+  const projectColor = mission.project?.color || '#0ea5e9'
 
   // Weekly breakdown (last 7 days)
   const weeklyBreakdown = useMemo(() => {
@@ -278,18 +278,18 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
     totalStreakDays > 0 ? Math.round((streakFollowed / totalStreakDays) * 100) : 0
 
   return (
-    <div className="hud-bg min-h-screen text-slate-100 font-body">
+    <div className="hud-bg min-h-screen text-slate-800 dark:text-slate-100 font-body">
       <div className="scanline-overlay" />
 
       <div className="relative z-10 max-w-4xl mx-auto px-3 sm:px-6 py-6 sm:py-8 pb-32">
         {/* Back Navigation */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-6 gap-2 flex-wrap">
           <Link
             href="/missions"
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10 hover:border-[#00f0ff]/30 hover:bg-white/10 transition-all group"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:border-sky-400 dark:hover:border-[#00f0ff]/30 hover:bg-slate-100 dark:hover:bg-white/10 transition-all group shadow-sm dark:shadow-none"
           >
-            <ArrowLeft className="w-4 h-4 text-slate-400 group-hover:text-[#00f0ff] transition-colors" />
-            <span className="font-hud text-[10px] uppercase tracking-wider text-slate-400 group-hover:text-[#00f0ff] transition-colors">
+            <ArrowLeft className="w-4 h-4 text-slate-500 dark:text-slate-400 group-hover:text-sky-600 dark:group-hover:text-[#00f0ff] transition-colors" />
+            <span className="font-hud text-[10px] uppercase tracking-wider text-slate-600 dark:text-slate-400 group-hover:text-sky-700 dark:group-hover:text-[#00f0ff] transition-colors">
               Back to All Missions
             </span>
           </Link>
@@ -297,13 +297,13 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
           {mission.project && (
             <Link
               href={`/projects/${mission.project.slug || mission.project.id}`}
-              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-black/40 border border-white/10 hover:border-emerald-500/40 transition-all"
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/80 dark:bg-black/40 border border-slate-200 dark:border-white/10 hover:border-emerald-500 dark:hover:border-emerald-500/40 transition-all shadow-sm dark:shadow-none"
             >
               <FolderKanban
                 className="w-3.5 h-3.5"
                 style={{ color: projectColor }}
               />
-              <span className="font-hud text-[10px] uppercase tracking-wider text-slate-300">
+              <span className="font-hud text-[10px] uppercase tracking-wider text-slate-700 dark:text-slate-300">
                 {mission.project.title || `Project #${mission.project.id}`}
               </span>
             </Link>
@@ -317,8 +317,8 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
           <div
             className={`flex items-center gap-3 px-4 py-3 rounded-xl border mb-6 ${
               mission.adminStatus === 'terminated'
-                ? 'bg-rose-500/10 border-rose-500/40 text-rose-300'
-                : 'bg-[#00f0ff]/10 border-[#00f0ff]/40 text-[#00f0ff]'
+                ? 'bg-rose-50 border-rose-300 text-rose-800 dark:bg-rose-500/10 dark:border-rose-500/40 dark:text-rose-300'
+                : 'bg-sky-50 border-sky-300 text-sky-800 dark:bg-[#00f0ff]/10 dark:border-[#00f0ff]/40 dark:text-[#00f0ff]'
             }`}
           >
             <ShieldAlert className="w-4 h-4 shrink-0" />
@@ -328,7 +328,7 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
                   ? '🛑 Admin Force-Terminated'
                   : '✅ Admin Verified Complete'}
               </span>
-              <span className="font-data text-[9px] opacity-70">
+              <span className="font-data text-[9px] opacity-80 dark:opacity-70">
                 {mission.adminStatus === 'terminated'
                   ? 'This mission has been forcefully terminated by an administrator.'
                   : 'An administrator has officially marked this mission as verified complete.'}
@@ -347,8 +347,8 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
             borderLeftWidth: '4px',
           }}
         >
-          <div className="absolute top-1 left-1 w-3 h-3 border-t-2 border-l-2 border-[#00f0ff]/40 rounded-tl pointer-events-none" />
-          <div className="absolute bottom-1 right-1 w-3 h-3 border-b-2 border-r-2 border-[#00f0ff]/40 rounded-br pointer-events-none" />
+          <div className="absolute top-1 left-1 w-3 h-3 border-t-2 border-l-2 border-sky-500/50 dark:border-[#00f0ff]/40 rounded-tl pointer-events-none" />
+          <div className="absolute bottom-1 right-1 w-3 h-3 border-b-2 border-r-2 border-sky-500/50 dark:border-[#00f0ff]/40 rounded-br pointer-events-none" />
 
           <div className="flex items-start justify-between gap-4 mb-4">
             <div className="flex items-center gap-3 min-w-0">
@@ -362,12 +362,12 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
                 {missionTypeEmoji}
               </div>
               <div className="min-w-0">
-                <h1 className="font-hud text-xl sm:text-2xl font-bold text-slate-100 truncate">
+                <h1 className="font-hud text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 truncate">
                   {mission.title}
                 </h1>
                 <div className="flex items-center gap-2 mt-1 flex-wrap">
                   {/* Mission Type Badge */}
-                  <span className="font-hud text-[8px] px-2 py-0.5 rounded border border-[#00f0ff]/30 bg-[#00f0ff]/10 text-[#00f0ff] uppercase tracking-wider">
+                  <span className="font-hud text-[8px] px-2 py-0.5 rounded border border-sky-300 dark:border-[#00f0ff]/30 bg-sky-50 dark:bg-[#00f0ff]/10 text-sky-700 dark:text-[#00f0ff] uppercase tracking-wider">
                     {missionTypeEmoji} {missionTypeName}
                   </span>
 
@@ -389,7 +389,7 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
 
                   {/* Priority */}
                   {mission.priority && (
-                    <span className="font-hud text-[7px] px-1.5 py-0.5 rounded border uppercase tracking-wider bg-white/5 border-white/10 text-slate-400">
+                    <span className="font-hud text-[7px] px-1.5 py-0.5 rounded border uppercase tracking-wider bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400">
                       {mission.priority === 'critical'
                         ? '🔴'
                         : mission.priority === 'high'
@@ -410,16 +410,16 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
           </div>
 
           {mission.description && (
-            <p className="font-body text-xs sm:text-sm text-slate-400 leading-relaxed mb-4">
+            <p className="font-body text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
               {mission.description}
             </p>
           )}
 
           {/* Stat row */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded-xl bg-black/40 border border-white/5 p-3 text-center">
-              <Clock className="w-4 h-4 text-[#00f0ff]/70 mx-auto mb-1.5" />
-              <span className="font-data text-lg font-bold text-[#00f0ff] block">
+            <div className="rounded-xl bg-slate-100/90 dark:bg-black/40 border border-slate-200 dark:border-white/5 p-3 text-center">
+              <Clock className="w-4 h-4 text-sky-600 dark:text-[#00f0ff]/70 mx-auto mb-1.5" />
+              <span className="font-data text-lg font-bold text-sky-700 dark:text-[#00f0ff] block">
                 {formatHours(totalMinutesLast7Days)}
               </span>
               <span className="font-data text-[8px] text-slate-500 uppercase tracking-wider">
@@ -427,9 +427,9 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
               </span>
             </div>
 
-            <div className="rounded-xl bg-black/40 border border-white/5 p-3 text-center">
-              <TrendingUp className="w-4 h-4 text-emerald-400/70 mx-auto mb-1.5" />
-              <span className="font-data text-lg font-bold text-emerald-300 block">
+            <div className="rounded-xl bg-slate-100/90 dark:bg-black/40 border border-slate-200 dark:border-white/5 p-3 text-center">
+              <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400/70 mx-auto mb-1.5" />
+              <span className="font-data text-lg font-bold text-emerald-700 dark:text-emerald-300 block">
                 {formatHours(totalMinutesAllTime)}
               </span>
               <span className="font-data text-[8px] text-slate-500 uppercase tracking-wider">
@@ -437,9 +437,9 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
               </span>
             </div>
 
-            <div className="rounded-xl bg-black/40 border border-white/5 p-3 text-center">
-              <Flame className="w-4 h-4 text-amber-400/70 mx-auto mb-1.5" />
-              <span className="font-data text-lg font-bold text-amber-300 block">
+            <div className="rounded-xl bg-slate-100/90 dark:bg-black/40 border border-slate-200 dark:border-white/5 p-3 text-center">
+              <Flame className="w-4 h-4 text-amber-600 dark:text-amber-400/70 mx-auto mb-1.5" />
+              <span className="font-data text-lg font-bold text-amber-700 dark:text-amber-300 block">
                 {streak?.currentStreak || 0}d
               </span>
               <span className="font-data text-[8px] text-slate-500 uppercase tracking-wider">
@@ -447,15 +447,15 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
               </span>
             </div>
 
-            <div className="rounded-xl bg-black/40 border border-white/5 p-3 text-center">
-              <CalendarClock className="w-4 h-4 text-purple-400/70 mx-auto mb-1.5" />
+            <div className="rounded-xl bg-slate-100/90 dark:bg-black/40 border border-slate-200 dark:border-white/5 p-3 text-center">
+              <CalendarClock className="w-4 h-4 text-purple-600 dark:text-purple-400/70 mx-auto mb-1.5" />
               <span
                 className={`font-data text-lg font-bold block ${
                   deadlineDays !== null && deadlineDays < 0
-                    ? 'text-rose-400'
+                    ? 'text-rose-600 dark:text-rose-400'
                     : deadlineDays !== null && deadlineDays <= 7
-                    ? 'text-amber-300'
-                    : 'text-slate-300'
+                    ? 'text-amber-600 dark:text-amber-300'
+                    : 'text-slate-700 dark:text-slate-300'
                 }`}
               >
                 {deadlineDays !== null
@@ -471,28 +471,28 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
           </div>
 
           {/* Overall progress bar */}
-          <div className="mt-4 pt-3 border-t border-white/5">
+          <div className="mt-4 pt-3 border-t border-slate-200 dark:border-white/5">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="font-data text-[9px] text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                <Crosshair className="w-3 h-3 text-[#00f0ff]" />
+              <span className="font-data text-[9px] text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                <Crosshair className="w-3 h-3 text-sky-600 dark:text-[#00f0ff]" />
                 Computed Progress
                 {mission.adminForcedProgress !== null && mission.adminForcedProgress !== undefined && (
-                  <span className="text-[7px] text-amber-400 bg-amber-500/10 px-1 py-0.2 rounded border border-amber-500/30 uppercase">
+                  <span className="text-[7px] text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-500/10 px-1 py-0.2 rounded border border-amber-300 dark:border-amber-500/30 uppercase">
                     Admin Forced
                   </span>
                 )}
               </span>
-              <span className="font-data text-[10px] text-slate-300 font-bold">
+              <span className="font-data text-[10px] text-slate-700 dark:text-slate-300 font-bold">
                 {overallProgress}%
               </span>
             </div>
-            <div className="h-2 rounded-full bg-black/60 border border-white/5 overflow-hidden">
+            <div className="h-2 rounded-full bg-slate-200 dark:bg-black/60 border border-slate-300/60 dark:border-white/5 overflow-hidden">
               <div
                 className="h-full rounded-full transition-all duration-700"
                 style={{
                   width: `${overallProgress}%`,
                   backgroundColor: projectColor,
-                  boxShadow: `0 0 10px ${projectColor}60`,
+                  boxShadow: `0 0 10px ${projectColor}50`,
                 }}
               />
             </div>
@@ -506,29 +506,29 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
           <div className="hud-card p-4 sm:p-5 mb-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <div className="w-1 h-4 bg-amber-500/60 rounded-full" />
-                <Calendar className="w-3.5 h-3.5 text-amber-400" />
-                <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-300 font-bold">
+                <div className="w-1 h-4 bg-amber-500/70 dark:bg-amber-500/60 rounded-full" />
+                <Calendar className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-700 dark:text-slate-300 font-bold">
                   Target Schedule Configuration
                 </span>
               </div>
-              <span className="font-hud text-[8px] px-2 py-0.5 rounded border border-amber-500/30 bg-amber-500/10 text-amber-300 uppercase tracking-wider">
+              <span className="font-hud text-[8px] px-2 py-0.5 rounded border border-amber-300 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 uppercase tracking-wider">
                 Mode: {mission.targetConfig.mode}
               </span>
             </div>
 
             {/* DAILY MODE */}
             {mission.targetConfig.mode === 'daily' && (
-              <div className="p-3.5 rounded-xl bg-black/30 border border-white/5 flex items-center justify-between">
+              <div className="p-3.5 rounded-xl bg-slate-100/80 dark:bg-black/30 border border-slate-200 dark:border-white/5 flex items-center justify-between">
                 <div>
-                  <span className="font-hud text-[10px] text-slate-200 uppercase font-bold block">
+                  <span className="font-hud text-[10px] text-slate-800 dark:text-slate-200 uppercase font-bold block">
                     Daily Focus Goal
                   </span>
                   <span className="font-data text-[9px] text-slate-500">
                     Target every single day without interruption
                   </span>
                 </div>
-                <span className="font-data text-xl font-bold text-amber-300">
+                <span className="font-data text-xl font-bold text-amber-700 dark:text-amber-300">
                   {mission.targetConfig.dailyTargetHours || 1}h / day
                 </span>
               </div>
@@ -537,16 +537,16 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
             {/* WEEKLY MODE */}
             {mission.targetConfig.mode === 'weekly' && (
               <div className="space-y-3">
-                <div className="flex items-center justify-between p-3 rounded-xl bg-black/30 border border-white/5">
+                <div className="flex items-center justify-between p-3 rounded-xl bg-slate-100/80 dark:bg-black/30 border border-slate-200 dark:border-white/5">
                   <div>
-                    <span className="font-hud text-[10px] text-slate-200 uppercase font-bold block">
+                    <span className="font-hud text-[10px] text-slate-800 dark:text-slate-200 uppercase font-bold block">
                       Weekly Strike Rate
                     </span>
                     <span className="font-data text-[9px] text-slate-500">
                       {mission.targetConfig.hoursPerActiveDay || 0}h per active day
                     </span>
                   </div>
-                  <span className="font-data text-xl font-bold text-emerald-300">
+                  <span className="font-data text-xl font-bold text-emerald-700 dark:text-emerald-300">
                     {mission.targetConfig.weeklyTotalTarget ||
                       (mission.targetConfig.hoursPerActiveDay || 0) *
                         (mission.targetConfig.weeklyActiveDays?.length || 0)}
@@ -563,8 +563,8 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
                         key={day}
                         className={`p-2 rounded-lg text-center border transition-all ${
                           isActive
-                            ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 font-bold'
-                            : 'bg-black/20 border-white/5 text-slate-600'
+                            ? 'bg-emerald-50 border-emerald-300 text-emerald-800 dark:bg-emerald-500/15 dark:border-emerald-500/40 dark:text-emerald-300 font-bold'
+                            : 'bg-slate-100/60 border-slate-200 text-slate-500 dark:bg-black/20 dark:border-white/5 dark:text-slate-600'
                         }`}
                       >
                         <span className="font-hud text-[8px] uppercase tracking-wider block">
@@ -583,21 +583,21 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
             {/* TIME-SLOTS MODE */}
             {mission.targetConfig.mode === 'time-slots' && (
               <div className="space-y-2">
-                <p className="font-data text-[10px] text-slate-400 mb-2">
+                <p className="font-data text-[10px] text-slate-500 dark:text-slate-400 mb-2">
                   Scheduled time-blocks for optimal executive functioning:
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {(mission.targetConfig.timeSlots || []).map((slot, idx) => (
                     <div
                       key={idx}
-                      className="p-3 rounded-xl bg-black/30 border border-white/5 flex items-center justify-between"
+                      className="p-3 rounded-xl bg-slate-100/80 dark:bg-black/30 border border-slate-200 dark:border-white/5 flex items-center justify-between"
                     >
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-black/40 border border-white/10 flex items-center justify-center">
-                          {SLOT_ICONS[slot.slotName] || <Clock className="w-3.5 h-3.5 text-[#00f0ff]" />}
+                        <div className="w-8 h-8 rounded-lg bg-white dark:bg-black/40 border border-slate-200 dark:border-white/10 flex items-center justify-center">
+                          {SLOT_ICONS[slot.slotName] || <Clock className="w-3.5 h-3.5 text-sky-600 dark:text-[#00f0ff]" />}
                         </div>
                         <div>
-                          <span className="font-hud text-[10px] text-slate-200 uppercase font-bold block">
+                          <span className="font-hud text-[10px] text-slate-800 dark:text-slate-200 uppercase font-bold block">
                             {slot.customSlotLabel || slot.slotName}
                           </span>
                           {(slot.startHour !== null || slot.endHour !== null) && (
@@ -608,7 +608,7 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
                           )}
                         </div>
                       </div>
-                      <span className="font-data text-sm font-bold text-[#00f0ff]">
+                      <span className="font-data text-sm font-bold text-sky-700 dark:text-[#00f0ff]">
                         {slot.targetMinutes}m
                       </span>
                     </div>
@@ -619,16 +619,16 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
 
             {/* TOTAL MODE */}
             {mission.targetConfig.mode === 'total' && (
-              <div className="p-3.5 rounded-xl bg-black/30 border border-white/5 flex items-center justify-between">
+              <div className="p-3.5 rounded-xl bg-slate-100/80 dark:bg-black/30 border border-slate-200 dark:border-white/5 flex items-center justify-between">
                 <div>
-                  <span className="font-hud text-[10px] text-slate-200 uppercase font-bold block">
+                  <span className="font-hud text-[10px] text-slate-800 dark:text-slate-200 uppercase font-bold block">
                     Total Hours Objective
                   </span>
                   <span className="font-data text-[9px] text-slate-500">
                     Cumulative focus time across all operational sessions
                   </span>
                 </div>
-                <span className="font-data text-xl font-bold text-[#00f0ff]">
+                <span className="font-data text-xl font-bold text-sky-700 dark:text-[#00f0ff]">
                   {mission.targetConfig.totalTargetHours || mission.targetHours || 0}h
                 </span>
               </div>
@@ -636,11 +636,11 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
 
             {/* CUSTOM MODE */}
             {mission.targetConfig.mode === 'custom' && (
-              <div className="p-3.5 rounded-xl bg-black/30 border border-white/5">
-                <span className="font-hud text-[9px] text-slate-400 uppercase tracking-wider block mb-1">
+              <div className="p-3.5 rounded-xl bg-slate-100/80 dark:bg-black/30 border border-slate-200 dark:border-white/5">
+                <span className="font-hud text-[9px] text-slate-600 dark:text-slate-400 uppercase tracking-wider block mb-1">
                   Custom Strategy Notes:
                 </span>
-                <p className="font-body text-xs text-slate-300 leading-relaxed">
+                <p className="font-body text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                   {mission.targetConfig.customTargetDescription || 'Custom scheduling rules apply.'}
                 </p>
               </div>
@@ -655,43 +655,43 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
           <div className="hud-card p-4 sm:p-5 mb-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <Flame className="w-4 h-4 text-amber-400" />
-                <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-300 font-bold">
+                <Flame className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-700 dark:text-slate-300 font-bold">
                   Strike Rate & Consistency Scorecard
                 </span>
               </div>
-              <span className="font-data text-xs text-amber-300 font-bold">
+              <span className="font-data text-xs text-amber-700 dark:text-amber-300 font-bold">
                 {consistencyPercent}% Consistency
               </span>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-              <div className="p-2.5 rounded-xl bg-black/40 border border-white/5 text-center">
-                <span className="font-data text-lg font-bold text-amber-400 block">
+              <div className="p-2.5 rounded-xl bg-slate-100/90 dark:bg-black/40 border border-slate-200 dark:border-white/5 text-center">
+                <span className="font-data text-lg font-bold text-amber-600 dark:text-amber-400 block">
                   {streak.currentStreak || 0}
                 </span>
                 <span className="font-data text-[8px] text-slate-500 uppercase tracking-wider">
                   Active Days Streak
                 </span>
               </div>
-              <div className="p-2.5 rounded-xl bg-black/40 border border-white/5 text-center">
-                <span className="font-data text-lg font-bold text-purple-400 block">
+              <div className="p-2.5 rounded-xl bg-slate-100/90 dark:bg-black/40 border border-slate-200 dark:border-white/5 text-center">
+                <span className="font-data text-lg font-bold text-purple-600 dark:text-purple-400 block">
                   {streak.longestStreak || 0}
                 </span>
                 <span className="font-data text-[8px] text-slate-500 uppercase tracking-wider">
                   Record Streak
                 </span>
               </div>
-              <div className="p-2.5 rounded-xl bg-black/40 border border-white/5 text-center">
-                <span className="font-data text-lg font-bold text-emerald-400 block">
+              <div className="p-2.5 rounded-xl bg-slate-100/90 dark:bg-black/40 border border-slate-200 dark:border-white/5 text-center">
+                <span className="font-data text-lg font-bold text-emerald-600 dark:text-emerald-400 block">
                   {streak.totalFollowed || 0}
                 </span>
                 <span className="font-data text-[8px] text-slate-500 uppercase tracking-wider">
                   Days Followed
                 </span>
               </div>
-              <div className="p-2.5 rounded-xl bg-black/40 border border-white/5 text-center">
-                <span className="font-data text-lg font-bold text-rose-400 block">
+              <div className="p-2.5 rounded-xl bg-slate-100/90 dark:bg-black/40 border border-slate-200 dark:border-white/5 text-center">
+                <span className="font-data text-lg font-bold text-rose-600 dark:text-rose-400 block">
                   {streak.totalMissed || 0}
                 </span>
                 <span className="font-data text-[8px] text-slate-500 uppercase tracking-wider">
@@ -703,13 +703,13 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
             {/* Visual ratio bar */}
             {totalStreakDays > 0 && (
               <div>
-                <div className="flex items-center justify-between mb-1 text-[8px] font-data text-slate-400">
+                <div className="flex items-center justify-between mb-1 text-[8px] font-data text-slate-500 dark:text-slate-400">
                   <span>Followed: {streakFollowed}d</span>
                   <span>Missed: {streakMissed}d</span>
                 </div>
-                <div className="h-1.5 rounded-full bg-rose-500/40 overflow-hidden flex">
+                <div className="h-1.5 rounded-full bg-rose-200 dark:bg-rose-500/40 overflow-hidden flex">
                   <div
-                    className="h-full bg-emerald-400 rounded-l"
+                    className="h-full bg-emerald-600 dark:bg-emerald-400 rounded-l"
                     style={{ width: `${consistencyPercent}%` }}
                   />
                 </div>
@@ -723,8 +723,8 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
         {/* ═════════════════════════════════════ */}
         <div className="hud-card p-4 sm:p-5 mb-6">
           <div className="flex items-center gap-2 mb-4">
-            <div className="w-1 h-4 bg-[#00f0ff]/60 rounded-full" />
-            <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-300 font-bold">
+            <div className="w-1 h-4 bg-sky-600/70 dark:bg-[#00f0ff]/60 rounded-full" />
+            <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-700 dark:text-slate-300 font-bold">
               Weekly Activity (Focus Hours)
             </span>
           </div>
@@ -735,7 +735,7 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
 
               return (
                 <div key={i} className="flex-1 flex flex-col items-center gap-1">
-                  <span className="font-data text-[8px] text-slate-400">
+                  <span className="font-data text-[8px] text-slate-500 dark:text-slate-400">
                     {day.minutes > 0 ? formatHours(day.minutes) : ''}
                   </span>
                   <div className="w-full flex-1 flex items-end">
@@ -744,7 +744,7 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
                       style={{
                         height: `${Math.max(heightPercent, 4)}%`,
                         backgroundColor:
-                          day.minutes > 0 ? projectColor : 'rgba(255,255,255,0.05)',
+                          day.minutes > 0 ? projectColor : 'var(--td-track-bg)',
                         boxShadow:
                           day.minutes > 0 ? `0 0 8px ${projectColor}40` : 'none',
                         minHeight: '4px',
@@ -764,12 +764,12 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
         <div className="hud-card p-4 sm:p-5 mb-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <div className="w-1 h-4 bg-purple-500/60 rounded-full" />
-              <Layers className="w-3.5 h-3.5 text-purple-400" />
-              <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-300 font-bold">
+              <div className="w-1 h-4 bg-purple-600/70 dark:bg-purple-500/60 rounded-full" />
+              <Layers className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+              <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-700 dark:text-slate-300 font-bold">
                 Mission Planners
               </span>
-              <span className="font-data text-[9px] px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-slate-400">
+              <span className="font-data text-[9px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400">
                 {planners.length}
               </span>
             </div>
@@ -784,26 +784,26 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
               {planners.map((p) => (
                 <div
                   key={p.id}
-                  className="p-3.5 rounded-xl bg-black/30 border border-white/5 hover:border-purple-500/30 transition-all"
-                  style={{ borderLeftColor: p.color || '#00f0ff', borderLeftWidth: '3px' }}
+                  className="p-3.5 rounded-xl bg-slate-100/80 dark:bg-black/30 border border-slate-200 dark:border-white/5 hover:border-purple-400 dark:hover:border-purple-500/30 transition-all"
+                  style={{ borderLeftColor: p.color || '#0284c7', borderLeftWidth: '3px' }}
                 >
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      {PLANNER_TYPE_ICONS[p.planType] || <ListChecks className="w-3.5 h-3.5 text-slate-400" />}
-                      <span className="font-hud text-[11px] text-slate-200 font-bold truncate">
+                      {PLANNER_TYPE_ICONS[p.planType] || <ListChecks className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />}
+                      <span className="font-hud text-[11px] text-slate-800 dark:text-slate-200 font-bold truncate">
                         {p.title}
                       </span>
                     </div>
-                    <span className="font-hud text-[7px] px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-slate-400 uppercase">
+                    <span className="font-hud text-[7px] px-1.5 py-0.5 rounded bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 uppercase">
                       {p.planType}
                     </span>
                   </div>
                   {p.description && (
-                    <p className="font-body text-[10px] text-slate-400 line-clamp-2 mb-2">
+                    <p className="font-body text-[10px] text-slate-600 dark:text-slate-400 line-clamp-2 mb-2">
                       {p.description}
                     </p>
                   )}
-                  <div className="flex items-center justify-between mt-2 pt-2 border-t border-white/5 text-[8px] font-data text-slate-500">
+                  <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-200 dark:border-white/5 text-[8px] font-data text-slate-500">
                     <span className="uppercase tracking-wider">Status: {p.status}</span>
                   </div>
                 </div>
@@ -829,8 +829,8 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
           {/* Notes */}
           <div className="hud-card p-4">
             <div className="flex items-center gap-2 mb-3">
-              <FileText className="w-3.5 h-3.5 text-amber-400" />
-              <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-300 font-bold">
+              <FileText className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+              <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-700 dark:text-slate-300 font-bold">
                 Related Notes
               </span>
             </div>
@@ -843,9 +843,9 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
                 {recentNotes.map((n) => (
                   <div
                     key={n.id}
-                    className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-black/30 border border-white/5"
+                    className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-slate-100/80 dark:bg-black/30 border border-slate-200 dark:border-white/5"
                   >
-                    <span className="font-body text-[11px] text-slate-300 truncate">
+                    <span className="font-body text-[11px] text-slate-700 dark:text-slate-300 truncate">
                       {n.title}
                     </span>
                     <span className="font-data text-[8px] text-slate-500 shrink-0">
@@ -860,8 +860,8 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
           {/* Flash Cards */}
           <div className="hud-card p-4">
             <div className="flex items-center gap-2 mb-3">
-              <Zap className="w-3.5 h-3.5 text-[#00f0ff]" />
-              <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-300 font-bold">
+              <Zap className="w-3.5 h-3.5 text-sky-600 dark:text-[#00f0ff]" />
+              <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-700 dark:text-slate-300 font-bold">
                 Flash Cards
               </span>
             </div>
@@ -874,9 +874,9 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
                 {recentFlashCards.map((fc) => (
                   <div
                     key={fc.id}
-                    className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-black/30 border border-white/5"
+                    className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-slate-100/80 dark:bg-black/30 border border-slate-200 dark:border-white/5"
                   >
-                    <span className="font-body text-[11px] text-slate-300 truncate">
+                    <span className="font-body text-[11px] text-slate-700 dark:text-slate-300 truncate">
                       {fc.title}
                     </span>
                     <span className="font-data text-[8px] text-slate-500 shrink-0">
@@ -894,8 +894,8 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
         {/* ═════════════════════════════════════ */}
         <div className="hud-card p-4 sm:p-5">
           <div className="flex items-center gap-2 mb-4">
-            <div className="w-1 h-4 bg-amber-500/60 rounded-full" />
-            <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-300 font-bold">
+            <div className="w-1 h-4 bg-amber-500/70 dark:bg-amber-500/60 rounded-full" />
+            <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-700 dark:text-slate-300 font-bold">
               Mission Time Logs
             </span>
           </div>
@@ -906,17 +906,17 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
             </p>
           ) : (
             <div
-              className="overflow-y-auto hud-scroll border border-white/10 rounded-xl bg-black/20"
+              className="overflow-y-auto hud-scroll border border-slate-200 dark:border-white/10 rounded-xl bg-slate-50/90 dark:bg-black/20"
               style={{ maxHeight: '240px' }}
             >
-              <div className="divide-y divide-white/5">
+              <div className="divide-y divide-slate-200 dark:divide-white/5">
                 {timeLogs.slice(0, 20).map((tl) => (
                   <div
                     key={tl.id}
                     className="flex items-center justify-between gap-3 px-3 py-2.5"
                   >
                     <div className="min-w-0">
-                      <span className="font-body text-[11px] text-slate-300 block truncate">
+                      <span className="font-body text-[11px] text-slate-700 dark:text-slate-300 block truncate">
                         {tl.description || tl.category}
                       </span>
                       <span className="font-data text-[8px] text-slate-500">
@@ -924,10 +924,10 @@ export const MissionDetailClient: React.FC<Props> = ({ data }) => {
                       </span>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="font-data text-[10px] font-bold text-[#00f0ff]">
+                      <span className="font-data text-[10px] font-bold text-sky-700 dark:text-[#00f0ff]">
                         {formatHours(tl.duration)}
                       </span>
-                      <span className="font-hud text-[7px] px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-slate-400 uppercase">
+                      <span className="font-hud text-[7px] px-1.5 py-0.5 rounded bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 uppercase">
                         {tl.category}
                       </span>
                     </div>

@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/select'
 import { Card, CardContent } from '@/components/ui/card'
 import { useFlashCardStore } from '@/stores/useFlashCardStore'
+import { useResolvedMediaUrl, type MediaSourceLike } from '@/utilities/b2Media'
 
 interface BookOption {
   id: string | number
@@ -199,18 +200,28 @@ export const FlashCardViewer: React.FC<FlashCardViewerProps> = ({ bookOptions })
   }
 
   const currentCard = cards[currentIndex] || null
+  const currentImageResource =
+    currentCard?.contentType === 'image' && currentCard.image && typeof currentCard.image === 'object'
+      ? (currentCard.image as MediaSourceLike)
+      : null
+  const currentPdfResource =
+    currentCard?.contentType === 'pdf' && currentCard.pdf && typeof currentCard.pdf === 'object'
+      ? (currentCard.pdf as MediaSourceLike)
+      : null
+  const { resolvedUrl: resolvedCardImageUrl } = useResolvedMediaUrl(currentImageResource, 'uploads')
+  const { resolvedUrl: resolvedCardPdfUrl } = useResolvedMediaUrl(currentPdfResource, 'extra')
 
   // Rich text renderer (simplified — handles Lexical JSON)
   const renderRichText = (content: any) => {
-    if (!content) return <p className="font-data text-sm text-slate-400">No content</p>
+    if (!content) return <p className="font-data text-sm text-slate-600 dark:text-slate-400">No content</p>
     if (content?.root?.children) {
       return (
-        <div className="prose prose-invert prose-sm max-w-none font-body">
+        <div className="prose dark:prose-invert prose-sm max-w-none font-body">
           {content.root.children.map((node: any, i: number) => {
             if (node.type === 'paragraph') {
               const text = node.children?.map((c: any) => c.text || '').join('') || ''
               return (
-                <p key={i} className="mb-2 text-slate-200 leading-relaxed">
+                <p key={i} className="mb-2 text-slate-800 dark:text-slate-200 leading-relaxed">
                   {text}
                 </p>
               )
@@ -220,13 +231,13 @@ export const FlashCardViewer: React.FC<FlashCardViewerProps> = ({ bookOptions })
               const tag = node.tag || 'h3'
               if (tag === 'h3') {
                 return (
-                  <h3 key={i} className="font-hud text-[#00f0ff] mb-2">
+                  <h3 key={i} className="font-hud text-sky-700 dark:text-[#00f0ff] mb-2">
                     {text}
                   </h3>
                 )
               }
               return (
-                <h4 key={i} className="font-hud text-[#00f0ff] mb-2">
+                <h4 key={i} className="font-hud text-sky-700 dark:text-[#00f0ff] mb-2">
                   {text}
                 </h4>
               )
@@ -236,7 +247,7 @@ export const FlashCardViewer: React.FC<FlashCardViewerProps> = ({ bookOptions })
         </div>
       )
     }
-    return <p className="font-body text-sm text-slate-300">{JSON.stringify(content)}</p>
+    return <p className="font-body text-sm text-slate-700 dark:text-slate-300">{JSON.stringify(content)}</p>
   }
 
   // Content type icon
@@ -256,21 +267,21 @@ export const FlashCardViewer: React.FC<FlashCardViewerProps> = ({ bookOptions })
   return (
     <div
       ref={containerRef}
-      className="hud-bg min-h-screen text-slate-100 flex flex-col"
+      className="hud-bg min-h-screen text-slate-900 dark:text-slate-100 flex flex-col"
     >
       <div className="scanline-overlay" />
 
       {/* ========= TOP BAR ========= */}
       <div
         ref={topBarRef}
-        className="relative z-20 border-b border-[#00f0ff]/10 bg-black/40 backdrop-blur-xl"
+        className="relative z-20 border-b border-slate-200 dark:border-[#00f0ff]/10 bg-white/85 dark:bg-black/40 backdrop-blur-xl"
       >
         <div className="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3">
           {/* Row 1: Title + Quit */}
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <Layers className="w-4 h-4 sm:w-5 sm:h-5 text-[#00f0ff]" />
-              <span className="font-hud text-xs sm:text-sm tracking-[2px] text-[#00f0ff] uppercase">
+              <Layers className="w-4 h-4 sm:w-5 sm:h-5 text-sky-600 dark:text-[#00f0ff]" />
+              <span className="font-hud text-xs sm:text-sm tracking-[2px] text-sky-700 dark:text-[#00f0ff] uppercase font-bold">
                 Flash Cards
               </span>
               {cards.length > 0 && (
@@ -283,7 +294,7 @@ export const FlashCardViewer: React.FC<FlashCardViewerProps> = ({ bookOptions })
               variant="ghost"
               size="sm"
               onClick={() => router.push('/')}
-              className="text-red-400/80 hover:text-red-300 hover:bg-red-500/10 font-hud text-[10px] tracking-wider gap-1"
+              className="text-rose-700 hover:text-rose-900 hover:bg-rose-100 dark:text-red-400/80 dark:hover:text-red-300 dark:hover:bg-red-500/10 font-hud text-[10px] tracking-wider gap-1 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               QUIT
@@ -297,7 +308,7 @@ export const FlashCardViewer: React.FC<FlashCardViewerProps> = ({ bookOptions })
               variant="outline"
               size="sm"
               onClick={toggleOrder}
-              className="border-[#00f0ff]/20 bg-[#00f0ff]/5 text-[#00f0ff] hover:bg-[#00f0ff]/15 font-hud text-[9px] sm:text-[10px] tracking-wider gap-1.5 h-8"
+              className="border-sky-300 bg-sky-50 text-sky-700 hover:bg-sky-100 dark:border-[#00f0ff]/20 dark:bg-[#00f0ff]/5 dark:text-[#00f0ff] dark:hover:bg-[#00f0ff]/15 font-hud text-[9px] sm:text-[10px] tracking-wider gap-1.5 h-8 cursor-pointer"
             >
               {studyMode === 'serial' ? (
                 <ListOrdered className="w-3.5 h-3.5" />
@@ -309,19 +320,19 @@ export const FlashCardViewer: React.FC<FlashCardViewerProps> = ({ bookOptions })
 
             {/* Book filter */}
             <Select value={filterBook || 'all'} onValueChange={setFilterBook}>
-              <SelectTrigger className="w-[140px] sm:w-[180px] h-8 border-[#00f0ff]/20 bg-[#00f0ff]/5 text-slate-200 font-data text-[10px] sm:text-xs">
-                <BookOpen className="w-3 h-3 text-amber-500/60 mr-1" />
+              <SelectTrigger className="w-[140px] sm:w-[180px] h-8 border-sky-300 bg-white text-slate-800 dark:border-[#00f0ff]/20 dark:bg-[#00f0ff]/5 dark:text-slate-200 font-data text-[10px] sm:text-xs">
+                <BookOpen className="w-3 h-3 text-amber-600 dark:text-amber-500/60 mr-1" />
                 <SelectValue placeholder="All Books" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-[#00f0ff]/20">
-                <SelectItem value="all" className="font-data text-xs text-slate-300">
+              <SelectContent className="bg-white border-slate-200 dark:bg-slate-900 dark:border-[#00f0ff]/20">
+                <SelectItem value="all" className="font-data text-xs text-slate-800 dark:text-slate-300">
                   All Books
                 </SelectItem>
                 {bookOptions.map((b) => (
                   <SelectItem
                     key={String(b.id)}
                     value={String(b.id)}
-                    className="font-data text-xs text-slate-300"
+                    className="font-data text-xs text-slate-800 dark:text-slate-300"
                   >
                     {b.title}
                   </SelectItem>
@@ -332,18 +343,18 @@ export const FlashCardViewer: React.FC<FlashCardViewerProps> = ({ bookOptions })
             {/* Chapter filter (only when book selected) */}
             {filterBook && filterBook !== 'all' && chapters.length > 0 && (
               <Select value={filterChapter || 'all'} onValueChange={setFilterChapter}>
-                <SelectTrigger className="w-[140px] sm:w-[180px] h-8 border-amber-500/20 bg-amber-500/5 text-slate-200 font-data text-[10px] sm:text-xs">
+                <SelectTrigger className="w-[140px] sm:w-[180px] h-8 border-amber-300 bg-amber-50 text-slate-800 dark:border-amber-500/20 dark:bg-amber-500/5 dark:text-slate-200 font-data text-[10px] sm:text-xs">
                   <SelectValue placeholder="All Chapters" />
                 </SelectTrigger>
-                <SelectContent className="bg-slate-900 border-amber-500/20">
-                  <SelectItem value="all" className="font-data text-xs text-slate-300">
+                <SelectContent className="bg-white border-amber-200 dark:bg-slate-900 dark:border-amber-500/20">
+                  <SelectItem value="all" className="font-data text-xs text-slate-800 dark:text-slate-300">
                     All Chapters
                   </SelectItem>
                   {chapters.map((c) => (
                     <SelectItem
                       key={String(c.id)}
                       value={String(c.id)}
-                      className="font-data text-xs text-slate-300"
+                      className="font-data text-xs text-slate-800 dark:text-slate-300"
                     >
                       {c.title}
                     </SelectItem>
@@ -357,7 +368,7 @@ export const FlashCardViewer: React.FC<FlashCardViewerProps> = ({ bookOptions })
               variant="outline"
               size="icon"
               onClick={() => setSearchOpen(!searchOpen)}
-              className="border-[#00f0ff]/20 bg-[#00f0ff]/5 text-[#00f0ff] hover:bg-[#00f0ff]/15 h-8 w-8"
+              className="border-sky-300 bg-sky-50 text-sky-700 hover:bg-sky-100 dark:border-[#00f0ff]/20 dark:bg-[#00f0ff]/5 dark:text-[#00f0ff] dark:hover:bg-[#00f0ff]/15 h-8 w-8 cursor-pointer"
             >
               <Search className="w-3.5 h-3.5" />
             </Button>
@@ -374,10 +385,10 @@ export const FlashCardViewer: React.FC<FlashCardViewerProps> = ({ bookOptions })
                   if (e.key === 'Enter') fetchCards()
                 }}
                 placeholder="Search flash cards (Elasticsearch BM25)..."
-                className="bg-black/60 border-[#00f0ff]/30 text-slate-200 font-data text-xs placeholder:text-slate-500 h-8 pr-20"
+                className="bg-white border-sky-300 text-slate-900 placeholder:text-slate-400 dark:bg-black/60 dark:border-[#00f0ff]/30 dark:text-slate-200 font-data text-xs dark:placeholder:text-slate-500 h-8 pr-20"
                 autoFocus
               />
-              <span className="absolute right-2 font-mono text-[8px] bg-[#00f0ff]/15 text-[#00f0ff] border border-[#00f0ff]/30 px-1.5 py-0.5 rounded pointer-events-none">
+              <span className="absolute right-2 font-mono text-[8px] bg-sky-100 text-sky-800 border border-sky-300 dark:bg-[#00f0ff]/15 dark:text-[#00f0ff] dark:border-[#00f0ff]/30 px-1.5 py-0.5 rounded pointer-events-none">
                 ELASTIC
               </span>
             </div>
@@ -393,23 +404,23 @@ export const FlashCardViewer: React.FC<FlashCardViewerProps> = ({ bookOptions })
       >
         {loading ? (
           <div className="flex flex-col items-center gap-3">
-            <div className="w-8 h-8 border-2 border-[#00f0ff]/30 border-t-[#00f0ff] rounded-full animate-spin" />
-            <span className="font-data text-xs text-slate-500 tracking-wider">
+            <div className="w-8 h-8 border-2 border-sky-600/30 border-t-sky-600 dark:border-[#00f0ff]/30 dark:border-t-[#00f0ff] rounded-full animate-spin" />
+            <span className="font-data text-xs text-slate-600 dark:text-slate-500 tracking-wider">
               LOADING CARDS...
             </span>
           </div>
         ) : cards.length === 0 ? (
-          <Card className="bg-black/30 border-[#00f0ff]/10 max-w-md w-full">
+          <Card className="hud-card max-w-md w-full">
             <CardContent className="p-8 text-center">
-              <Layers className="w-12 h-12 text-slate-600 mx-auto mb-4" />
-              <p className="font-hud text-sm text-slate-400 mb-2">NO CARDS FOUND</p>
+              <Layers className="w-12 h-12 text-slate-400 dark:text-slate-600 mx-auto mb-4" />
+              <p className="font-hud text-sm text-slate-700 dark:text-slate-400 mb-2 font-bold">NO CARDS FOUND</p>
               <p className="font-body text-xs text-slate-500 mb-4">
                 Create flash cards in the admin panel or adjust your filters.
               </p>
               <Button
                 variant="outline"
                 onClick={() => router.push('/')}
-                className="border-[#00f0ff]/20 text-[#00f0ff] font-hud text-[10px] tracking-wider"
+                className="border-sky-300 text-sky-700 hover:bg-sky-50 dark:border-[#00f0ff]/20 dark:text-[#00f0ff] font-hud text-[10px] tracking-wider cursor-pointer"
               >
                 RETURN TO BASE
               </Button>
@@ -423,7 +434,7 @@ export const FlashCardViewer: React.FC<FlashCardViewerProps> = ({ bookOptions })
               size="icon"
               onClick={goPrev}
               disabled={currentIndex <= 0}
-              className="text-[#00f0ff]/60 hover:text-[#00f0ff] hover:bg-[#00f0ff]/10 disabled:opacity-20 h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0"
+              className="text-sky-700/70 hover:text-sky-900 hover:bg-sky-100 dark:text-[#00f0ff]/60 dark:hover:text-[#00f0ff] dark:hover:bg-[#00f0ff]/10 disabled:opacity-20 h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 cursor-pointer"
             >
               <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
             </Button>
@@ -434,15 +445,15 @@ export const FlashCardViewer: React.FC<FlashCardViewerProps> = ({ bookOptions })
               className="flex-1 min-h-[300px] sm:min-h-[400px] perspective-[1200px]"
               style={{ transformStyle: 'preserve-3d' }}
             >
-              <Card className="hud-card corner-brackets bg-black/30 border-[#00f0ff]/15 h-full overflow-hidden">
+              <Card className="hud-card corner-brackets h-full overflow-hidden">
                 {/* Card header */}
                 <div className="flex items-center justify-between px-4 sm:px-5 pt-4 sm:pt-5 pb-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="flex items-center gap-1 font-data text-[9px] px-2 py-0.5 rounded bg-[#00f0ff]/10 text-[#00f0ff]/70 border border-[#00f0ff]/20 flex-shrink-0">
+                    <span className="flex items-center gap-1 font-data text-[9px] px-2 py-0.5 rounded bg-sky-100 text-sky-800 border border-sky-300 dark:bg-[#00f0ff]/10 dark:text-[#00f0ff]/70 dark:border-[#00f0ff]/20 flex-shrink-0 font-semibold">
                       {contentIcon(currentCard?.contentType)}
                       {currentCard?.contentType?.toUpperCase()}
                     </span>
-                    <span className="font-hud text-xs sm:text-sm text-slate-200 truncate">
+                    <span className="font-hud text-xs sm:text-sm text-slate-900 dark:text-slate-200 truncate font-bold">
                       {currentCard?.title}
                     </span>
                   </div>
@@ -455,15 +466,15 @@ export const FlashCardViewer: React.FC<FlashCardViewerProps> = ({ bookOptions })
                 {currentCard?.book && typeof currentCard.book === 'object' && (
                   <div className="px-4 sm:px-5 pb-2">
                     <div className="flex items-center gap-1.5">
-                      <BookOpen className="w-3 h-3 text-amber-500/60" />
-                      <span className="font-data text-[10px] text-amber-500/70">
+                      <BookOpen className="w-3 h-3 text-amber-600 dark:text-amber-500/60" />
+                      <span className="font-data text-[10px] text-amber-700 dark:text-amber-500/70 font-medium">
                         {currentCard.book.title}
                       </span>
                       {currentCard.chapter &&
                         typeof currentCard.chapter === 'object' && (
                           <>
-                            <span className="text-slate-600 text-[10px]">›</span>
-                            <span className="font-data text-[10px] text-amber-500/50">
+                            <span className="text-slate-400 dark:text-slate-600 text-[10px]">›</span>
+                            <span className="font-data text-[10px] text-amber-600/80 dark:text-amber-500/50">
                               {currentCard.chapter.title}
                             </span>
                           </>
@@ -485,12 +496,16 @@ export const FlashCardViewer: React.FC<FlashCardViewerProps> = ({ bookOptions })
                       currentCard.image &&
                       typeof currentCard.image === 'object' && (
                         <div className="w-full flex items-center justify-center">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={currentCard.image.url || ''}
-                            alt={currentCard.image.alt || currentCard.title}
-                            className="max-w-full max-h-[50vh] rounded-lg border border-[#00f0ff]/10 object-contain"
-                          />
+                          {resolvedCardImageUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={resolvedCardImageUrl}
+                              alt={currentCard.image.alt || currentCard.title}
+                              className="max-w-full max-h-[50vh] rounded-lg border border-slate-200 dark:border-[#00f0ff]/10 object-contain"
+                            />
+                          ) : (
+                            <div className="w-full h-48 rounded-lg animate-pulse bg-slate-200 dark:bg-white/10" />
+                          )}
                         </div>
                       )}
 
@@ -498,28 +513,31 @@ export const FlashCardViewer: React.FC<FlashCardViewerProps> = ({ bookOptions })
                       currentCard.pdf &&
                       typeof currentCard.pdf === 'object' && (
                         <div className="w-full flex flex-col items-center gap-4">
-                          <FileDown className="w-12 h-12 text-[#00f0ff]/40" />
-                          <p className="font-data text-xs text-slate-400">
+                          <FileDown className="w-12 h-12 text-sky-600/60 dark:text-[#00f0ff]/40" />
+                          <p className="font-data text-xs text-slate-600 dark:text-slate-400">
                             {currentCard.pdf.filename || 'PDF Document'}
                           </p>
                           <a
-                            href={currentCard.pdf.url || '#'}
+                            href={resolvedCardPdfUrl || '#'}
                             target="_blank"
                             rel="noopener noreferrer"
                           >
                             <Button
                               variant="outline"
-                              className="border-[#00f0ff]/20 text-[#00f0ff] font-hud text-[10px] tracking-wider"
+                              disabled={!resolvedCardPdfUrl}
+                              className="border-sky-300 text-sky-700 hover:bg-sky-50 dark:border-[#00f0ff]/20 dark:text-[#00f0ff] font-hud text-[10px] tracking-wider cursor-pointer"
                             >
                               OPEN PDF
                             </Button>
                           </a>
-                          {currentCard.pdf.url && (
+                          {resolvedCardPdfUrl ? (
                             <iframe
-                              src={currentCard.pdf.url}
-                              className="w-full h-[40vh] rounded border border-[#00f0ff]/10 bg-white"
+                              src={resolvedCardPdfUrl}
+                              className="w-full h-[40vh] rounded border border-slate-300 dark:border-[#00f0ff]/10 bg-white"
                               title={currentCard.pdf.filename || 'PDF Preview'}
                             />
+                          ) : (
+                            <div className="w-full h-[40vh] rounded animate-pulse bg-slate-200 dark:bg-white/10" />
                           )}
                         </div>
                       )}
@@ -534,7 +552,7 @@ export const FlashCardViewer: React.FC<FlashCardViewerProps> = ({ bookOptions })
               size="icon"
               onClick={goNext}
               disabled={currentIndex >= cards.length - 1}
-              className="text-[#00f0ff]/60 hover:text-[#00f0ff] hover:bg-[#00f0ff]/10 disabled:opacity-20 h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0"
+              className="text-sky-700/70 hover:text-sky-900 hover:bg-sky-100 dark:text-[#00f0ff]/60 dark:hover:text-[#00f0ff] dark:hover:bg-[#00f0ff]/10 disabled:opacity-20 h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 cursor-pointer"
             >
               <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
             </Button>
@@ -546,18 +564,18 @@ export const FlashCardViewer: React.FC<FlashCardViewerProps> = ({ bookOptions })
       {cards.length > 0 && (
         <div
           ref={progressRef}
-          className="relative z-20 border-t border-[#00f0ff]/10 bg-black/40 backdrop-blur-xl pb-20"
+          className="relative z-20 border-t border-slate-200 dark:border-[#00f0ff]/10 bg-white/90 dark:bg-black/40 backdrop-blur-xl pb-20"
         >
           <div className="max-w-5xl mx-auto px-4 py-3">
             <div className="flex items-center justify-between mb-2">
-              <span className="font-data text-[10px] text-slate-500">PROGRESS</span>
-              <span className="font-data text-[10px] text-[#00f0ff]/70">
+              <span className="font-data text-[10px] text-slate-600 dark:text-slate-500 font-semibold">PROGRESS</span>
+              <span className="font-data text-[10px] text-sky-700 dark:text-[#00f0ff]/70 font-bold">
                 {currentIndex + 1} / {cards.length}
               </span>
             </div>
-            <div className="w-full h-1.5 bg-[#00f0ff]/5 rounded-full overflow-hidden">
+            <div className="w-full h-1.5 bg-slate-200 dark:bg-[#00f0ff]/5 rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-[#00f0ff]/60 to-[#00f0ff] rounded-full transition-all duration-500 ease-out progress-glow"
+                className="h-full bg-gradient-to-r from-sky-500 to-sky-600 dark:from-[#00f0ff]/60 dark:to-[#00f0ff] rounded-full transition-all duration-500 ease-out progress-glow"
                 style={{
                   width: `${((currentIndex + 1) / cards.length) * 100}%`,
                 }}
@@ -565,10 +583,10 @@ export const FlashCardViewer: React.FC<FlashCardViewerProps> = ({ bookOptions })
             </div>
             {/* Keyboard hint */}
             <div className="hidden sm:flex items-center justify-center gap-4 mt-2">
-              <span className="font-data text-[9px] text-slate-600">
+              <span className="font-data text-[9px] text-slate-500 dark:text-slate-600">
                 ← → NAVIGATE
               </span>
-              <span className="font-data text-[9px] text-slate-600">ESC QUIT</span>
+              <span className="font-data text-[9px] text-slate-500 dark:text-slate-600">ESC QUIT</span>
             </div>
           </div>
         </div>

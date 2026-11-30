@@ -48,6 +48,7 @@ import { PlannerEdgeComponent } from './PlannerEdgeComponent'
 import { PlannerSidebarLeft } from './PlannerSidebarLeft'
 import { PlannerInspectorRight } from './PlannerInspectorRight'
 import { PlannerPreviewModal } from './PlannerPreviewModal'
+import { useTheme } from '@/providers/Theme'
 import {
   PLANNER_TOOL_PALETTE,
   detectPlanTypesFromCanvas,
@@ -114,7 +115,7 @@ function ToolBtn({
   onClick,
   active,
   disabled,
-  color = 'text-slate-400 hover:text-[#00f0ff]',
+  color = 'text-slate-600 dark:text-slate-400 hover:text-sky-700 dark:hover:text-[#00f0ff]',
   size = 'w-7 h-7',
 }: {
   icon: React.ComponentType<{ className?: string }>
@@ -133,8 +134,8 @@ function ToolBtn({
       title={label}
       className={`${size} rounded-lg flex items-center justify-center transition-all disabled:opacity-30 disabled:cursor-not-allowed ${
         active
-          ? 'bg-[#00f0ff]/20 text-[#00f0ff] border border-[#00f0ff]/45 shadow-[0_0_8px_rgba(0,240,255,0.2)]'
-          : `bg-black/45 ${color} border border-white/10 hover:border-[#00f0ff]/35 hover:bg-[#00f0ff]/10`
+          ? 'bg-sky-100 dark:bg-[#00f0ff]/20 text-sky-700 dark:text-[#00f0ff] border border-sky-400 dark:border-[#00f0ff]/45 shadow-sm dark:shadow-[0_0_8px_rgba(0,240,255,0.2)]'
+          : `bg-slate-100 dark:bg-black/45 ${color} border border-slate-300 dark:border-white/10 hover:border-sky-400 dark:hover:border-[#00f0ff]/35 hover:bg-sky-50 dark:hover:bg-[#00f0ff]/10`
       }`}
     >
       <Icon className="w-3.5 h-3.5" />
@@ -159,6 +160,8 @@ const PlannerCanvasInner: React.FC<PlannerCanvasProps> = ({
   onDraft,
 }) => {
   const router = useRouter()
+  const { theme } = useTheme()
+  const isLight = theme === 'light'
   const rf = useReactFlow()
   const wrapperRef = useRef<HTMLDivElement | null>(null)
 
@@ -897,15 +900,15 @@ const PlannerCanvasInner: React.FC<PlannerCanvasProps> = ({
   )
 
   return (
-    <div className="fixed inset-0 z-[60] bg-[#060e1a] flex flex-col" style={{ height: '100dvh' }}>
+    <div className="fixed inset-0 z-[60] bg-slate-50 dark:bg-[#060e1a] flex flex-col" style={{ height: '100dvh' }}>
       {/* ═══ TOP WALL — Strictly 5 small action buttons ═══ */}
-      <header className="flex items-center justify-between px-2 py-1 bg-[#060e1a]/95 border-b border-[#00f0ff]/20 shrink-0 z-30">
+      <header className="flex items-center justify-between px-2 py-1 bg-white/95 dark:bg-[#060e1a]/95 border-b border-slate-200 dark:border-[#00f0ff]/20 shrink-0 z-30 shadow-sm dark:shadow-none">
         <div className="flex items-center gap-2 min-w-0">
           {mode === 'preview' ? (
             <button
               type="button"
               onClick={() => router.push('/planners')}
-              className="p-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-[#00f0ff]"
+              className="p-1 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 hover:text-sky-700 dark:hover:text-[#00f0ff]"
               title="Back to Planners"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -913,13 +916,13 @@ const PlannerCanvasInner: React.FC<PlannerCanvasProps> = ({
           ) : null}
           <span
             className="w-2 h-2 rounded-full shrink-0"
-            style={{ backgroundColor: metadata.color || '#00f0ff' }}
+            style={{ backgroundColor: metadata.color || '#0284c7' }}
           />
-          <span className="font-hud text-[10px] sm:text-xs uppercase tracking-wider text-slate-200 font-bold truncate max-w-[140px] sm:max-w-xs">
+          <span className="font-hud text-[10px] sm:text-xs uppercase tracking-wider text-slate-900 dark:text-slate-200 font-bold truncate max-w-[140px] sm:max-w-xs">
             {metadata.title || 'New Planner'}
           </span>
           {saveNotice && (
-            <span className="hidden sm:inline font-data text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300">
+            <span className="hidden sm:inline font-data text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/20 border border-emerald-300 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-300">
               {saveNotice}
             </span>
           )}
@@ -931,13 +934,13 @@ const PlannerCanvasInner: React.FC<PlannerCanvasProps> = ({
             icon={Pencil}
             label="Edit Planner Info (Multi-step Form)"
             onClick={handleEditTopClick}
-            color="text-[#00f0ff] hover:text-white"
+            color="text-sky-700 dark:text-[#00f0ff] hover:text-sky-900 dark:hover:text-white"
           />
           <ToolBtn
             icon={X}
             label="Cancel (Discard without saving draft)"
             onClick={handleCancel}
-            color="text-slate-400 hover:text-rose-400"
+            color="text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400"
           />
           <ToolBtn
             icon={Eye}
@@ -950,14 +953,14 @@ const PlannerCanvasInner: React.FC<PlannerCanvasProps> = ({
             label="Save Draft"
             onClick={() => handleSave('draft')}
             disabled={saving || mode === 'preview'}
-            color="text-amber-300 hover:text-amber-200"
+            color="text-amber-700 dark:text-amber-300 hover:text-amber-900 dark:hover:text-amber-200"
           />
           <ToolBtn
             icon={Upload}
             label="Publish Planner"
             onClick={() => handleSave('publish')}
             disabled={saving || mode === 'preview'}
-            color="text-emerald-400 hover:text-emerald-300"
+            color="text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-300"
           />
         </div>
       </header>
@@ -996,8 +999,8 @@ const PlannerCanvasInner: React.FC<PlannerCanvasProps> = ({
               defaultEdgeOptions={{
                 type: 'plannerEdge',
                 animated: true,
-                markerEnd: { type: MarkerType.ArrowClosed, color: '#00f0ff' },
-                data: { pathType: defaultEdgeCurve, color: '#00f0ff', label: '' },
+                markerEnd: { type: MarkerType.ArrowClosed, color: isLight ? '#0284c7' : '#00f0ff' },
+                data: { pathType: defaultEdgeCurve, color: '', label: '' },
               }}
               defaultViewport={initialViewport}
               fitView={initialNodes.length > 0}
@@ -1010,7 +1013,7 @@ const PlannerCanvasInner: React.FC<PlannerCanvasProps> = ({
               nodesConnectable={isEditing}
               elementsSelectable={mode !== 'preview'}
               deleteKeyCode={isEditing ? ['Backspace', 'Delete'] : []}
-              style={{ background: '#060e1a' }}
+              style={{ background: isLight ? '#f8fafc' : '#060e1a' }}
             >
               {bgStyle !== 'none' && (
                 <Background
@@ -1023,21 +1026,29 @@ const PlannerCanvasInner: React.FC<PlannerCanvasProps> = ({
                   }
                   gap={20}
                   size={bgStyle === 'dots' ? 1.2 : 1}
-                  color={bgStyle === 'dots' ? '#ffffff18' : '#00f0ff10'}
+                  color={
+                    isLight
+                      ? bgStyle === 'dots'
+                        ? '#cbd5e1'
+                        : '#0284c720'
+                      : bgStyle === 'dots'
+                        ? '#ffffff18'
+                        : '#00f0ff10'
+                  }
                 />
               )}
               {showMinimap && (
                 <MiniMap
                   pannable
                   zoomable
-                  nodeStrokeColor={(n) => (n.data?.accent as string) || '#00f0ff'}
+                  nodeStrokeColor={(n) => (n.data?.accent as string) || (isLight ? '#0284c7' : '#00f0ff')}
                   nodeColor={(n) =>
-                    n.type === 'subFlowNode' ? 'rgba(168,85,247,0.22)' : '#0a1628'
+                    n.type === 'subFlowNode' ? 'rgba(168,85,247,0.22)' : isLight ? '#e2e8f0' : '#0a1628'
                   }
-                  maskColor="rgba(3,8,18,0.8)"
+                  maskColor={isLight ? 'rgba(241,245,249,0.72)' : 'rgba(3,8,18,0.8)'}
                   style={{
-                    background: '#081222',
-                    border: '1px solid rgba(0,240,255,0.25)',
+                    background: isLight ? '#ffffff' : '#081222',
+                    border: isLight ? '1px solid rgba(148,163,184,0.45)' : '1px solid rgba(0,240,255,0.25)',
                     borderRadius: 10,
                   }}
                 />
@@ -1048,11 +1059,11 @@ const PlannerCanvasInner: React.FC<PlannerCanvasProps> = ({
           {/* Subtle Empty Hint */}
           {nodes.length === 0 && (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
-              <div className="max-w-xs text-center p-4 rounded-2xl bg-[#081529]/75 border border-[#00f0ff]/20 backdrop-blur-sm">
-                <p className="font-hud text-xs uppercase tracking-wider text-[#00f0ff] mb-1">
+              <div className="max-w-xs text-center p-4 rounded-2xl bg-white/90 dark:bg-[#081529]/75 border border-slate-200 dark:border-[#00f0ff]/20 backdrop-blur-sm shadow-lg dark:shadow-none">
+                <p className="font-hud text-xs uppercase tracking-wider text-sky-700 dark:text-[#00f0ff] mb-1">
                   Tactical Canvas Ready
                 </p>
-                <p className="font-body text-xs text-slate-400">
+                <p className="font-body text-xs text-slate-600 dark:text-slate-400">
                   Drag or click tools from the left panel (Flowchart steps, Sub-Flows, Rich Text, Google Tasks, Calendar, Clock, Media, Maps), or pick a Starter Template.
                 </p>
               </div>
@@ -1093,18 +1104,18 @@ const PlannerCanvasInner: React.FC<PlannerCanvasProps> = ({
 
       {/* Preview Rich Document bar when in preview route */}
       {mode === 'preview' && richTextMarkdown.trim() && (
-        <div className="max-h-36 overflow-y-auto bg-[#081222] border-t border-white/10 px-4 py-2.5 shrink-0">
-          <div className="font-hud text-[9px] uppercase tracking-wider text-[#00f0ff] mb-1">
+        <div className="max-h-36 overflow-y-auto bg-white dark:bg-[#081222] border-t border-slate-200 dark:border-white/10 px-4 py-2.5 shrink-0">
+          <div className="font-hud text-[9px] uppercase tracking-wider text-sky-700 dark:text-[#00f0ff] mb-1">
             Rich Document Notes
           </div>
-          <div className="font-body text-xs text-slate-300 whitespace-pre-wrap leading-relaxed">
+          <div className="font-body text-xs text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
             {richTextMarkdown}
           </div>
         </div>
       )}
 
       {/* ═══ BOTTOM WALL TOOLBAR ═══ */}
-      <footer className="flex items-center justify-between gap-2 px-2 py-1 bg-[#060e1a]/95 border-t border-white/10 shrink-0 z-30">
+      <footer className="flex items-center justify-between gap-2 px-2 py-1 bg-white/95 dark:bg-[#060e1a]/95 border-t border-slate-200 dark:border-white/10 shrink-0 z-30">
         <div className="flex items-center gap-1 overflow-x-auto">
           {mode !== 'preview' && (
             <>
@@ -1122,7 +1133,7 @@ const PlannerCanvasInner: React.FC<PlannerCanvasProps> = ({
                 disabled={historyVersion >= 0 && futureRef.current.length === 0}
                 size="w-6 h-6"
               />
-              <div className="w-px h-4 bg-white/10 mx-0.5" />
+              <div className="w-px h-4 bg-slate-300 dark:bg-white/10 mx-0.5" />
             </>
           )}
           <ToolBtn
@@ -1131,7 +1142,7 @@ const PlannerCanvasInner: React.FC<PlannerCanvasProps> = ({
             onClick={() => rf.zoomOut({ duration: 200 })}
             size="w-6 h-6"
           />
-          <span className="font-data text-[9px] text-slate-400 px-1 min-w-[34px] text-center">
+          <span className="font-data text-[9px] text-slate-600 dark:text-slate-400 px-1 min-w-[34px] text-center">
             {zoomPercent}%
           </span>
           <ToolBtn
@@ -1149,7 +1160,7 @@ const PlannerCanvasInner: React.FC<PlannerCanvasProps> = ({
 
           {mode !== 'preview' && (
             <>
-              <div className="w-px h-4 bg-white/10 mx-0.5" />
+              <div className="w-px h-4 bg-slate-300 dark:bg-white/10 mx-0.5" />
               <ToolBtn
                 icon={isCanvasLocked ? Lock : Unlock}
                 label={isCanvasLocked ? 'Unlock Canvas' : 'Lock Canvas'}
@@ -1181,23 +1192,23 @@ const PlannerCanvasInner: React.FC<PlannerCanvasProps> = ({
             {detectedPlanTypes.slice(0, 4).map((pt) => (
               <span
                 key={pt}
-                className="px-1.5 py-0.5 rounded bg-[#00f0ff]/10 border border-[#00f0ff]/25 font-data text-[8px] uppercase text-[#00f0ff]"
+                className="px-1.5 py-0.5 rounded bg-sky-100 dark:bg-[#00f0ff]/10 border border-sky-300 dark:border-[#00f0ff]/25 font-data text-[8px] uppercase text-sky-700 dark:text-[#00f0ff]"
               >
                 {pt}
               </span>
             ))}
             {detectedPlanTypes.length > 4 && (
-              <span className="font-data text-[8px] text-slate-400">
+              <span className="font-data text-[8px] text-slate-500 dark:text-slate-400">
                 +{detectedPlanTypes.length - 4}
               </span>
             )}
           </div>
 
-          <span className="font-data text-[9px] text-slate-400">
+          <span className="font-data text-[9px] text-slate-600 dark:text-slate-400">
             {nodes.length}N · {edges.length}E
           </span>
           {saving && (
-            <span className="font-data text-[9px] text-amber-400 animate-pulse">Saving...</span>
+            <span className="font-data text-[9px] text-amber-600 dark:text-amber-400 animate-pulse">Saving...</span>
           )}
         </div>
       </footer>

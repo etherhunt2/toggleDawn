@@ -21,6 +21,7 @@ import {
   Flame,
 } from 'lucide-react'
 import { PlannerSection } from '@/components/Planner/PlannerSection'
+import { useResolvedMediaUrl, type MediaSourceLike } from '@/utilities/b2Media'
 
 interface ProjectDetailData {
   project: {
@@ -34,8 +35,8 @@ interface ProjectDetailData {
     color?: string | null
     priority?: string | null
     computedProgress?: number | null
-    featuredImage?: { url?: string | null; alt?: string | null } | null
-    videoResource?: { url?: string | null } | null
+    featuredImage?: (MediaSourceLike & { alt?: string | null }) | null
+    videoResource?: MediaSourceLike | null
     videoTitle?: string | null
     createdAt: string
     updatedAt: string
@@ -96,28 +97,28 @@ interface Props {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  active: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-  planning: 'bg-blue-500/20 text-blue-300 border-blue-500/40',
-  'on-hold': 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-  completed: 'bg-[#00f0ff]/20 text-[#00f0ff] border-[#00f0ff]/40',
-  archived: 'bg-slate-500/20 text-slate-400 border-slate-500/40',
-  paused: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-  terminated: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
-  'admin-completed': 'bg-[#00f0ff]/20 text-[#00f0ff] border-[#00f0ff]/40',
+  active: 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/40',
+  planning: 'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-500/40',
+  'on-hold': 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/40',
+  completed: 'bg-sky-100 text-sky-800 border-sky-300 dark:bg-[#00f0ff]/20 dark:text-[#00f0ff] dark:border-[#00f0ff]/40',
+  archived: 'bg-slate-200 text-slate-600 border-slate-300 dark:bg-slate-500/20 dark:text-slate-400 dark:border-slate-500/40',
+  paused: 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/40',
+  terminated: 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-500/20 dark:text-rose-300 dark:border-rose-500/40',
+  'admin-completed': 'bg-sky-100 text-sky-800 border-sky-300 dark:bg-[#00f0ff]/20 dark:text-[#00f0ff] dark:border-[#00f0ff]/40',
 }
 
 const MISSION_TYPE_ICONS: Record<string, React.ReactNode> = {
-  study: <FileText className="w-3.5 h-3.5 text-blue-400" />,
-  habit: <Zap className="w-3.5 h-3.5 text-purple-400" />,
-  hobby: <Target className="w-3.5 h-3.5 text-emerald-400" />,
-  coding: <Code className="w-3.5 h-3.5 text-amber-400" />,
-  'lead-gen': <TrendingUp className="w-3.5 h-3.5 text-rose-400" />,
+  study: <FileText className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />,
+  habit: <Zap className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />,
+  hobby: <Target className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />,
+  coding: <Code className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />,
+  'lead-gen': <TrendingUp className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />,
 }
 
 const MISSION_STATUS_ICONS: Record<string, React.ReactNode> = {
-  active: <TrendingUp className="w-3 h-3 text-emerald-400" />,
-  paused: <Pause className="w-3 h-3 text-amber-400" />,
-  completed: <CheckCircle2 className="w-3 h-3 text-[#00f0ff]" />,
+  active: <TrendingUp className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />,
+  paused: <Pause className="w-3 h-3 text-amber-600 dark:text-amber-400" />,
+  completed: <CheckCircle2 className="w-3 h-3 text-sky-600 dark:text-[#00f0ff]" />,
 }
 
 function formatHours(totalMinutes: number): string {
@@ -149,6 +150,11 @@ function getRelativeTime(dateStr: string): string {
 export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
   const { project, missions, timeLogs, recentNotes, recentFlashCards, planners } = data
   const [nowMs, setNowMs] = useState<number | null>(null)
+  const { resolvedUrl: resolvedFeaturedImageUrl } = useResolvedMediaUrl(
+    project.featuredImage,
+    'uploads',
+  )
+  const { resolvedUrl: resolvedVideoUrl } = useResolvedMediaUrl(project.videoResource, 'extra')
 
   useEffect(() => {
     setNowMs(Date.now())
@@ -209,17 +215,17 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
       : null
 
   return (
-    <div className="hud-bg min-h-screen text-slate-100 font-body">
+    <div className="hud-bg min-h-screen text-slate-800 dark:text-slate-100 font-body">
       <div className="scanline-overlay" />
 
       <div className="relative z-10 max-w-4xl mx-auto px-3 sm:px-6 py-6 sm:py-8 pb-32">
         {/* Back Navigation */}
         <Link
           href="/"
-          className="inline-flex items-center gap-2 mb-6 px-3 py-2 rounded-lg bg-white/5 border border-white/10 hover:border-[#00f0ff]/30 hover:bg-white/10 transition-all group"
+          className="inline-flex items-center gap-2 mb-6 px-3 py-2 rounded-lg bg-white/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:border-sky-400 dark:hover:border-[#00f0ff]/30 hover:bg-slate-100 dark:hover:bg-white/10 transition-all group shadow-sm dark:shadow-none"
         >
-          <ArrowLeft className="w-4 h-4 text-slate-400 group-hover:text-[#00f0ff] transition-colors" />
-          <span className="font-hud text-[10px] uppercase tracking-wider text-slate-400 group-hover:text-[#00f0ff] transition-colors">
+          <ArrowLeft className="w-4 h-4 text-slate-500 dark:text-slate-400 group-hover:text-sky-600 dark:group-hover:text-[#00f0ff] transition-colors" />
+          <span className="font-hud text-[10px] uppercase tracking-wider text-slate-600 dark:text-slate-400 group-hover:text-sky-700 dark:group-hover:text-[#00f0ff] transition-colors">
             Back to Operations
           </span>
         </Link>
@@ -227,23 +233,23 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
         {/* ═════════════════════════════════════ */}
         {/* FEATURED IMAGE BANNER                 */}
         {/* ═════════════════════════════════════ */}
-        {project.featuredImage?.url && (
+        {resolvedFeaturedImageUrl && (
           <div className="hud-card overflow-hidden mb-6 relative rounded-2xl">
             <img
-              src={project.featuredImage.url}
-              alt={project.featuredImage.alt || project.title}
+              src={resolvedFeaturedImageUrl}
+              alt={project.featuredImage?.alt || project.title}
               className="w-full h-48 sm:h-64 object-cover"
               style={{ display: 'block' }}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent pointer-events-none" />
             {/* HUD corner decorations */}
-            <div className="absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 border-[#00f0ff]/60 rounded-tl pointer-events-none" />
-            <div className="absolute bottom-2 right-2 w-4 h-4 border-b-2 border-r-2 border-[#00f0ff]/60 rounded-br pointer-events-none" />
+            <div className="absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 border-sky-400/80 dark:border-[#00f0ff]/60 rounded-tl pointer-events-none" />
+            <div className="absolute bottom-2 right-2 w-4 h-4 border-b-2 border-r-2 border-sky-400/80 dark:border-[#00f0ff]/60 rounded-br pointer-events-none" />
             <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between">
-              <span className="font-hud text-[8px] uppercase tracking-[2px] text-[#00f0ff]/70">
+              <span className="font-hud text-[8px] uppercase tracking-[2px] text-sky-200 dark:text-[#00f0ff]/70">
                 Featured Image
               </span>
-              <span className="font-data text-[8px] text-slate-400 uppercase tracking-wider">
+              <span className="font-data text-[8px] text-slate-200 dark:text-slate-400 uppercase tracking-wider">
                 {project.title}
               </span>
             </div>
@@ -255,8 +261,8 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
           <div
             className={`flex items-center gap-3 px-4 py-3 rounded-xl border mb-6 ${
               project.adminStatus === 'terminated'
-                ? 'bg-rose-500/10 border-rose-500/40 text-rose-300'
-                : 'bg-[#00f0ff]/10 border-[#00f0ff]/40 text-[#00f0ff]'
+                ? 'bg-rose-50 border-rose-300 text-rose-800 dark:bg-rose-500/10 dark:border-rose-500/40 dark:text-rose-300'
+                : 'bg-sky-50 border-sky-300 text-sky-800 dark:bg-[#00f0ff]/10 dark:border-[#00f0ff]/40 dark:text-[#00f0ff]'
             }`}
           >
             <ShieldAlert className="w-4 h-4 shrink-0" />
@@ -264,7 +270,7 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
               <span className="font-hud text-[10px] uppercase tracking-[2px] font-bold block">
                 {project.adminStatus === 'terminated' ? '🛑 Admin Force-Terminated' : '✅ Admin Verified Complete'}
               </span>
-              <span className="font-data text-[9px] opacity-70">
+              <span className="font-data text-[9px] opacity-80 dark:opacity-70">
                 {project.adminStatus === 'terminated'
                   ? 'This project has been forcefully terminated by an administrator.'
                   : 'An administrator has verified this project as completed.'}
@@ -279,29 +285,29 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
         <div
           className="hud-card relative overflow-hidden p-5 sm:p-6 mb-6"
           style={{
-            borderLeftColor: project.color || '#00f0ff',
+            borderLeftColor: project.color || '#0284c7',
             borderLeftWidth: '4px',
           }}
         >
-          <div className="absolute top-1 left-1 w-3 h-3 border-t-2 border-l-2 border-[#00f0ff]/40 rounded-tl pointer-events-none" />
-          <div className="absolute bottom-1 right-1 w-3 h-3 border-b-2 border-r-2 border-[#00f0ff]/40 rounded-br pointer-events-none" />
+          <div className="absolute top-1 left-1 w-3 h-3 border-t-2 border-l-2 border-sky-500/50 dark:border-[#00f0ff]/40 rounded-tl pointer-events-none" />
+          <div className="absolute bottom-1 right-1 w-3 h-3 border-b-2 border-r-2 border-sky-500/50 dark:border-[#00f0ff]/40 rounded-br pointer-events-none" />
 
           <div className="flex items-start justify-between gap-4 mb-4">
             <div className="flex items-center gap-3 min-w-0">
               <div
                 className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 border"
                 style={{
-                  backgroundColor: `${project.color || '#00f0ff'}15`,
-                  borderColor: `${project.color || '#00f0ff'}40`,
+                  backgroundColor: `${project.color || '#0284c7'}15`,
+                  borderColor: `${project.color || '#0284c7'}40`,
                 }}
               >
                 <FolderKanban
                   className="w-6 h-6"
-                  style={{ color: project.color || '#00f0ff' }}
+                  style={{ color: project.color || '#0284c7' }}
                 />
               </div>
               <div className="min-w-0">
-                <h1 className="font-hud text-xl sm:text-2xl font-bold text-slate-100 truncate">
+                <h1 className="font-hud text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 truncate">
                   {project.title}
                 </h1>
                 <div className="flex items-center gap-2 mt-1 flex-wrap">
@@ -318,7 +324,7 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
                     </span>
                   )}
                   {project.priority && (
-                    <span className="font-hud text-[7px] px-1.5 py-0.5 rounded border uppercase tracking-wider bg-white/5 border-white/10 text-slate-400">
+                    <span className="font-hud text-[7px] px-1.5 py-0.5 rounded border uppercase tracking-wider bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400">
                       {project.priority === 'critical' ? '🔴' : project.priority === 'high' ? '🟠' : project.priority === 'medium' ? '🟡' : '🟢'} {project.priority}
                     </span>
                   )}
@@ -331,16 +337,16 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
           </div>
 
           {project.description && (
-            <p className="font-body text-xs sm:text-sm text-slate-400 leading-relaxed mb-4">
+            <p className="font-body text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
               {project.description}
             </p>
           )}
 
           {/* Stat row */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded-xl bg-black/40 border border-white/5 p-3 text-center">
-              <Clock className="w-4 h-4 text-[#00f0ff]/70 mx-auto mb-1.5" />
-              <span className="font-data text-lg font-bold text-[#00f0ff] block">
+            <div className="rounded-xl bg-slate-100/90 dark:bg-black/40 border border-slate-200 dark:border-white/5 p-3 text-center">
+              <Clock className="w-4 h-4 text-sky-600 dark:text-[#00f0ff]/70 mx-auto mb-1.5" />
+              <span className="font-data text-lg font-bold text-sky-700 dark:text-[#00f0ff] block">
                 {formatHours(totalHoursLast7Days)}
               </span>
               <span className="font-data text-[8px] text-slate-500 uppercase tracking-wider">
@@ -348,9 +354,9 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
               </span>
             </div>
 
-            <div className="rounded-xl bg-black/40 border border-white/5 p-3 text-center">
-              <TrendingUp className="w-4 h-4 text-emerald-400/70 mx-auto mb-1.5" />
-              <span className="font-data text-lg font-bold text-emerald-300 block">
+            <div className="rounded-xl bg-slate-100/90 dark:bg-black/40 border border-slate-200 dark:border-white/5 p-3 text-center">
+              <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400/70 mx-auto mb-1.5" />
+              <span className="font-data text-lg font-bold text-emerald-700 dark:text-emerald-300 block">
                 {formatHours(totalHoursAllTime)}
               </span>
               <span className="font-data text-[8px] text-slate-500 uppercase tracking-wider">
@@ -358,9 +364,9 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
               </span>
             </div>
 
-            <div className="rounded-xl bg-black/40 border border-white/5 p-3 text-center">
-              <Layers className="w-4 h-4 text-purple-400/70 mx-auto mb-1.5" />
-              <span className="font-data text-lg font-bold text-purple-300 block">
+            <div className="rounded-xl bg-slate-100/90 dark:bg-black/40 border border-slate-200 dark:border-white/5 p-3 text-center">
+              <Layers className="w-4 h-4 text-purple-600 dark:text-purple-400/70 mx-auto mb-1.5" />
+              <span className="font-data text-lg font-bold text-purple-700 dark:text-purple-300 block">
                 {missions.length}
               </span>
               <span className="font-data text-[8px] text-slate-500 uppercase tracking-wider">
@@ -368,15 +374,15 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
               </span>
             </div>
 
-            <div className="rounded-xl bg-black/40 border border-white/5 p-3 text-center">
-              <CalendarClock className="w-4 h-4 text-amber-400/70 mx-auto mb-1.5" />
+            <div className="rounded-xl bg-slate-100/90 dark:bg-black/40 border border-slate-200 dark:border-white/5 p-3 text-center">
+              <CalendarClock className="w-4 h-4 text-amber-600 dark:text-amber-400/70 mx-auto mb-1.5" />
               <span
                 className={`font-data text-lg font-bold block ${
                   deadlineDays !== null && deadlineDays < 0
-                    ? 'text-rose-400'
+                    ? 'text-rose-600 dark:text-rose-400'
                     : deadlineDays !== null && deadlineDays <= 7
-                    ? 'text-amber-300'
-                    : 'text-slate-300'
+                    ? 'text-amber-600 dark:text-amber-300'
+                    : 'text-slate-700 dark:text-slate-300'
                 }`}
               >
                 {deadlineDays !== null
@@ -393,23 +399,23 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
 
           {/* Overall progress bar */}
           {(totalTargetHours > 0 || (project.computedProgress ?? 0) > 0) && (
-            <div className="mt-4 pt-3 border-t border-white/5">
+            <div className="mt-4 pt-3 border-t border-slate-200 dark:border-white/5">
               <div className="flex items-center justify-between mb-1.5">
-                <span className="font-data text-[9px] text-slate-400 uppercase tracking-wider">
+                <span className="font-data text-[9px] text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                   Overall Progress
                 </span>
-                <span className="font-data text-[10px] text-slate-300 font-bold">
+                <span className="font-data text-[10px] text-slate-700 dark:text-slate-300 font-bold">
                   {overallProgress}%
                   {totalTargetHours > 0 && ` (${formatHours(totalHoursAllTime)} / ${totalTargetHours}h)`}
                 </span>
               </div>
-              <div className="h-2 rounded-full bg-black/60 border border-white/5 overflow-hidden">
+              <div className="h-2 rounded-full bg-slate-200 dark:bg-black/60 border border-slate-300/60 dark:border-white/5 overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all duration-700"
                   style={{
                     width: `${overallProgress}%`,
-                    backgroundColor: project.color || '#00f0ff',
-                    boxShadow: `0 0 10px ${project.color || '#00f0ff'}60`,
+                    backgroundColor: project.color || '#0284c7',
+                    boxShadow: `0 0 10px ${project.color || '#0284c7'}50`,
                   }}
                 />
               </div>
@@ -422,8 +428,8 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
         {/* ═════════════════════════════════════ */}
         <div className="hud-card p-4 sm:p-5 mb-6">
           <div className="flex items-center gap-2 mb-4">
-            <div className="w-1 h-4 bg-[#00f0ff]/60 rounded-full" />
-            <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-300 font-bold">
+            <div className="w-1 h-4 bg-sky-600/70 dark:bg-[#00f0ff]/60 rounded-full" />
+            <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-700 dark:text-slate-300 font-bold">
               Weekly Activity
             </span>
           </div>
@@ -434,7 +440,7 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
 
               return (
                 <div key={i} className="flex-1 flex flex-col items-center gap-1">
-                  <span className="font-data text-[8px] text-slate-400">
+                  <span className="font-data text-[8px] text-slate-500 dark:text-slate-400">
                     {day.minutes > 0 ? formatHours(day.minutes) : ''}
                   </span>
                   <div className="w-full flex-1 flex items-end">
@@ -444,11 +450,11 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
                         height: `${Math.max(heightPercent, 4)}%`,
                         backgroundColor:
                           day.minutes > 0
-                            ? project.color || '#00f0ff'
-                            : 'rgba(255,255,255,0.05)',
+                            ? project.color || '#0284c7'
+                            : 'var(--td-track-bg)',
                         boxShadow:
                           day.minutes > 0
-                            ? `0 0 8px ${project.color || '#00f0ff'}40`
+                            ? `0 0 8px ${project.color || '#0284c7'}40`
                             : 'none',
                         minHeight: '4px',
                       }}
@@ -464,29 +470,29 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
         {/* ═════════════════════════════════════ */}
         {/* VIDEO RESOURCE PLAYER                 */}
         {/* ═════════════════════════════════════ */}
-        {project.videoResource?.url && (
+        {resolvedVideoUrl && (
           <div className="hud-card p-4 sm:p-5 mb-6">
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-1 h-4 bg-rose-500/60 rounded-full" />
-              <Video className="w-3.5 h-3.5 text-rose-400" />
-              <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-300 font-bold">
+              <div className="w-1 h-4 bg-rose-500/70 dark:bg-rose-500/60 rounded-full" />
+              <Video className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
+              <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-700 dark:text-slate-300 font-bold">
                 Project Resource Video
               </span>
             </div>
-            <div className="rounded-xl overflow-hidden border border-white/10 bg-black/40">
+            <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 bg-slate-900 dark:bg-black/40">
               <video
                 controls
                 className="w-full"
-                style={{ maxHeight: '340px', colorScheme: 'dark', display: 'block' }}
+                style={{ maxHeight: '340px', display: 'block' }}
                 preload="metadata"
               >
-                <source src={project.videoResource.url} />
+                <source src={resolvedVideoUrl} />
                 Your browser does not support the video tag.
               </video>
             </div>
             {project.videoTitle && (
-              <p className="font-data text-[11px] text-slate-400 mt-2.5 flex items-center gap-1.5">
-                <span className="text-rose-400/70">▶</span>
+              <p className="font-data text-[11px] text-slate-600 dark:text-slate-400 mt-2.5 flex items-center gap-1.5">
+                <span className="text-rose-600 dark:text-rose-400/70">▶</span>
                 {project.videoTitle}
               </p>
             )}
@@ -498,11 +504,11 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
         {/* ═════════════════════════════════════ */}
         <div className="hud-card p-4 sm:p-5 mb-6">
           <div className="flex items-center gap-2 mb-4">
-            <div className="w-1 h-4 bg-purple-500/60 rounded-full" />
-            <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-300 font-bold">
+            <div className="w-1 h-4 bg-purple-600/70 dark:bg-purple-500/60 rounded-full" />
+            <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-700 dark:text-slate-300 font-bold">
               Missions
             </span>
-            <span className="font-data text-[9px] px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-slate-400">
+            <span className="font-data text-[9px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400">
               {missions.length}
             </span>
           </div>
@@ -542,37 +548,37 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
                     href={`/missions/${m.slug || m.id}`}
                     className="block group"
                   >
-                    <div className="flex items-center gap-3 px-3 py-3 rounded-xl bg-black/30 border border-white/5 hover:border-[#00f0ff]/40 hover:bg-black/50 transition-all">
-                      <div className="w-8 h-8 rounded-lg bg-black/40 border border-white/10 flex items-center justify-center shrink-0">
+                    <div className="flex items-center gap-3 px-3 py-3 rounded-xl bg-slate-100/80 dark:bg-black/30 border border-slate-200 dark:border-white/5 hover:border-sky-400 dark:hover:border-[#00f0ff]/40 hover:bg-slate-200/60 dark:hover:bg-black/50 transition-all">
+                      <div className="w-8 h-8 rounded-lg bg-white dark:bg-black/40 border border-slate-200 dark:border-white/10 flex items-center justify-center shrink-0">
                         {typeIcon}
                       </div>
 
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2 mb-1">
                           <div className="flex items-center gap-2 min-w-0">
-                            <span className="font-hud text-[10px] sm:text-[11px] text-slate-200 font-bold truncate group-hover:text-[#00f0ff] transition-colors">
+                            <span className="font-hud text-[10px] sm:text-[11px] text-slate-800 dark:text-slate-200 font-bold truncate group-hover:text-sky-700 dark:group-hover:text-[#00f0ff] transition-colors">
                               {m.title}
                             </span>
-                            <span className="font-hud text-[7px] px-1.5 py-0.2 rounded border border-[#00f0ff]/30 bg-[#00f0ff]/5 text-[#00f0ff] uppercase">
+                            <span className="font-hud text-[7px] px-1.5 py-0.2 rounded border border-sky-300 dark:border-[#00f0ff]/30 bg-sky-50 dark:bg-[#00f0ff]/5 text-sky-700 dark:text-[#00f0ff] uppercase">
                               {typeName}
                             </span>
                           </div>
                           <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
                             {m.streakData?.currentStreak ? (
-                              <span className="font-data text-[8px] text-amber-300 flex items-center gap-0.5">
-                                <Flame className="w-2.5 h-2.5 text-amber-400" />
+                              <span className="font-data text-[8px] text-amber-600 dark:text-amber-300 flex items-center gap-0.5">
+                                <Flame className="w-2.5 h-2.5 text-amber-500 dark:text-amber-400" />
                                 {m.streakData.currentStreak}d
                               </span>
                             ) : null}
                             {m.adminStatus && m.adminStatus !== 'none' && (
                               <span
-                                className={`font-hud text-[7px] px-1.5 py-0.5 rounded border uppercase ${STATUS_COLORS[m.adminStatus] || 'bg-rose-500/20 text-rose-300 border-rose-500/40'}`}
+                                className={`font-hud text-[7px] px-1.5 py-0.5 rounded border uppercase ${STATUS_COLORS[m.adminStatus] || 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-500/20 dark:text-rose-300 dark:border-rose-500/40'}`}
                               >
                                 {m.adminStatus === 'terminated' ? '🛑 Terminated' : '✅ Verified'}
                               </span>
                             )}
                             {m.priority && (
-                              <span className="font-hud text-[7px] px-1 py-0.2 rounded bg-white/5 text-slate-400">
+                              <span className="font-hud text-[7px] px-1 py-0.2 rounded bg-slate-200/80 dark:bg-white/5 text-slate-600 dark:text-slate-400">
                                 {m.priority === 'critical'
                                   ? '🔴'
                                   : m.priority === 'high'
@@ -593,13 +599,13 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
 
                         {/* Mission progress */}
                         <div className="flex items-center gap-2">
-                          <div className="flex-1 h-1.5 rounded-full bg-black/60 border border-white/5 overflow-hidden">
+                          <div className="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-black/60 border border-slate-300/60 dark:border-white/5 overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-purple-500"
+                              className="h-full rounded-full bg-purple-600 dark:bg-purple-500"
                               style={{ width: `${progressToDisplay}%` }}
                             />
                           </div>
-                          <span className="font-data text-[8px] text-slate-400">
+                          <span className="font-data text-[8px] text-slate-500 dark:text-slate-400">
                             {progressToDisplay}%
                             {m.targetHours > 0 &&
                               ` (${formatHours(missionLoggedMinutes)} / ${m.targetHours}h)`}
@@ -631,8 +637,8 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
           {/* Notes */}
           <div className="hud-card p-4">
             <div className="flex items-center gap-2 mb-3">
-              <FileText className="w-3.5 h-3.5 text-amber-400" />
-              <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-300 font-bold">
+              <FileText className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+              <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-700 dark:text-slate-300 font-bold">
                 Recent Notes
               </span>
             </div>
@@ -645,9 +651,9 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
                 {recentNotes.map((n) => (
                   <div
                     key={n.id}
-                    className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-black/30 border border-white/5"
+                    className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-slate-100/80 dark:bg-black/30 border border-slate-200 dark:border-white/5"
                   >
-                    <span className="font-body text-[11px] text-slate-300 truncate">
+                    <span className="font-body text-[11px] text-slate-700 dark:text-slate-300 truncate">
                       {n.title}
                     </span>
                     <span className="font-data text-[8px] text-slate-500 shrink-0">
@@ -662,8 +668,8 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
           {/* Flash Cards */}
           <div className="hud-card p-4">
             <div className="flex items-center gap-2 mb-3">
-              <Zap className="w-3.5 h-3.5 text-[#00f0ff]" />
-              <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-300 font-bold">
+              <Zap className="w-3.5 h-3.5 text-sky-600 dark:text-[#00f0ff]" />
+              <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-700 dark:text-slate-300 font-bold">
                 Recent Flash Cards
               </span>
             </div>
@@ -676,9 +682,9 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
                 {recentFlashCards.map((fc) => (
                   <div
                     key={fc.id}
-                    className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-black/30 border border-white/5"
+                    className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-slate-100/80 dark:bg-black/30 border border-slate-200 dark:border-white/5"
                   >
-                    <span className="font-body text-[11px] text-slate-300 truncate">
+                    <span className="font-body text-[11px] text-slate-700 dark:text-slate-300 truncate">
                       {fc.title}
                     </span>
                     <span className="font-data text-[8px] text-slate-500 shrink-0">
@@ -694,8 +700,8 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
         {/* Recent Time Logs */}
         <div className="hud-card p-4 sm:p-5">
           <div className="flex items-center gap-2 mb-4">
-            <div className="w-1 h-4 bg-amber-500/60 rounded-full" />
-            <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-300 font-bold">
+            <div className="w-1 h-4 bg-amber-500/70 dark:bg-amber-500/60 rounded-full" />
+            <span className="font-hud text-[10px] uppercase tracking-[2px] text-slate-700 dark:text-slate-300 font-bold">
               Recent Time Logs
             </span>
           </div>
@@ -706,17 +712,17 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
             </p>
           ) : (
             <div
-              className="overflow-y-auto hud-scroll border border-white/10 rounded-xl bg-black/20"
+              className="overflow-y-auto hud-scroll border border-slate-200 dark:border-white/10 rounded-xl bg-slate-50/90 dark:bg-black/20"
               style={{ maxHeight: '240px' }}
             >
-              <div className="divide-y divide-white/5">
+              <div className="divide-y divide-slate-200 dark:divide-white/5">
                 {timeLogs.slice(0, 20).map((tl) => (
                   <div
                     key={tl.id}
                     className="flex items-center justify-between gap-3 px-3 py-2.5"
                   >
                     <div className="min-w-0">
-                      <span className="font-body text-[11px] text-slate-300 block truncate">
+                      <span className="font-body text-[11px] text-slate-700 dark:text-slate-300 block truncate">
                         {tl.description || tl.category}
                       </span>
                       <span className="font-data text-[8px] text-slate-500">
@@ -724,10 +730,10 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
                       </span>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="font-data text-[10px] font-bold text-[#00f0ff]">
+                      <span className="font-data text-[10px] font-bold text-sky-700 dark:text-[#00f0ff]">
                         {formatHours(tl.duration)}
                       </span>
-                      <span className="font-hud text-[7px] px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-slate-400 uppercase">
+                      <span className="font-hud text-[7px] px-1.5 py-0.5 rounded bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 uppercase">
                         {tl.category}
                       </span>
                     </div>

@@ -24,7 +24,8 @@ export const PlannerEdgeComponent: React.FC<EdgeProps> = ({
   selected,
 }) => {
   const pathType = (data?.pathType as string) || 'smoothstep'
-  const edgeColor = (data?.color as string) || (selected ? '#00ff9d' : '#00f0ff')
+  const edgeColor =
+    (data?.color as string) || (selected ? 'var(--td-emerald)' : 'var(--td-cyan)')
   const edgeLabel = (data?.label as string) || ''
   const isDashed = Boolean(data?.dashed)
 
@@ -91,11 +92,10 @@ export const PlannerEdgeComponent: React.FC<EdgeProps> = ({
               transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
               pointerEvents: 'all',
             }}
-            className={`px-2 py-0.5 rounded-full text-[9px] font-data tracking-wider border backdrop-blur-md transition-all cursor-pointer ${
-              selected
-                ? 'bg-[#061326] text-[#00ff9d] border-[#00ff9d]/60 shadow-[0_0_10px_rgba(0,255,157,0.3)]'
-                : 'bg-[#060e1a]/90 text-slate-200 border-white/15 hover:border-[#00f0ff]/40'
-            }`}
+            className={`px-2 py-0.5 rounded-full text-[9px] font-data tracking-wider border backdrop-blur-md transition-all cursor-pointer shadow-sm dark:shadow-none ${selected
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-400 dark:bg-[#061326] dark:text-[#00ff9d] dark:border-[#00ff9d]/60 dark:shadow-[0_0_10px_rgba(0,255,157,0.3)]'
+                : 'bg-white/95 text-slate-700 border-slate-300 hover:border-sky-400 dark:bg-[#060e1a]/90 dark:text-slate-200 dark:border-white/15 dark:hover:border-[#00f0ff]/40'
+              }`}
           >
             {edgeLabel}
           </div>

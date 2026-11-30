@@ -31,7 +31,7 @@ import {
   type CapturedAssetDetails,
 } from '@/stores/useCapturedAssetsStore'
 import { useNotesStore } from '@/stores/useNotesStore'
-import { useFlashCardStore } from '@/stores/useFlashCardStore'
+import { syncCapturedImageFlashCard } from '@/components/FlashCards/flashCardMediaSync'
 
 export interface CameraCaptureModalProps {
   isOpen: boolean
@@ -284,44 +284,16 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
       } catch (_e) {}
     }
 
-    // 2. If FlashCard, update existing in database or create new if not present (avoid duplicates)
+    // 2. If FlashCard, upload captured image to Backblaze B2 Media (when online) and sync DB record
     if (selectedType === 'flashcard') {
       try {
         const promptText = details.frontPrompt || title.replace(/^\[DRAFT\]\s*/, '')
-
-        if (updatedSyncedFlashCardId) {
-          // Update existing flash card in database
-          await useFlashCardStore.getState().updateCard(updatedSyncedFlashCardId, {
-            title: promptText,
-            contentType: 'image',
-            image: { url: capturedImage, alt: title, filename: 'captured-card.jpg' },
-          })
-        } else {
-          // Check if a card with this prompt or image already exists
-          const existingCard = useFlashCardStore
-            .getState()
-            .cards.find(
-              (c) =>
-                c.title.toLowerCase() === promptText.toLowerCase() ||
-                (c as any).image?.url === capturedImage,
-            )
-
-          if (existingCard) {
-            updatedSyncedFlashCardId = existingCard.id
-            await useFlashCardStore.getState().updateCard(existingCard.id, {
-              title: promptText,
-              contentType: 'image',
-              image: { url: capturedImage, alt: title, filename: 'captured-card.jpg' },
-            })
-          } else {
-            const created = await useFlashCardStore.getState().createCard({
-              title: promptText,
-              contentType: 'image',
-              image: { url: capturedImage, alt: title, filename: 'captured-card.jpg' },
-            })
-            if (created?.id) updatedSyncedFlashCardId = created.id
-          }
-        }
+        updatedSyncedFlashCardId = await syncCapturedImageFlashCard({
+          promptText,
+          imageDataUrl: capturedImage,
+          altTitle: title,
+          existingSyncedFlashCardId: updatedSyncedFlashCardId,
+        })
       } catch (_e) {}
     }
 
@@ -451,33 +423,33 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
   })
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-black/85 backdrop-blur-xl animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-slate-900/50 dark:bg-black/85 backdrop-blur-xl animate-in fade-in duration-200">
       {/* Hidden processing canvas */}
       <canvas ref={canvasRef} className="hidden" />
 
       {/* Main Container */}
-      <div className="relative w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl bg-[#060e1a]/95 border border-[rgba(0,240,255,0.25)] shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_35px_rgba(0,240,255,0.12)] overflow-hidden">
+      <div className="relative w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl bg-white dark:bg-[#060e1a]/95 border border-sky-600/25 dark:border-[rgba(0,240,255,0.25)] shadow-2xl dark:shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_35px_rgba(0,240,255,0.12)] overflow-hidden text-slate-900 dark:text-slate-100">
         
         {/* Spatial Corner Accents */}
-        <div className="absolute top-2 left-2 w-3 h-3 border-t-2 border-l-2 border-[#00f0ff] rounded-tl pointer-events-none z-10" />
-        <div className="absolute top-2 right-2 w-3 h-3 border-t-2 border-r-2 border-[#00f0ff] rounded-tr pointer-events-none z-10" />
-        <div className="absolute bottom-2 left-2 w-3 h-3 border-b-2 border-l-2 border-[#00f0ff] rounded-bl pointer-events-none z-10" />
-        <div className="absolute bottom-2 right-2 w-3 h-3 border-b-2 border-r-2 border-[#00f0ff] rounded-br pointer-events-none z-10" />
+        <div className="absolute top-2 left-2 w-3 h-3 border-t-2 border-l-2 border-sky-600 dark:border-[#00f0ff] rounded-tl pointer-events-none z-10" />
+        <div className="absolute top-2 right-2 w-3 h-3 border-t-2 border-r-2 border-sky-600 dark:border-[#00f0ff] rounded-tr pointer-events-none z-10" />
+        <div className="absolute bottom-2 left-2 w-3 h-3 border-b-2 border-l-2 border-sky-600 dark:border-[#00f0ff] rounded-bl pointer-events-none z-10" />
+        <div className="absolute bottom-2 right-2 w-3 h-3 border-b-2 border-r-2 border-sky-600 dark:border-[#00f0ff] rounded-br pointer-events-none z-10" />
 
         {/* ================================================================ */}
         {/* MODAL HEADER WITH MODE TABS                                      */}
         {/* ================================================================ */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-[rgba(0,240,255,0.15)] bg-gradient-to-r from-[#060e1a] via-[#09152a] to-[#060e1a]">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-slate-200 dark:border-[rgba(0,240,255,0.15)] bg-gradient-to-r from-sky-50 via-white to-slate-50 dark:from-[#060e1a] dark:via-[#09152a] dark:to-[#060e1a]">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-red-500/15 border border-red-500/35 flex items-center justify-center text-red-400 shadow-[0_0_10px_rgba(239,68,68,0.3)]">
+            <div className="w-8 h-8 rounded-lg bg-red-100 border border-red-300 text-red-600 dark:bg-red-500/15 dark:border-red-500/35 dark:text-red-400 flex items-center justify-center shadow-xs dark:shadow-[0_0_10px_rgba(239,68,68,0.3)]">
               <Camera className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="font-hud text-xs sm:text-sm font-bold tracking-widest text-[#00f0ff] uppercase flex items-center gap-2">
+              <h2 className="font-hud text-xs sm:text-sm font-bold tracking-widest text-sky-700 dark:text-[#00f0ff] uppercase flex items-center gap-2">
                 OPTICAL SENSOR // ASSET INTAKE
-                <span className="w-2 h-2 rounded-full bg-[#00ff9d] animate-pulse shadow-[0_0_6px_#00ff9d]" />
+                <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-[#00ff9d] animate-pulse" />
               </h2>
-              <p className="font-data text-[10px] text-slate-400">
+              <p className="font-data text-[10px] text-slate-600 dark:text-slate-400">
                 Snap physical assets & organize into project, mission, note, or flash card
               </p>
             </div>
@@ -485,17 +457,17 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
 
           {/* Mode Switcher Pills */}
           <div className="flex items-center gap-2">
-            <div className="hidden sm:flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/5">
+            <div className="hidden sm:flex items-center gap-1 bg-slate-100 dark:bg-black/40 p-1 rounded-xl border border-slate-200 dark:border-white/5">
               <button
                 type="button"
                 onClick={() => {
                   setEditingAsset(null)
                   setActiveTab('capture')
                 }}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-lg font-data text-xs transition-all ${
+                className={`flex items-center gap-1.5 px-3 py-1 rounded-lg font-data text-xs transition-all cursor-pointer ${
                   activeTab === 'capture'
-                    ? 'bg-[rgba(0,240,255,0.2)] text-[#00f0ff] border border-[rgba(0,240,255,0.4)] font-bold'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-white text-sky-700 border border-sky-300 shadow-xs dark:bg-[rgba(0,240,255,0.2)] dark:text-[#00f0ff] dark:border-[rgba(0,240,255,0.4)] font-bold'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                 }`}
               >
                 <Camera className="w-3.5 h-3.5" />
@@ -508,16 +480,16 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                   stopCamera()
                   setActiveTab('vault')
                 }}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-lg font-data text-xs transition-all ${
+                className={`flex items-center gap-1.5 px-3 py-1 rounded-lg font-data text-xs transition-all cursor-pointer ${
                   activeTab === 'vault'
-                    ? 'bg-[rgba(0,240,255,0.2)] text-[#00f0ff] border border-[rgba(0,240,255,0.4)] font-bold'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-white text-sky-700 border border-sky-300 shadow-xs dark:bg-[rgba(0,240,255,0.2)] dark:text-[#00f0ff] dark:border-[rgba(0,240,255,0.4)] font-bold'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
                 <span>CAPTURED VAULT ({assets.length})</span>
                 {draftCount > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full bg-amber-500/25 border border-amber-500/50 text-amber-300 text-[9px] font-mono animate-pulse">
+                  <span className="px-1.5 py-0.2 rounded-full bg-amber-100 border border-amber-300 text-amber-800 dark:bg-amber-500/25 dark:border-amber-500/50 dark:text-amber-300 text-[9px] font-mono animate-pulse">
                     {draftCount} DRAFT
                   </span>
                 )}
@@ -530,7 +502,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 stopCamera()
                 onClose()
               }}
-              className="w-8 h-8 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-400 hover:text-white transition-colors"
+              className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 hover:text-slate-900 dark:bg-black/40 dark:hover:bg-white/10 dark:border-white/10 dark:text-slate-400 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -539,7 +511,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
 
         {/* Save Notification Banner */}
         {saveSuccessMessage && (
-          <div className="px-4 py-2 bg-gradient-to-r from-emerald-500/20 via-[#00ff9d]/20 to-emerald-500/20 border-b border-[#00ff9d]/40 font-hud text-xs text-[#00ff9d] text-center tracking-wider animate-in fade-in">
+          <div className="px-4 py-2 bg-emerald-100 border-b border-emerald-300 text-emerald-800 dark:bg-gradient-to-r dark:from-emerald-500/20 dark:via-[#00ff9d]/20 dark:to-emerald-500/20 dark:border-[#00ff9d]/40 font-hud text-xs dark:text-[#00ff9d] text-center tracking-wider animate-in fade-in font-bold">
             {saveSuccessMessage}
           </div>
         )}
@@ -557,13 +529,13 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                     <div
                       className={`p-2 rounded-xl border font-data text-xs transition-all flex items-center gap-2 ${
                         step === 1
-                          ? 'bg-[rgba(0,240,255,0.15)] border-[#00f0ff]/50 text-[#00f0ff] font-bold shadow-[0_0_12px_rgba(0,240,255,0.15)]'
+                          ? 'bg-sky-50 border-sky-400 text-sky-800 dark:bg-[rgba(0,240,255,0.15)] dark:border-[#00f0ff]/50 dark:text-[#00f0ff] font-bold shadow-xs'
                           : step > 1
-                          ? 'bg-black/30 border-white/10 text-emerald-400'
-                          : 'bg-black/20 border-white/5 text-slate-500'
+                          ? 'bg-emerald-50 border-emerald-300 text-emerald-700 dark:bg-black/30 dark:border-white/10 dark:text-emerald-400'
+                          : 'bg-slate-100 border-slate-200 text-slate-500 dark:bg-black/20 dark:border-white/5'
                       }`}
                     >
-                      <span className="w-5 h-5 rounded-full bg-black/50 border border-current flex items-center justify-center text-[10px]">
+                      <span className="w-5 h-5 rounded-full bg-white dark:bg-black/50 border border-current flex items-center justify-center text-[10px]">
                         {step > 1 ? '✓' : '1'}
                       </span>
                       <span className="truncate">01. OPTICAL SCAN</span>
@@ -572,13 +544,13 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                     <div
                       className={`p-2 rounded-xl border font-data text-xs transition-all flex items-center gap-2 ${
                         step === 2
-                          ? 'bg-[rgba(0,240,255,0.15)] border-[#00f0ff]/50 text-[#00f0ff] font-bold shadow-[0_0_12px_rgba(0,240,255,0.15)]'
+                          ? 'bg-sky-50 border-sky-400 text-sky-800 dark:bg-[rgba(0,240,255,0.15)] dark:border-[#00f0ff]/50 dark:text-[#00f0ff] font-bold shadow-xs'
                           : step > 2
-                          ? 'bg-black/30 border-white/10 text-emerald-400'
-                          : 'bg-black/20 border-white/5 text-slate-500'
+                          ? 'bg-emerald-50 border-emerald-300 text-emerald-700 dark:bg-black/30 dark:border-white/10 dark:text-emerald-400'
+                          : 'bg-slate-100 border-slate-200 text-slate-500 dark:bg-black/20 dark:border-white/5'
                       }`}
                     >
-                      <span className="w-5 h-5 rounded-full bg-black/50 border border-current flex items-center justify-center text-[10px]">
+                      <span className="w-5 h-5 rounded-full bg-white dark:bg-black/50 border border-current flex items-center justify-center text-[10px]">
                         {step > 2 ? '✓' : '2'}
                       </span>
                       <span className="truncate">02. CLASSIFY</span>
@@ -587,11 +559,11 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                     <div
                       className={`p-2 rounded-xl border font-data text-xs transition-all flex items-center gap-2 ${
                         step === 3
-                          ? 'bg-[rgba(0,240,255,0.15)] border-[#00f0ff]/50 text-[#00f0ff] font-bold shadow-[0_0_12px_rgba(0,240,255,0.15)]'
-                          : 'bg-black/20 border-white/5 text-slate-500'
+                          ? 'bg-sky-50 border-sky-400 text-sky-800 dark:bg-[rgba(0,240,255,0.15)] dark:border-[#00f0ff]/50 dark:text-[#00f0ff] font-bold shadow-xs'
+                          : 'bg-slate-100 border-slate-200 text-slate-500 dark:bg-black/20 dark:border-white/5'
                       }`}
                     >
-                      <span className="w-5 h-5 rounded-full bg-black/50 border border-current flex items-center justify-center text-[10px]">
+                      <span className="w-5 h-5 rounded-full bg-white dark:bg-black/50 border border-current flex items-center justify-center text-[10px]">
                         3
                       </span>
                       <span className="truncate">03. STRUCTURE / SKIP</span>
@@ -606,7 +578,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
               {step === 1 && (
                 <div className="space-y-4">
                   {!capturedImage ? (
-                    <div className="relative rounded-2xl overflow-hidden border border-[rgba(0,240,255,0.3)] bg-black/90 aspect-video max-h-[460px] flex items-center justify-center shadow-[inset_0_0_30px_rgba(0,240,255,0.1)]">
+                    <div className="relative rounded-2xl overflow-hidden border border-sky-400/50 dark:border-[rgba(0,240,255,0.3)] bg-slate-950 aspect-video max-h-[460px] flex items-center justify-center shadow-[inset_0_0_30px_rgba(0,240,255,0.1)]">
                       {/* Video Stream */}
                       <video
                         ref={videoRef}
@@ -640,7 +612,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
 
                       {/* Camera Error or Fallback Message */}
                       {cameraError && (
-                        <div className="absolute inset-0 bg-black/90 p-6 flex flex-col items-center justify-center text-center">
+                        <div className="absolute inset-0 bg-slate-900/95 p-6 flex flex-col items-center justify-center text-center">
                           <AlertTriangle className="w-10 h-10 text-amber-400 mb-3" />
                           <p className="font-hud text-sm text-slate-200 mb-2">
                             {cameraError}
@@ -666,7 +638,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                             type="button"
                             onClick={toggleFacingMode}
                             title="Flip Camera"
-                            className="w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 border border-white/20 text-white flex items-center justify-center backdrop-blur-md transition-all active:scale-95"
+                            className="w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 border border-white/20 text-white flex items-center justify-center backdrop-blur-md transition-all active:scale-95 cursor-pointer"
                           >
                             <RotateCw className="w-4 h-4" />
                           </button>
@@ -675,7 +647,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                           <button
                             type="button"
                             onClick={handleCaptureFrame}
-                            className="group relative flex items-center justify-center w-16 h-16 rounded-full bg-red-600/80 hover:bg-red-500 border-4 border-white/80 shadow-[0_0_20px_rgba(239,68,68,0.7)] active:scale-95 transition-all"
+                            className="group relative flex items-center justify-center w-16 h-16 rounded-full bg-red-600/80 hover:bg-red-500 border-4 border-white/80 shadow-[0_0_20px_rgba(239,68,68,0.7)] active:scale-95 transition-all cursor-pointer"
                           >
                             <div className="w-6 h-6 rounded-full bg-white group-hover:scale-110 transition-transform" />
                           </button>
@@ -699,14 +671,14 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                   ) : (
                     /* Captured Image Preview */
                     <div className="space-y-4">
-                      <div className="relative rounded-2xl overflow-hidden border border-[#00f0ff]/40 bg-black max-h-[440px] flex items-center justify-center shadow-[0_0_25px_rgba(0,240,255,0.15)]">
+                      <div className="relative rounded-2xl overflow-hidden border border-sky-400/50 dark:border-[#00f0ff]/40 bg-slate-950 max-h-[440px] flex items-center justify-center shadow-lg">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={capturedImage}
                           alt="Captured Asset"
                           className="w-full h-auto max-h-[440px] object-contain"
                         />
-                        <div className="absolute top-3 left-3 bg-black/70 px-2.5 py-1 rounded font-mono text-[10px] text-[#00ff9d] border border-[#00ff9d]/30">
+                        <div className="absolute top-3 left-3 bg-black/75 px-2.5 py-1 rounded font-mono text-[10px] text-[#00ff9d] border border-[#00ff9d]/30">
                           ✓ FRAME CAPTURED SUCCESSFULLY
                         </div>
                       </div>
@@ -715,7 +687,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                         <button
                           type="button"
                           onClick={handleRetake}
-                          className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-data text-xs text-slate-300 hover:text-white bg-black/40 hover:bg-white/10 border border-white/10 transition-all"
+                          className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-data text-xs text-slate-700 hover:text-slate-950 bg-slate-100 hover:bg-slate-200 border border-slate-300 dark:text-slate-300 dark:hover:text-white dark:bg-black/40 dark:hover:bg-white/10 dark:border-white/10 transition-all cursor-pointer"
                         >
                           <RotateCw className="w-4 h-4" />
                           <span>RETAKE PHOTO</span>
@@ -724,7 +696,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                         <button
                           type="button"
                           onClick={() => setStep(2)}
-                          className="flex items-center gap-2 px-6 py-2.5 rounded-xl font-hud text-xs font-bold tracking-wider text-black bg-[#00f0ff] hover:bg-[#00ff9d] border border-[#00f0ff] shadow-[0_0_15px_rgba(0,240,255,0.4)] transition-all active:scale-95"
+                          className="flex items-center gap-2 px-6 py-2.5 rounded-xl font-hud text-xs font-bold tracking-wider text-white dark:text-black bg-sky-600 hover:bg-sky-700 dark:bg-[#00f0ff] dark:hover:bg-[#00ff9d] border border-sky-700 dark:border-[#00f0ff] shadow-md transition-all active:scale-95 cursor-pointer"
                         >
                           <span>CONTINUE TO CLASSIFICATION</span>
                           <ChevronRight className="w-4 h-4" />
@@ -735,9 +707,9 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
 
                   {/* Fallback upload strip */}
                   {!capturedImage && (
-                    <div className="flex items-center justify-between p-3 rounded-xl bg-black/30 border border-white/5 font-data text-xs text-slate-400">
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/5 font-data text-xs text-slate-600 dark:text-slate-400">
                       <span>Prefer choosing an existing file from your hard drive?</span>
-                      <label className="cursor-pointer text-[#00f0ff] hover:underline flex items-center gap-1 font-semibold">
+                      <label className="cursor-pointer text-sky-700 dark:text-[#00f0ff] hover:underline flex items-center gap-1 font-semibold">
                         <Upload className="w-3.5 h-3.5" />
                         <span>Browse File</span>
                         <input
@@ -758,10 +730,10 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
               {step === 2 && (
                 <div className="space-y-6">
                   <div>
-                    <h3 className="font-hud text-base font-bold text-[#00f0ff] tracking-wider uppercase mb-1">
+                    <h3 className="font-hud text-base font-bold text-sky-700 dark:text-[#00f0ff] tracking-wider uppercase mb-1">
                       What is this image?
                     </h3>
-                    <p className="font-data text-xs text-slate-400">
+                    <p className="font-data text-xs text-slate-600 dark:text-slate-400">
                       Classify this visual capture so the intelligence system can route and structure it:
                     </p>
                   </div>
@@ -775,26 +747,26 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                         setSelectedType('project')
                         setStep(3)
                       }}
-                      className={`text-left p-4 rounded-xl border transition-all duration-200 group relative overflow-hidden ${
+                      className={`text-left p-4 rounded-xl border transition-all duration-200 group relative overflow-hidden cursor-pointer ${
                         selectedType === 'project'
-                          ? 'bg-[rgba(0,240,255,0.12)] border-[#00f0ff] shadow-[0_0_20px_rgba(0,240,255,0.2)]'
-                          : 'bg-black/30 hover:bg-black/50 border-white/10 hover:border-[#00f0ff]/40'
+                          ? 'bg-sky-50 border-sky-500 shadow-sm dark:bg-[rgba(0,240,255,0.12)] dark:border-[#00f0ff]'
+                          : 'bg-slate-50 hover:bg-sky-50/50 border-slate-200 hover:border-sky-400 dark:bg-black/30 dark:hover:bg-black/50 dark:border-white/10 dark:hover:border-[#00f0ff]/40'
                       }`}
                     >
                       <div className="flex items-center gap-3 mb-2">
-                        <div className="w-9 h-9 rounded-lg bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400">
+                        <div className="w-9 h-9 rounded-lg bg-blue-100 border border-blue-300 text-blue-700 dark:bg-blue-500/15 dark:border-blue-500/30 dark:text-blue-400 flex items-center justify-center">
                           <FolderKanban className="w-5 h-5" />
                         </div>
                         <div>
-                          <span className="font-hud text-xs font-bold text-white group-hover:text-[#00f0ff] transition-colors block">
+                          <span className="font-hud text-xs font-bold text-slate-900 dark:text-white group-hover:text-sky-700 dark:group-hover:text-[#00f0ff] transition-colors block">
                             PROJECT TOOLKIT
                           </span>
-                          <span className="font-mono text-[9px] text-[#00f0ff]/70 uppercase">
+                          <span className="font-mono text-[9px] text-sky-700/80 dark:text-[#00f0ff]/70 uppercase">
                             CODE // ARCHITECTURE
                           </span>
                         </div>
                       </div>
-                      <p className="font-body text-xs text-slate-400 leading-relaxed">
+                      <p className="font-body text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                         System topology, architecture diagram, code algorithms, schematics, or dev assets.
                       </p>
                     </button>
@@ -806,26 +778,26 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                         setSelectedType('mission')
                         setStep(3)
                       }}
-                      className={`text-left p-4 rounded-xl border transition-all duration-200 group relative overflow-hidden ${
+                      className={`text-left p-4 rounded-xl border transition-all duration-200 group relative overflow-hidden cursor-pointer ${
                         selectedType === 'mission'
-                          ? 'bg-[rgba(245,158,11,0.12)] border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.2)]'
-                          : 'bg-black/30 hover:bg-black/50 border-white/10 hover:border-amber-400/40'
+                          ? 'bg-amber-50 border-amber-500 shadow-sm dark:bg-[rgba(245,158,11,0.12)] dark:border-amber-400'
+                          : 'bg-slate-50 hover:bg-amber-50/50 border-slate-200 hover:border-amber-400 dark:bg-black/30 dark:hover:bg-black/50 dark:border-white/10 dark:hover:border-amber-400/40'
                       }`}
                     >
                       <div className="flex items-center gap-3 mb-2">
-                        <div className="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                        <div className="w-9 h-9 rounded-lg bg-amber-100 border border-amber-300 text-amber-700 dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-amber-400 flex items-center justify-center">
                           <Target className="w-5 h-5" />
                         </div>
                         <div>
-                          <span className="font-hud text-xs font-bold text-white group-hover:text-amber-400 transition-colors block">
+                          <span className="font-hud text-xs font-bold text-slate-900 dark:text-white group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors block">
                             MISSION RESOURCE
                           </span>
-                          <span className="font-mono text-[9px] text-amber-400/70 uppercase">
+                          <span className="font-mono text-[9px] text-amber-700/80 dark:text-amber-400/70 uppercase">
                             OBJECTIVES // PROOFS
                           </span>
                         </div>
                       </div>
-                      <p className="font-body text-xs text-slate-400 leading-relaxed">
+                      <p className="font-body text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                         Milestone verification, field problem proof, mission briefing, or task documentation.
                       </p>
                     </button>
@@ -837,26 +809,26 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                         setSelectedType('note')
                         setStep(3)
                       }}
-                      className={`text-left p-4 rounded-xl border transition-all duration-200 group relative overflow-hidden ${
+                      className={`text-left p-4 rounded-xl border transition-all duration-200 group relative overflow-hidden cursor-pointer ${
                         selectedType === 'note'
-                          ? 'bg-[rgba(0,255,157,0.12)] border-[#00ff9d] shadow-[0_0_20px_rgba(0,255,157,0.2)]'
-                          : 'bg-black/30 hover:bg-black/50 border-white/10 hover:border-[#00ff9d]/40'
+                          ? 'bg-emerald-50 border-emerald-500 shadow-sm dark:bg-[rgba(0,255,157,0.12)] dark:border-[#00ff9d]'
+                          : 'bg-slate-50 hover:bg-emerald-50/50 border-slate-200 hover:border-emerald-400 dark:bg-black/30 dark:hover:bg-black/50 dark:border-white/10 dark:hover:border-[#00ff9d]/40'
                       }`}
                     >
                       <div className="flex items-center gap-3 mb-2">
-                        <div className="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-[#00ff9d]">
+                        <div className="w-9 h-9 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-700 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-[#00ff9d] flex items-center justify-center">
                           <FileText className="w-5 h-5" />
                         </div>
                         <div>
-                          <span className="font-hud text-xs font-bold text-white group-hover:text-[#00ff9d] transition-colors block">
+                          <span className="font-hud text-xs font-bold text-slate-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-[#00ff9d] transition-colors block">
                             STUDY NOTE
                           </span>
-                          <span className="font-mono text-[9px] text-[#00ff9d]/70 uppercase">
+                          <span className="font-mono text-[9px] text-emerald-700/80 dark:text-[#00ff9d]/70 uppercase">
                             ACADEMIC // FORMULAS
                           </span>
                         </div>
                       </div>
-                      <p className="font-body text-xs text-slate-400 leading-relaxed">
+                      <p className="font-body text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                         Textbook page, handwritten formulas, lecture whiteboard notes, or chapter cheat sheet.
                       </p>
                     </button>
@@ -868,37 +840,37 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                         setSelectedType('flashcard')
                         setStep(3)
                       }}
-                      className={`text-left p-4 rounded-xl border transition-all duration-200 group relative overflow-hidden ${
+                      className={`text-left p-4 rounded-xl border transition-all duration-200 group relative overflow-hidden cursor-pointer ${
                         selectedType === 'flashcard'
-                          ? 'bg-[rgba(168,85,247,0.12)] border-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.2)]'
-                          : 'bg-black/30 hover:bg-black/50 border-white/10 hover:border-purple-400/40'
+                          ? 'bg-purple-50 border-purple-500 shadow-sm dark:bg-[rgba(168,85,247,0.12)] dark:border-purple-400'
+                          : 'bg-slate-50 hover:bg-purple-50/50 border-slate-200 hover:border-purple-400 dark:bg-black/30 dark:hover:bg-black/50 dark:border-white/10 dark:hover:border-purple-400/40'
                       }`}
                     >
                       <div className="flex items-center gap-3 mb-2">
-                        <div className="w-9 h-9 rounded-lg bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400">
+                        <div className="w-9 h-9 rounded-lg bg-purple-100 border border-purple-300 text-purple-700 dark:bg-purple-500/15 dark:border-purple-500/30 dark:text-purple-400 flex items-center justify-center">
                           <Sparkles className="w-5 h-5" />
                         </div>
                         <div>
-                          <span className="font-hud text-xs font-bold text-white group-hover:text-purple-400 transition-colors block">
+                          <span className="font-hud text-xs font-bold text-slate-900 dark:text-white group-hover:text-purple-700 dark:group-hover:text-purple-400 transition-colors block">
                             FLASH CARD
                           </span>
-                          <span className="font-mono text-[9px] text-purple-400/70 uppercase">
+                          <span className="font-mono text-[9px] text-purple-700/80 dark:text-purple-400/70 uppercase">
                             ACTIVE RECALL // DRILL
                           </span>
                         </div>
                       </div>
-                      <p className="font-body text-xs text-slate-400 leading-relaxed">
+                      <p className="font-body text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                         Visual diagram recognition, formula test prompt, or question/answer memory card.
                       </p>
                     </button>
                   </div>
 
                   {/* Navigation Footer */}
-                  <div className="flex items-center justify-between pt-4 border-t border-white/5">
+                  <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-white/5">
                     <button
                       type="button"
                       onClick={() => setStep(1)}
-                      className="flex items-center gap-2 px-4 py-2 rounded-xl font-data text-xs text-slate-300 hover:text-white bg-black/40 hover:bg-white/10 border border-white/10 transition-all"
+                      className="flex items-center gap-2 px-4 py-2 rounded-xl font-data text-xs text-slate-700 hover:text-slate-950 bg-slate-100 hover:bg-slate-200 border border-slate-300 dark:text-slate-300 dark:hover:text-white dark:bg-black/40 dark:hover:bg-white/10 dark:border-white/10 transition-all cursor-pointer"
                     >
                       <ArrowLeft className="w-4 h-4" />
                       <span>BACK TO CAMERA</span>
@@ -907,7 +879,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setStep(3)}
-                      className="flex items-center gap-2 px-5 py-2 rounded-xl font-hud text-xs font-bold text-black bg-[#00f0ff] hover:bg-[#00ff9d] transition-all"
+                      className="flex items-center gap-2 px-5 py-2 rounded-xl font-hud text-xs font-bold text-white dark:text-black bg-sky-600 hover:bg-sky-700 dark:bg-[#00f0ff] dark:hover:bg-[#00ff9d] transition-all cursor-pointer"
                     >
                       <span>PROCEED TO STEP 3</span>
                       <ChevronRight className="w-4 h-4" />
@@ -922,12 +894,12 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
               {step === 3 && (
                 <div className="space-y-5">
                   {/* Top Bar with Thumbnail & Selected Type */}
-                  <div className="flex items-center justify-between p-3 rounded-xl bg-black/40 border border-white/10">
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-slate-100 dark:bg-black/40 border border-slate-200 dark:border-white/10">
                     <div className="flex items-center gap-3">
                       {capturedImage && (
                         <div
                           onClick={() => setPreviewImage(capturedImage)}
-                          className="relative cursor-pointer w-14 h-14 rounded-lg overflow-hidden border border-[#00f0ff]/40 bg-black group shrink-0"
+                          className="relative cursor-pointer w-14 h-14 rounded-lg overflow-hidden border border-sky-400/50 dark:border-[#00f0ff]/40 bg-black group shrink-0"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
@@ -942,16 +914,16 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                       )}
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-hud text-xs font-bold text-white">
+                          <span className="font-hud text-xs font-bold text-slate-900 dark:text-white">
                             {editingAsset ? 'MODIFY ASSET' : 'STEP 3: STRUCTURE INTEL'}
                           </span>
-                          <span className="px-2 py-0.5 rounded text-[9px] font-mono uppercase bg-[#00f0ff]/15 text-[#00f0ff] border border-[#00f0ff]/30">
+                          <span className="px-2 py-0.5 rounded text-[9px] font-mono uppercase bg-sky-100 text-sky-800 border border-sky-300 dark:bg-[#00f0ff]/15 dark:text-[#00f0ff] dark:border-[#00f0ff]/30 font-semibold">
                             {selectedType.toUpperCase()}
                           </span>
                         </div>
-                        <p className="font-data text-[10px] text-slate-400 mt-0.5">
+                        <p className="font-data text-[10px] text-slate-600 dark:text-slate-400 mt-0.5">
                           Fill fields below to save structured, or click{' '}
-                          <strong className="text-amber-300">SKIP & QUICK SAVE</strong> to save as
+                          <strong className="text-amber-700 dark:text-amber-300">SKIP & QUICK SAVE</strong> to save as
                           a draft now and structure later!
                         </p>
                       </div>
@@ -961,7 +933,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setStep(2)}
-                        className="text-xs font-data text-slate-400 hover:text-[#00f0ff] underline"
+                        className="text-xs font-data text-slate-600 dark:text-slate-400 hover:text-sky-700 dark:hover:text-[#00f0ff] underline cursor-pointer"
                       >
                         Change Type
                       </button>
@@ -969,10 +941,10 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                   </div>
 
                   {/* Form Container */}
-                  <div className="p-4 rounded-xl bg-black/30 border border-white/5 space-y-4">
+                  <div className="p-4 rounded-xl bg-slate-50 dark:bg-black/30 border border-slate-200 dark:border-white/5 space-y-4">
                     {/* Common Field: Asset Title */}
                     <div>
-                      <label className="block font-data text-xs text-slate-300 font-semibold mb-1">
+                      <label className="block font-data text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1">
                         ASSET / INTEL TITLE
                       </label>
                       <input
@@ -996,7 +968,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                     {selectedType === 'project' && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
                         <div>
-                          <label className="block font-data text-xs text-slate-400 mb-1">
+                          <label className="block font-data text-xs text-slate-600 dark:text-slate-400 mb-1">
                             TARGET PROJECT
                           </label>
                           <select
@@ -1004,7 +976,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                             onChange={(e) =>
                               setDetails((prev) => ({ ...prev, projectName: e.target.value }))
                             }
-                            className="hud-input w-full rounded-lg py-2 px-3 text-xs font-data bg-[#0a101f]"
+                            className="hud-input w-full rounded-lg py-2 px-3 text-xs font-data"
                           >
                             {projects.map((p) => (
                               <option key={p.id} value={p.title}>
@@ -1016,7 +988,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                         </div>
 
                         <div>
-                          <label className="block font-data text-xs text-slate-400 mb-1">
+                          <label className="block font-data text-xs text-slate-600 dark:text-slate-400 mb-1">
                             TOOLKIT SUBCATEGORY
                           </label>
                           <select
@@ -1027,7 +999,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                                 toolkitCategory: e.target.value,
                               }))
                             }
-                            className="hud-input w-full rounded-lg py-2 px-3 text-xs font-data bg-[#0a101f]"
+                            className="hud-input w-full rounded-lg py-2 px-3 text-xs font-data"
                           >
                             <option value="Architecture">System Architecture / Flow</option>
                             <option value="Code Snippet">Code / Algorithm Snippet</option>
@@ -1038,7 +1010,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                         </div>
 
                         <div className="sm:col-span-2">
-                          <label className="block font-data text-xs text-slate-400 mb-1">
+                          <label className="block font-data text-xs text-slate-600 dark:text-slate-400 mb-1">
                             TAGS / STACK (Comma Separated)
                           </label>
                           <input
@@ -1053,7 +1025,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                         </div>
 
                         <div className="sm:col-span-2">
-                          <label className="block font-data text-xs text-slate-400 mb-1">
+                          <label className="block font-data text-xs text-slate-600 dark:text-slate-400 mb-1">
                             TECHNICAL NOTES / SPECIFICATION
                           </label>
                           <textarea
@@ -1073,7 +1045,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                     {selectedType === 'mission' && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
                         <div>
-                          <label className="block font-data text-xs text-slate-400 mb-1">
+                          <label className="block font-data text-xs text-slate-600 dark:text-slate-400 mb-1">
                             ASSOCIATED MISSION
                           </label>
                           <select
@@ -1081,7 +1053,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                             onChange={(e) =>
                               setDetails((prev) => ({ ...prev, missionName: e.target.value }))
                             }
-                            className="hud-input w-full rounded-lg py-2 px-3 text-xs font-data bg-[#0a101f]"
+                            className="hud-input w-full rounded-lg py-2 px-3 text-xs font-data"
                           >
                             {missions.map((m) => (
                               <option key={m.id} value={m.title}>
@@ -1093,7 +1065,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                         </div>
 
                         <div>
-                          <label className="block font-data text-xs text-slate-400 mb-1">
+                          <label className="block font-data text-xs text-slate-600 dark:text-slate-400 mb-1">
                             RESOURCE NATURE
                           </label>
                           <select
@@ -1104,7 +1076,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                                 resourceType: e.target.value,
                               }))
                             }
-                            className="hud-input w-full rounded-lg py-2 px-3 text-xs font-data bg-[#0a101f]"
+                            className="hud-input w-full rounded-lg py-2 px-3 text-xs font-data"
                           >
                             <option value="Proof of Completion">Proof of Completion / Result</option>
                             <option value="Intel Briefing">Intel Briefing / Guide</option>
@@ -1114,7 +1086,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                         </div>
 
                         <div className="sm:col-span-2">
-                          <label className="block font-data text-xs text-slate-400 mb-1">
+                          <label className="block font-data text-xs text-slate-600 dark:text-slate-400 mb-1">
                             MISSION OBSERVATION NOTES
                           </label>
                           <textarea
@@ -1134,7 +1106,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                     {selectedType === 'note' && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
                         <div>
-                          <label className="block font-data text-xs text-slate-400 mb-1">
+                          <label className="block font-data text-xs text-slate-600 dark:text-slate-400 mb-1">
                             SUBJECT / CATEGORY
                           </label>
                           <select
@@ -1142,7 +1114,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                             onChange={(e) =>
                               setDetails((prev) => ({ ...prev, subject: e.target.value }))
                             }
-                            className="hud-input w-full rounded-lg py-2 px-3 text-xs font-data bg-[#0a101f]"
+                            className="hud-input w-full rounded-lg py-2 px-3 text-xs font-data"
                           >
                             <option value="Physics">Physics</option>
                             <option value="Mathematics">Mathematics</option>
@@ -1153,7 +1125,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                         </div>
 
                         <div>
-                          <label className="block font-data text-xs text-slate-400 mb-1">
+                          <label className="block font-data text-xs text-slate-600 dark:text-slate-400 mb-1">
                             KEY FORMULA / CORE PRINCIPLE
                           </label>
                           <input
@@ -1168,7 +1140,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                         </div>
 
                         <div className="sm:col-span-2">
-                          <label className="block font-data text-xs text-slate-400 mb-1">
+                          <label className="block font-data text-xs text-slate-600 dark:text-slate-400 mb-1">
                             SUMMARY / TRANSCRIPTION NOTES
                           </label>
                           <textarea
@@ -1188,7 +1160,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                     {selectedType === 'flashcard' && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
                         <div>
-                          <label className="block font-data text-xs text-slate-400 mb-1">
+                          <label className="block font-data text-xs text-slate-600 dark:text-slate-400 mb-1">
                             SUBJECT / TOPIC
                           </label>
                           <select
@@ -1199,7 +1171,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                                 flashCardSubject: e.target.value,
                               }))
                             }
-                            className="hud-input w-full rounded-lg py-2 px-3 text-xs font-data bg-[#0a101f]"
+                            className="hud-input w-full rounded-lg py-2 px-3 text-xs font-data"
                           >
                             <option value="Physics">Physics</option>
                             <option value="Mathematics">Mathematics</option>
@@ -1210,7 +1182,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                         </div>
 
                         <div>
-                          <label className="block font-data text-xs text-slate-400 mb-1">
+                          <label className="block font-data text-xs text-slate-600 dark:text-slate-400 mb-1">
                             DRILL DIFFICULTY
                           </label>
                           <select
@@ -1221,7 +1193,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                                 difficulty: e.target.value as any,
                               }))
                             }
-                            className="hud-input w-full rounded-lg py-2 px-3 text-xs font-data bg-[#0a101f]"
+                            className="hud-input w-full rounded-lg py-2 px-3 text-xs font-data"
                           >
                             <option value="easy">Recruit (Easy)</option>
                             <option value="medium">Operative (Medium)</option>
@@ -1230,7 +1202,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                         </div>
 
                         <div className="sm:col-span-2">
-                          <label className="block font-data text-xs text-slate-400 mb-1">
+                          <label className="block font-data text-xs text-slate-600 dark:text-slate-400 mb-1">
                             FRONT PROMPT (Question or Diagram Query)
                           </label>
                           <input
@@ -1245,7 +1217,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                         </div>
 
                         <div className="sm:col-span-2">
-                          <label className="block font-data text-xs text-slate-400 mb-1">
+                          <label className="block font-data text-xs text-slate-600 dark:text-slate-400 mb-1">
                             BACK SOLUTION (Answer or Explanation)
                           </label>
                           <textarea
@@ -1265,7 +1237,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                   {/* ========================================================== */}
                   {/* STEP 4: PRIMARY ACTION BUTTONS (STRUCTURED VS SKIP)       */}
                   {/* ========================================================== */}
-                  <div className="pt-3 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+                  <div className="pt-3 border-t border-slate-200 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
                     <button
                       type="button"
                       onClick={() => {
@@ -1276,7 +1248,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                           setStep(2)
                         }
                       }}
-                      className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-data text-xs text-slate-400 hover:text-white bg-black/40 hover:bg-white/10 border border-white/10 transition-all"
+                      className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-data text-xs text-slate-700 hover:text-slate-950 bg-slate-100 hover:bg-slate-200 border border-slate-300 dark:text-slate-400 dark:hover:text-white dark:bg-black/40 dark:hover:bg-white/10 dark:border-white/10 transition-all cursor-pointer"
                     >
                       <ArrowLeft className="w-4 h-4" />
                       <span>{editingAsset ? 'CANCEL EDIT' : 'BACK TO CLASSIFICATION'}</span>
@@ -1289,9 +1261,9 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                           type="button"
                           onClick={handleSkipAndSaveDraft}
                           title="Skip fields and quick-save to draft inbox to structure later"
-                          className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-data text-xs font-bold text-amber-300 hover:text-amber-200 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 hover:border-amber-500/60 transition-all active:scale-95"
+                          className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-data text-xs font-bold text-amber-800 hover:text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-300 dark:text-amber-300 dark:hover:text-amber-200 dark:bg-amber-500/10 dark:hover:bg-amber-500/20 dark:border-amber-500/30 transition-all active:scale-95 cursor-pointer"
                         >
-                          <FastForward className="w-4 h-4 text-amber-400" />
+                          <FastForward className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                           <span>SKIP & QUICK SAVE (DRAFT)</span>
                         </button>
                       )}
@@ -1300,7 +1272,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                       <button
                         type="button"
                         onClick={editingAsset ? handleSaveVaultEdit : handleSaveStructured}
-                        className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl font-hud text-xs font-bold tracking-wider text-black bg-[#00f0ff] hover:bg-[#00ff9d] border border-[#00f0ff] shadow-[0_0_15px_rgba(0,240,255,0.4)] transition-all active:scale-95"
+                        className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl font-hud text-xs font-bold tracking-wider text-white dark:text-black bg-sky-600 hover:bg-sky-700 dark:bg-[#00f0ff] dark:hover:bg-[#00ff9d] border border-sky-700 dark:border-[#00f0ff] shadow-md transition-all active:scale-95 cursor-pointer"
                       >
                         <Save className="w-4 h-4" />
                         <span>{editingAsset ? 'SAVE CHANGES' : 'SAVE STRUCTURED DATA'}</span>
@@ -1316,16 +1288,16 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
             /* ============================================================== */
             <div className="space-y-4">
               {/* Filter controls */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-black/40 border border-white/10">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-slate-100 dark:bg-black/40 border border-slate-200 dark:border-white/10">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="font-data text-[11px] text-slate-400 mr-1">STATUS:</span>
+                  <span className="font-data text-[11px] text-slate-600 dark:text-slate-400 mr-1">STATUS:</span>
                   <button
                     type="button"
                     onClick={() => setVaultFilter('all')}
-                    className={`px-2.5 py-1 rounded-lg font-data text-xs ${
+                    className={`px-2.5 py-1 rounded-lg font-data text-xs cursor-pointer ${
                       vaultFilter === 'all'
-                        ? 'bg-[rgba(0,240,255,0.2)] text-[#00f0ff] border border-[rgba(0,240,255,0.4)] font-bold'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-sky-100 text-sky-800 border border-sky-400 dark:bg-[rgba(0,240,255,0.2)] dark:text-[#00f0ff] dark:border-[rgba(0,240,255,0.4)] font-bold'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                     }`}
                   >
                     ALL ({assets.length})
@@ -1333,22 +1305,22 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setVaultFilter('draft')}
-                    className={`px-2.5 py-1 rounded-lg font-data text-xs flex items-center gap-1 ${
+                    className={`px-2.5 py-1 rounded-lg font-data text-xs flex items-center gap-1 cursor-pointer ${
                       vaultFilter === 'draft'
-                        ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-amber-100 text-amber-800 border border-amber-400 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/40 font-bold'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                     }`}
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-amber-400 animate-pulse" />
                     DRAFTS ({draftCount})
                   </button>
                   <button
                     type="button"
                     onClick={() => setVaultFilter('structured')}
-                    className={`px-2.5 py-1 rounded-lg font-data text-xs ${
+                    className={`px-2.5 py-1 rounded-lg font-data text-xs cursor-pointer ${
                       vaultFilter === 'structured'
-                        ? 'bg-emerald-500/20 text-[#00ff9d] border border-emerald-500/40 font-bold'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-emerald-100 text-emerald-800 border border-emerald-400 dark:bg-emerald-500/20 dark:text-[#00ff9d] dark:border-emerald-500/40 font-bold'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                     }`}
                   >
                     STRUCTURED ({assets.length - draftCount})
@@ -1356,11 +1328,11 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 </div>
 
                 <div className="flex items-center gap-1.5">
-                  <span className="font-data text-[11px] text-slate-400 mr-1">TYPE:</span>
+                  <span className="font-data text-[11px] text-slate-600 dark:text-slate-400 mr-1">TYPE:</span>
                   <select
                     value={typeFilter}
                     onChange={(e) => setTypeFilter(e.target.value)}
-                    className="hud-input rounded-lg py-1 px-2.5 text-xs font-data bg-[#0a101f]"
+                    className="hud-input rounded-lg py-1 px-2.5 text-xs font-data"
                   >
                     <option value="all">All Types</option>
                     <option value="project">Project Toolkit</option>
@@ -1373,9 +1345,9 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
 
               {/* Assets Grid */}
               {filteredAssets.length === 0 ? (
-                <div className="p-12 text-center rounded-xl bg-black/20 border border-white/5">
-                  <Camera className="w-8 h-8 text-slate-600 mx-auto mb-2" />
-                  <p className="font-hud text-xs text-slate-400 uppercase tracking-wider">
+                <div className="p-12 text-center rounded-xl bg-slate-50 dark:bg-black/20 border border-slate-200 dark:border-white/5">
+                  <Camera className="w-8 h-8 text-slate-400 dark:text-slate-600 mx-auto mb-2" />
+                  <p className="font-hud text-xs text-slate-600 dark:text-slate-400 uppercase tracking-wider font-semibold">
                     NO ARTIFACTS IN THIS VIEW
                   </p>
                   <p className="font-data text-[11px] text-slate-500 mt-1">
@@ -1387,7 +1359,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                       resetIntake()
                       setActiveTab('capture')
                     }}
-                    className="mt-4 px-4 py-2 rounded-xl font-data text-xs text-[#00f0ff] bg-[rgba(0,240,255,0.15)] border border-[rgba(0,240,255,0.3)] hover:bg-[rgba(0,240,255,0.25)]"
+                    className="mt-4 px-4 py-2 rounded-xl font-data text-xs text-sky-700 bg-sky-100 border border-sky-300 hover:bg-sky-200 dark:text-[#00f0ff] dark:bg-[rgba(0,240,255,0.15)] dark:border-[rgba(0,240,255,0.3)] dark:hover:bg-[rgba(0,240,255,0.25)] cursor-pointer"
                   >
                     + Open Camera Scanner
                   </button>
@@ -1397,34 +1369,34 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                   {filteredAssets.map((asset) => (
                     <div
                       key={asset.id}
-                      className="group flex flex-col justify-between p-3 rounded-xl bg-black/40 border border-white/10 hover:border-[#00f0ff]/40 transition-all shadow-[0_4px_20px_rgba(0,0,0,0.5)]"
+                      className="group flex flex-col justify-between p-3 rounded-xl bg-white dark:bg-black/40 border border-slate-200 dark:border-white/10 hover:border-sky-400 dark:hover:border-[#00f0ff]/40 transition-all shadow-sm dark:shadow-[0_4px_20px_rgba(0,0,0,0.5)]"
                     >
                       {/* Top bar */}
                       <div className="flex items-center justify-between mb-2">
                         <span
-                          className={`px-1.5 py-0.5 rounded text-[9px] font-mono uppercase ${
+                          className={`px-1.5 py-0.5 rounded text-[9px] font-mono uppercase font-semibold ${
                             asset.type === 'project'
-                              ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
+                              ? 'bg-blue-100 text-blue-800 border border-blue-300 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-500/30'
                               : asset.type === 'mission'
-                              ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                              ? 'bg-amber-100 text-amber-800 border border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30'
                               : asset.type === 'note'
-                              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                              : 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
+                              ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/30'
+                              : 'bg-purple-100 text-purple-800 border border-purple-300 dark:bg-purple-500/20 dark:text-purple-300 dark:border-purple-500/30'
                           }`}
                         >
                           {asset.type}
                         </span>
 
                         <span
-                          className={`px-1.5 py-0.5 rounded text-[9px] font-mono flex items-center gap-1 ${
+                          className={`px-1.5 py-0.5 rounded text-[9px] font-mono flex items-center gap-1 font-semibold ${
                             asset.status === 'draft'
-                              ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-                              : 'bg-[#00ff9d]/15 text-[#00ff9d] border border-[#00ff9d]/30'
+                              ? 'bg-amber-100 text-amber-800 border border-amber-300 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30'
+                              : 'bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-[#00ff9d]/15 dark:text-[#00ff9d] dark:border-[#00ff9d]/30'
                           }`}
                         >
                           {asset.status === 'draft' ? (
                             <>
-                              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-amber-400 animate-pulse" />
                               DRAFT
                             </>
                           ) : (
@@ -1436,7 +1408,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                       {/* Thumbnail Container */}
                       <div
                         onClick={() => setPreviewImage(asset.imageData)}
-                        className="relative cursor-pointer w-full h-36 rounded-lg overflow-hidden border border-white/10 bg-black/60 mb-2.5 flex items-center justify-center group"
+                        className="relative cursor-pointer w-full h-36 rounded-lg overflow-hidden border border-slate-200 dark:border-white/10 bg-slate-900 mb-2.5 flex items-center justify-center group"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -1452,7 +1424,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
 
                       {/* Information Snippet */}
                       <div className="flex-1 mb-3">
-                        <p className="font-hud text-xs font-bold text-slate-200 line-clamp-1 group-hover:text-[#00f0ff] transition-colors">
+                        <p className="font-hud text-xs font-bold text-slate-900 dark:text-slate-200 line-clamp-1 group-hover:text-sky-700 dark:group-hover:text-[#00f0ff] transition-colors">
                           {asset.title}
                         </p>
                         <div className="mt-1 flex items-center gap-2 font-mono text-[9px] text-slate-500">
@@ -1468,7 +1440,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                         </div>
 
                         {/* Extra Context */}
-                        <div className="mt-1.5 font-data text-[10px] text-slate-400 line-clamp-2">
+                        <div className="mt-1.5 font-data text-[10px] text-slate-600 dark:text-slate-400 line-clamp-2">
                           {asset.type === 'project' && (
                             <span>Project: {asset.details.projectName || 'General'}</span>
                           )}
@@ -1487,11 +1459,11 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                       </div>
 
                       {/* Card Actions */}
-                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/5">
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-white/5">
                         <button
                           type="button"
                           onClick={() => startEditingAsset(asset)}
-                          className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg font-data text-xs font-semibold text-[#00f0ff] hover:text-white bg-[rgba(0,240,255,0.1)] hover:bg-[rgba(0,240,255,0.25)] border border-[rgba(0,240,255,0.3)] transition-all"
+                          className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg font-data text-xs font-semibold text-sky-700 hover:text-white bg-sky-50 hover:bg-sky-600 border border-sky-300 dark:text-[#00f0ff] dark:hover:text-white dark:bg-[rgba(0,240,255,0.1)] dark:hover:bg-[rgba(0,240,255,0.25)] dark:border-[rgba(0,240,255,0.3)] transition-all cursor-pointer"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                           <span>{asset.status === 'draft' ? 'STRUCTURE NOW' : 'EDIT'}</span>
@@ -1501,7 +1473,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                           type="button"
                           onClick={() => deleteAsset(asset.id)}
                           title="Delete artifact"
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition-all"
+                          className="p-1.5 rounded-lg text-slate-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:text-red-400 dark:hover:bg-red-500/10 border border-transparent hover:border-rose-300 dark:hover:border-red-500/20 transition-all cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

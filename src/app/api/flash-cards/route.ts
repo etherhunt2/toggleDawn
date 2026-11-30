@@ -55,9 +55,14 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const payload = await getPayload({ config: configPromise })
+    const { user } = await payload.auth({ headers: req.headers }).catch(() => ({ user: null }))
+    if (!user) {
+      return NextResponse.json({ error: 'Authentication required' }, { status: 401 })
+    }
+
     const body = await req.json()
 
-    const { title, contentType, textContent, image, pdf, book, chapter, sortOrder } = body
+    const { title, slug, contentType, textContent, image, pdf, book, chapter, sortOrder } = body
 
     if (!title || !book) {
       return NextResponse.json(
@@ -68,8 +73,11 @@ export async function POST(req: NextRequest) {
 
     const doc = await payload.create({
       collection: 'flash-cards',
+      user,
+      overrideAccess: false,
       data: {
         title,
+        ...(slug ? { slug } : {}),
         contentType: contentType || 'text',
         ...(textContent && { textContent }),
         ...(image && { image }),
@@ -77,7 +85,8 @@ export async function POST(req: NextRequest) {
         book,
         ...(chapter && { chapter }),
         sortOrder: sortOrder ?? 0,
-      },
+        owner: user.id,
+      } as any,
     })
 
     return NextResponse.json({ doc })

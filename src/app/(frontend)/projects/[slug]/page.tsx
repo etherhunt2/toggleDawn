@@ -124,12 +124,26 @@ export default async function ProjectDetailPage({ params }: Props) {
       color: project.color || null,
       featuredImage: project.featuredImage
         ? {
+            id: typeof project.featuredImage === 'object' ? project.featuredImage?.id || null : null,
             url: typeof project.featuredImage === 'object' ? project.featuredImage?.url || null : null,
+            src: typeof project.featuredImage === 'object' ? project.featuredImage?.src || null : null,
+            b2Key: typeof project.featuredImage === 'object' ? project.featuredImage?.b2Key || null : null,
+            b2Folder: typeof project.featuredImage === 'object' ? project.featuredImage?.b2Folder || null : null,
+            storageProvider: typeof project.featuredImage === 'object' ? project.featuredImage?.storageProvider || null : null,
+            mimeType: typeof project.featuredImage === 'object' ? project.featuredImage?.mimeType || null : null,
             alt: typeof project.featuredImage === 'object' ? project.featuredImage?.alt || null : null,
           }
         : null,
       videoResource: project.videoResource
-        ? { url: typeof project.videoResource === 'object' ? project.videoResource?.url || null : null }
+        ? {
+            id: typeof project.videoResource === 'object' ? project.videoResource?.id || null : null,
+            url: typeof project.videoResource === 'object' ? project.videoResource?.url || null : null,
+            src: typeof project.videoResource === 'object' ? project.videoResource?.src || null : null,
+            b2Key: typeof project.videoResource === 'object' ? project.videoResource?.b2Key || null : null,
+            b2Folder: typeof project.videoResource === 'object' ? project.videoResource?.b2Folder || null : null,
+            storageProvider: typeof project.videoResource === 'object' ? project.videoResource?.storageProvider || null : null,
+            mimeType: typeof project.videoResource === 'object' ? project.videoResource?.mimeType || null : null,
+          }
         : null,
       videoTitle: project.videoTitle || null,
       createdAt: project.createdAt,

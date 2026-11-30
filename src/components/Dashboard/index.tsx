@@ -182,7 +182,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialData }) => {
   }
 
   return (
-    <div className="hud-bg min-h-screen text-slate-100 font-body flex flex-col items-center justify-start relative">
+    <div className="hud-bg min-h-screen text-slate-900 dark:text-slate-100 font-body flex flex-col items-center justify-start relative">
       {/* Scanline Overlay */}
       <div className="scanline-overlay" />
 
@@ -205,10 +205,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialData }) => {
               {/* Title + Search Row */}
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
                 <div>
-                  <h1 className="font-hud text-lg sm:text-2xl md:text-3xl font-bold tracking-wider text-[#00f0ff] text-glow-cyan uppercase">
+                  <h1 className="font-hud text-lg sm:text-2xl md:text-3xl font-bold tracking-wider text-sky-700 dark:text-[#00f0ff] text-glow-cyan uppercase">
                     ToggleDawn
                   </h1>
-                  <p className="font-data text-[10px] sm:text-xs tracking-[2px] text-slate-500 mt-0.5 uppercase">
+                  <p className="font-data text-[10px] sm:text-xs tracking-[2px] text-slate-600 dark:text-slate-500 mt-0.5 uppercase">
                     Intelligence Operations Dashboard
                   </p>
                 </div>
@@ -220,8 +220,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialData }) => {
               {/* Command Modules (Quick Actions) */}
               <div>
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="w-1 h-4 bg-[#00f0ff]/60 rounded-full" />
-                  <span className="font-hud text-[9px] sm:text-[10px] tracking-[3px] text-[#00f0ff]/50 uppercase">
+                  <div className="w-1 h-4 bg-sky-600/75 dark:bg-[#00f0ff]/60 rounded-full" />
+                  <span className="font-hud text-[9px] sm:text-[10px] tracking-[3px] text-sky-800/80 dark:text-[#00f0ff]/50 uppercase font-semibold">
                     Command Modules
                   </span>
                 </div>
@@ -235,8 +235,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialData }) => {
                   {/* Data Terminals (Quick Inputs) */}
                   <div>
                     <div className="flex items-center gap-2 mb-3">
-                      <div className="w-1 h-4 bg-amber-500/60 rounded-full" />
-                      <span className="font-hud text-[9px] sm:text-[10px] tracking-[3px] text-amber-500/50 uppercase">
+                      <div className="w-1 h-4 bg-amber-600/75 dark:bg-amber-500/60 rounded-full" />
+                      <span className="font-hud text-[9px] sm:text-[10px] tracking-[3px] text-amber-800/80 dark:text-amber-500/50 uppercase font-semibold">
                         Data Terminals
                       </span>
                     </div>
@@ -249,8 +249,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialData }) => {
                   {/* Intelligence Feed (Analytics) */}
                   <div>
                     <div className="flex items-center gap-2 mb-3">
-                      <div className="w-1 h-4 bg-purple-500/60 rounded-full" />
-                      <span className="font-hud text-[9px] sm:text-[10px] tracking-[3px] text-purple-500/50 uppercase">
+                      <div className="w-1 h-4 bg-purple-600/75 dark:bg-purple-500/60 rounded-full" />
+                      <span className="font-hud text-[9px] sm:text-[10px] tracking-[3px] text-purple-800/80 dark:text-purple-500/50 uppercase font-semibold">
                         Intelligence Feed
                       </span>
                     </div>
@@ -260,8 +260,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialData }) => {
                   {/* Time Distribution (Pie Chart) */}
                   <div>
                     <div className="flex items-center gap-2 mb-3">
-                      <div className="w-1 h-4 bg-[#00f0ff]/60 rounded-full" />
-                      <span className="font-hud text-[9px] sm:text-[10px] tracking-[3px] text-[#00f0ff]/50 uppercase">
+                      <div className="w-1 h-4 bg-sky-600/75 dark:bg-[#00f0ff]/60 rounded-full" />
+                      <span className="font-hud text-[9px] sm:text-[10px] tracking-[3px] text-sky-800/80 dark:text-[#00f0ff]/50 uppercase font-semibold">
                         Time Distribution
                       </span>
                     </div>
@@ -275,8 +275,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialData }) => {
                   {/* Project Overview */}
                   <div>
                     <div className="flex items-center gap-2 mb-3">
-                      <div className="w-1 h-4 bg-emerald-500/60 rounded-full" />
-                      <span className="font-hud text-[9px] sm:text-[10px] tracking-[3px] text-emerald-500/50 uppercase">
+                      <div className="w-1 h-4 bg-emerald-600/75 dark:bg-emerald-500/60 rounded-full" />
+                      <span className="font-hud text-[9px] sm:text-[10px] tracking-[3px] text-emerald-800/80 dark:text-emerald-500/50 uppercase font-semibold">
                         Project Overview
                       </span>
                     </div>
@@ -294,8 +294,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialData }) => {
                   {/* Flash Cards Widget */}
                   <div>
                     <div className="flex items-center gap-2 mb-3">
-                      <div className="w-1 h-4 bg-[#00f0ff]/60 rounded-full" />
-                      <span className="font-hud text-[9px] sm:text-[10px] tracking-[3px] text-[#00f0ff]/50 uppercase">
+                      <div className="w-1 h-4 bg-sky-600/75 dark:bg-[#00f0ff]/60 rounded-full" />
+                      <span className="font-hud text-[9px] sm:text-[10px] tracking-[3px] text-sky-800/80 dark:text-[#00f0ff]/50 uppercase font-semibold">
                         Flash Cards
                       </span>
                     </div>
@@ -305,8 +305,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialData }) => {
                   {/* Situation Briefing (Summary Cards) */}
                   <div>
                     <div className="flex items-center gap-2 mb-3">
-                      <div className="w-1 h-4 bg-emerald-500/60 rounded-full" />
-                      <span className="font-hud text-[9px] sm:text-[10px] tracking-[3px] text-emerald-500/50 uppercase">
+                      <div className="w-1 h-4 bg-emerald-600/75 dark:bg-emerald-500/60 rounded-full" />
+                      <span className="font-hud text-[9px] sm:text-[10px] tracking-[3px] text-emerald-800/80 dark:text-emerald-500/50 uppercase font-semibold">
                         Situation Briefing
                       </span>
                     </div>
@@ -327,7 +327,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialData }) => {
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-3">
                       <div className="w-1 h-4 bg-[#4285F4]/80 rounded-full" />
-                      <span className="font-hud text-[9px] sm:text-[10px] tracking-[3px] text-[#00f0ff]/60 uppercase">
+                      <span className="font-hud text-[9px] sm:text-[10px] tracking-[3px] text-sky-800/85 dark:text-[#00f0ff]/60 uppercase font-semibold">
                         Google Tasks
                       </span>
                     </div>

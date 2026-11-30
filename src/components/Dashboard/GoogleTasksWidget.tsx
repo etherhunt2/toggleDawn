@@ -837,7 +837,7 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
         <form
           key={task.id}
           onSubmit={(e) => handleSaveEdit(e, task.id)}
-          className={`rounded-lg bg-black/50 border border-[#00f0ff]/35 p-2.5 space-y-2 w-full max-w-[360px] ${isSubtask ? 'ml-5' : ''
+          className={`rounded-lg bg-slate-50 dark:bg-black/50 border border-sky-500/40 dark:border-[#00f0ff]/35 p-2.5 space-y-2 w-full max-w-[360px] ${isSubtask ? 'ml-5' : ''
             }`}
         >
           <input
@@ -846,14 +846,14 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
             onChange={(e) => setEditTitle(e.target.value)}
             placeholder="Task title"
             required
-            className="hud-input w-full rounded px-2.5 py-1.5 text-xs text-slate-100"
+            className="hud-input w-full rounded px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100"
           />
           <textarea
             value={editNotes}
             onChange={(e) => setEditNotes(e.target.value)}
             placeholder="Add details / notes..."
             rows={2}
-            className="hud-input w-full rounded px-2.5 py-1.5 text-[11px] resize-none text-slate-200"
+            className="hud-input w-full rounded px-2.5 py-1.5 text-[11px] resize-none text-slate-800 dark:text-slate-200"
           />
           <div className="flex flex-wrap items-center gap-1.5">
             <input
@@ -865,14 +865,14 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
             <button
               type="button"
               onClick={() => setEditDue(todayYmd || getTodayYMD())}
-              className="px-2 py-1 rounded text-[9px] font-data bg-[#00f0ff]/10 text-[#00f0ff] border border-[#00f0ff]/25 hover:bg-[#00f0ff]/20"
+              className="px-2 py-1 rounded text-[9px] font-data bg-sky-100 text-sky-800 border border-sky-300 hover:bg-sky-200 dark:bg-[#00f0ff]/10 dark:text-[#00f0ff] dark:border-[#00f0ff]/25 dark:hover:bg-[#00f0ff]/20 cursor-pointer"
             >
               Today
             </button>
             <button
               type="button"
               onClick={() => setEditDue(getTomorrowYMD())}
-              className="px-2 py-1 rounded text-[9px] font-data bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10"
+              className="px-2 py-1 rounded text-[9px] font-data bg-slate-200 text-slate-700 border border-slate-300 hover:bg-slate-300 dark:bg-white/5 dark:text-slate-300 dark:border-white/10 dark:hover:bg-white/10 cursor-pointer"
             >
               Tomorrow
             </button>
@@ -880,7 +880,7 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
               <button
                 type="button"
                 onClick={() => setEditDue('')}
-                className="px-1.5 py-1 rounded text-[9px] font-data text-rose-400 hover:bg-rose-500/10"
+                className="px-1.5 py-1 rounded text-[9px] font-data text-rose-700 hover:bg-rose-100 dark:text-rose-400 dark:hover:bg-rose-500/10 cursor-pointer"
               >
                 Clear
               </button>
@@ -890,14 +890,14 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
             <button
               type="button"
               onClick={() => setEditingTaskId(null)}
-              className="px-2.5 py-1 rounded text-[10px] font-hud text-slate-400 hover:text-white"
+              className="px-2.5 py-1 rounded text-[10px] font-hud text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingEdit || !editTitle.trim()}
-              className="px-3 py-1 rounded text-[10px] font-hud bg-[#00f0ff]/20 text-[#00f0ff] border border-[#00f0ff]/40 hover:bg-[#00f0ff]/30 disabled:opacity-40"
+              className="px-3 py-1 rounded text-[10px] font-hud bg-sky-600 text-white hover:bg-sky-700 border border-sky-700 dark:bg-[#00f0ff]/20 dark:text-[#00f0ff] dark:border-[#00f0ff]/40 dark:hover:bg-[#00f0ff]/30 disabled:opacity-40 cursor-pointer"
             >
               {savingEdit ? 'Saving…' : 'Save'}
             </button>
@@ -909,7 +909,7 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
     return (
       <div
         key={task.id}
-        className={`group flex items-start justify-between gap-3 px-2.5 py-2 rounded-lg border border-transparent hover:border-[#00f0ff]/20 hover:bg-white/[0.03] transition-colors min-w-full w-max ${isSubtask ? 'pl-8' : ''
+        className={`group flex items-start justify-between gap-3 px-2.5 py-2 rounded-lg border border-transparent hover:border-sky-300 hover:bg-sky-50/70 dark:hover:border-[#00f0ff]/20 dark:hover:bg-white/[0.03] transition-colors min-w-full w-max ${isSubtask ? 'pl-8' : ''
           }`}
       >
         <div className="flex items-start gap-2.5">
@@ -919,9 +919,9 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
             disabled={isBusy}
             onClick={() => void handleToggleComplete(task)}
             aria-label={isCompleted ? `Mark "${task.title}" incomplete` : `Mark "${task.title}" completed`}
-            className={`mt-0.5 w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-all ${isCompleted
-              ? 'bg-[#00f0ff] border-[#00f0ff] text-slate-950'
-              : 'border-slate-500 hover:border-[#00f0ff] text-transparent hover:text-[#00f0ff]/70'
+            className={`mt-0.5 w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-all cursor-pointer ${isCompleted
+              ? 'bg-sky-600 border-sky-600 text-white dark:bg-[#00f0ff] dark:border-[#00f0ff] dark:text-slate-950'
+              : 'border-slate-400 hover:border-sky-600 text-transparent hover:text-sky-600/70 dark:border-slate-500 dark:hover:border-[#00f0ff] dark:hover:text-[#00f0ff]/70'
               } ${isBusy ? 'opacity-50' : ''}`}
           >
             <Check className="w-2.5 h-2.5 stroke-[3]" />
@@ -933,7 +933,7 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
               <div className="flex items-center gap-2 whitespace-nowrap">
                 {isSubtask && <CornerDownRight className="w-3 h-3 text-slate-500 shrink-0" />}
                 <span
-                  className={`font-body text-xs sm:text-[13px] ${isCompleted ? 'line-through text-slate-500' : 'text-slate-100'
+                  className={`font-body text-xs sm:text-[13px] ${isCompleted ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-slate-100 font-medium'
                     }`}
                 >
                   {task.title}
@@ -941,10 +941,10 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
                 {dueChip && !isCompleted && (
                   <span
                     className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-data text-[9px] border shrink-0 ${dueChip.isOverdue
-                      ? 'bg-rose-500/15 text-rose-300 border-rose-500/35'
+                      ? 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/35'
                       : dueChip.isToday
-                        ? 'bg-[#00f0ff]/15 text-[#00f0ff] border-[#00f0ff]/35'
-                        : 'bg-white/5 text-slate-300 border-white/10'
+                        ? 'bg-sky-100 text-sky-800 border-sky-300 dark:bg-[#00f0ff]/15 dark:text-[#00f0ff] dark:border-[#00f0ff]/35'
+                        : 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-white/5 dark:text-slate-300 dark:border-white/10'
                       }`}
                   >
                     <Calendar className="w-2.5 h-2.5" />
@@ -954,7 +954,7 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
               </div>
 
               {task.notes && (
-                <p className="font-data text-[10px] text-slate-400 mt-0.5 whitespace-nowrap">
+                <p className="font-data text-[10px] text-slate-600 dark:text-slate-400 mt-0.5 whitespace-nowrap">
                   {task.notes}
                 </p>
               )}
@@ -975,7 +975,7 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
               <div className="flex items-center gap-2 whitespace-nowrap">
                 {isSubtask && <CornerDownRight className="w-3 h-3 text-slate-500 shrink-0" />}
                 <span
-                  className={`font-body text-xs sm:text-[13px] ${isCompleted ? 'line-through text-slate-500' : 'text-slate-100'
+                  className={`font-body text-xs sm:text-[13px] ${isCompleted ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-slate-100 font-medium'
                     }`}
                 >
                   {task.title}
@@ -983,10 +983,10 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
                 {dueChip && !isCompleted && (
                   <span
                     className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-data text-[9px] border shrink-0 ${dueChip.isOverdue
-                      ? 'bg-rose-500/15 text-rose-300 border-rose-500/35'
+                      ? 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/35'
                       : dueChip.isToday
-                        ? 'bg-[#00f0ff]/15 text-[#00f0ff] border-[#00f0ff]/35'
-                        : 'bg-white/5 text-slate-300 border-white/10'
+                        ? 'bg-sky-100 text-sky-800 border-sky-300 dark:bg-[#00f0ff]/15 dark:text-[#00f0ff] dark:border-[#00f0ff]/35'
+                        : 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-white/5 dark:text-slate-300 dark:border-white/10'
                       }`}
                   >
                     <Calendar className="w-2.5 h-2.5" />
@@ -996,7 +996,7 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
               </div>
 
               {task.notes && (
-                <p className="font-data text-[10px] text-slate-400 mt-0.5 whitespace-nowrap">
+                <p className="font-data text-[10px] text-slate-600 dark:text-slate-400 mt-0.5 whitespace-nowrap">
                   {task.notes}
                 </p>
               )}
@@ -1015,7 +1015,7 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
                   setAddParentId(task.id)
                   setIsAddOpen(true)
                 }}
-                className="p-1 rounded text-slate-500 hover:text-[#00f0ff] hover:bg-[#00f0ff]/10 transition-colors"
+                className="p-1 rounded text-slate-500 hover:text-sky-700 hover:bg-sky-100 dark:hover:text-[#00f0ff] dark:hover:bg-[#00f0ff]/10 transition-colors cursor-pointer"
               >
                 <CornerDownRight className="w-3.5 h-3.5" />
               </button>
@@ -1025,7 +1025,7 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
                 type="button"
                 title="Move to top"
                 onClick={() => void handleMoveTask(task.id)}
-                className="p-1 rounded text-slate-500 hover:text-amber-300 hover:bg-amber-500/10 transition-colors"
+                className="p-1 rounded text-slate-500 hover:text-amber-700 hover:bg-amber-100 dark:hover:text-amber-300 dark:hover:bg-amber-500/10 transition-colors cursor-pointer"
               >
                 <ArrowUp className="w-3.5 h-3.5" />
               </button>
@@ -1035,7 +1035,7 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
                 type="button"
                 title="Promote to top-level task"
                 onClick={() => void handleMoveTask(task.id)}
-                className="p-1 rounded text-slate-500 hover:text-amber-300 hover:bg-amber-500/10 transition-colors"
+                className="p-1 rounded text-slate-500 hover:text-amber-700 hover:bg-amber-100 dark:hover:text-amber-300 dark:hover:bg-amber-500/10 transition-colors cursor-pointer"
               >
                 <ArrowUpFromLine className="w-3.5 h-3.5" />
               </button>
@@ -1044,7 +1044,7 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
               type="button"
               title="Edit task"
               onClick={() => startEditTask(task)}
-              className="p-1 rounded text-slate-500 hover:text-slate-200 hover:bg-white/10 transition-colors"
+              className="p-1 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-200 dark:hover:text-slate-200 dark:hover:bg-white/10 transition-colors cursor-pointer"
             >
               <Edit3 className="w-3.5 h-3.5" />
             </button>
@@ -1052,7 +1052,7 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
               type="button"
               title="Delete task"
               onClick={() => void handleDeleteTask(task.id)}
-              className="p-1 rounded text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+              className="p-1 rounded text-slate-500 hover:text-rose-700 hover:bg-rose-100 dark:hover:text-rose-400 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -1063,31 +1063,31 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
   }
 
   return (
-    <div className="corner-brackets w-full max-w-full min-w-0 h-[480px] sm:h-[520px] flex flex-col overflow-hidden relative rounded-xl bg-[rgba(6,15,30,0.72)] border border-[rgba(0,240,255,0.16)] backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.4)]">
+    <div className="hud-card corner-brackets w-full max-w-full min-w-0 h-[480px] sm:h-[520px] flex flex-col overflow-hidden relative rounded-xl backdrop-blur-xl shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.4)]">
       {/* ── Header Bar (Fixed Top) ── */}
-      <div className="shrink-0 px-4 pt-3.5 pb-2.5 border-b border-[#00f0ff]/10">
+      <div className="shrink-0 px-4 pt-3.5 pb-2.5 border-b border-slate-200 dark:border-[#00f0ff]/10">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-[#4285F4]/15 border border-[#4285F4]/35 flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-[#4285F4]/12 border border-[#4285F4]/35 flex items-center justify-center shrink-0">
               {GOOGLE_G_ICON}
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="font-hud text-[11px] sm:text-xs tracking-[2px] text-[#00f0ff] text-glow-cyan uppercase truncate">
+                <h3 className="font-hud text-[11px] sm:text-xs tracking-[2px] text-sky-700 dark:text-[#00f0ff] text-glow-cyan uppercase truncate font-bold">
                   Google Tasks
                 </h3>
                 {connectionState === 'connected' && (
-                  <span className="font-data text-[9px] px-1.5 py-0.5 rounded bg-[#00f0ff]/10 text-[#00f0ff] border border-[#00f0ff]/25 shrink-0">
+                  <span className="font-data text-[9px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 border border-sky-300 dark:bg-[#00f0ff]/10 dark:text-[#00f0ff] dark:border-[#00f0ff]/25 shrink-0 font-semibold">
                     {activeCount} ACTIVE
                   </span>
                 )}
                 {isOfflineMode && connectionState === 'connected' && (
-                  <span className="font-data text-[9px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35 shrink-0">
+                  <span className="font-data text-[9px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/35 shrink-0">
                     OFFLINE
                   </span>
                 )}
               </div>
-              <span className="font-data text-[9px] text-slate-500 block truncate">
+              <span className="font-data text-[9px] text-slate-600 dark:text-slate-500 block truncate">
                 {connectionState === 'connected'
                   ? activeList?.title || 'My Tasks'
                   : 'Google Account Synced Workspace'}
@@ -1107,7 +1107,7 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
                     setMenuOpen(false)
                   }}
                   title="Create new task list"
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-[#00f0ff] hover:bg-[#00f0ff]/10 transition-colors"
+                  className="p-1.5 rounded-lg text-slate-500 hover:text-sky-700 hover:bg-sky-100 dark:text-slate-400 dark:hover:text-[#00f0ff] dark:hover:bg-[#00f0ff]/10 transition-colors cursor-pointer"
                 >
                   <FolderPlus className="w-3.5 h-3.5" />
                 </button>
@@ -1118,7 +1118,7 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
                   onClick={() => void fetchTasksForList(activeListId || '@default')}
                   disabled={loadingTasks}
                   title="Sync tasks with Google"
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-[#00f0ff] hover:bg-[#00f0ff]/10 transition-colors disabled:opacity-40"
+                  className="p-1.5 rounded-lg text-slate-500 hover:text-sky-700 hover:bg-sky-100 dark:text-slate-400 dark:hover:text-[#00f0ff] dark:hover:bg-[#00f0ff]/10 transition-colors disabled:opacity-40 cursor-pointer"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${loadingTasks ? 'animate-spin' : ''}`} />
                 </button>
@@ -1127,20 +1127,20 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
                 type="button"
                 onClick={() => setMenuOpen((o) => !o)}
                 title="List & Sort options"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200 dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <MoreVertical className="w-3.5 h-3.5" />
               </button>
 
               {menuOpen && (
-                <div className="absolute right-0 top-full mt-1.5 w-48 rounded-xl bg-[#071122] border border-[#00f0ff]/30 shadow-2xl p-1.5 z-30 text-xs font-data">
+                <div className="absolute right-0 top-full mt-1.5 w-48 rounded-xl bg-white dark:bg-[#071122] border border-sky-600/25 dark:border-[#00f0ff]/30 shadow-2xl p-1.5 z-30 text-xs font-data">
                   <button
                     type="button"
                     onClick={() => {
                       setSortBy((s) => (s === 'order' ? 'due' : 'order'))
                       setMenuOpen(false)
                     }}
-                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-slate-200 flex items-center justify-between"
+                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 text-slate-800 dark:text-slate-200 flex items-center justify-between cursor-pointer"
                   >
                     <span>Sort: {sortBy === 'order' ? 'My order' : 'Due date'}</span>
                   </button>
@@ -1153,7 +1153,7 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
                           setListTitleInput(activeList?.title || '')
                           setMenuOpen(false)
                         }}
-                        className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-slate-200"
+                        className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 text-slate-800 dark:text-slate-200 cursor-pointer"
                       >
                         Rename list
                       </button>
@@ -1164,7 +1164,7 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
                             setListActionMode('delete')
                             setMenuOpen(false)
                           }}
-                          className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-rose-500/15 text-rose-300"
+                          className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-500/15 text-rose-700 dark:text-rose-300 cursor-pointer"
                         >
                           Delete list
                         </button>
@@ -1173,7 +1173,7 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
                         <button
                           type="button"
                           onClick={() => void handleClearCompleted()}
-                          className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-rose-500/15 text-amber-300 border-t border-white/10 mt-1 pt-2"
+                          className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-500/15 text-amber-700 dark:text-amber-300 border-t border-slate-200 dark:border-white/10 mt-1 pt-2 cursor-pointer"
                         >
                           Delete all completed ({completedTasks.length})
                         </button>
@@ -1196,9 +1196,9 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
                   key={list.id}
                   type="button"
                   onClick={() => handleSelectList(list.id)}
-                  className={`px-2.5 py-1 rounded-md font-hud text-[9px] uppercase tracking-wider whitespace-nowrap shrink-0 border transition-all ${selected
-                    ? 'bg-[#00f0ff]/15 text-[#00f0ff] border-[#00f0ff]/45'
-                    : 'bg-black/30 text-slate-400 border-white/10 hover:text-slate-200 hover:border-white/25'
+                  className={`px-2.5 py-1 rounded-md font-hud text-[9px] uppercase tracking-wider whitespace-nowrap shrink-0 border transition-all cursor-pointer ${selected
+                    ? 'bg-sky-100 text-sky-800 border-sky-400 dark:bg-[#00f0ff]/15 dark:text-[#00f0ff] dark:border-[#00f0ff]/45 font-bold'
+                    : 'bg-slate-100 text-slate-600 border-slate-200 hover:text-slate-900 hover:border-slate-300 dark:bg-black/30 dark:text-slate-400 dark:border-white/10 dark:hover:text-slate-200 dark:hover:border-white/25'
                     }`}
                 >
                   {list.title}
@@ -1212,10 +1212,10 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
         {listActionMode && connectionState === 'connected' && !isOfflineMode && (
           <form
             onSubmit={handleSubmitListAction}
-            className="mt-2 p-2.5 rounded-lg bg-black/50 border border-[#00f0ff]/30 flex flex-wrap items-center gap-2"
+            className="mt-2 p-2.5 rounded-lg bg-slate-50 dark:bg-black/50 border border-sky-400/50 dark:border-[#00f0ff]/30 flex flex-wrap items-center gap-2"
           >
             {listActionMode === 'delete' ? (
-              <span className="font-data text-[11px] text-rose-300 flex-1">
+              <span className="font-data text-[11px] text-rose-700 dark:text-rose-300 flex-1 font-medium">
                 Delete list &ldquo;{activeList?.title}&rdquo;?
               </span>
             ) : (
@@ -1232,16 +1232,16 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
               <button
                 type="button"
                 onClick={() => setListActionMode(null)}
-                className="px-2 py-1 text-[10px] font-hud text-slate-400 hover:text-white"
+                className="px-2 py-1 text-[10px] font-hud text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={listSaving}
-                className={`px-2.5 py-1 rounded text-[10px] font-hud border ${listActionMode === 'delete'
-                  ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
-                  : 'bg-[#00f0ff]/20 text-[#00f0ff] border-[#00f0ff]/40'
+                className={`px-2.5 py-1 rounded text-[10px] font-hud border cursor-pointer ${listActionMode === 'delete'
+                  ? 'bg-rose-600 text-white border-rose-700 dark:bg-rose-500/20 dark:text-rose-300 dark:border-rose-500/40'
+                  : 'bg-sky-600 text-white border-sky-700 dark:bg-[#00f0ff]/20 dark:text-[#00f0ff] dark:border-[#00f0ff]/40'
                   }`}
               >
                 {listSaving
@@ -1262,43 +1262,43 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
         <div className="flex-1 min-h-0 overflow-x-scroll overflow-y-scroll hud-scroll p-5 flex flex-col items-center justify-center text-center">
           {connectionState === 'loading' ? (
             <div className="flex flex-col items-center gap-2.5">
-              <Loader2 className="w-6 h-6 text-[#00f0ff] animate-spin" />
-              <span className="font-data text-xs text-slate-400">
+              <Loader2 className="w-6 h-6 text-sky-600 dark:text-[#00f0ff] animate-spin" />
+              <span className="font-data text-xs text-slate-600 dark:text-slate-400">
                 Connecting to Google Tasks…
               </span>
             </div>
           ) : connectionState === 'offline' ? (
             <div className="max-w-xs space-y-3">
-              <div className="w-11 h-11 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-400">
+              <div className="w-11 h-11 rounded-2xl bg-amber-100 border border-amber-300 text-amber-700 dark:bg-amber-500/10 dark:border-amber-500/30 dark:text-amber-400 flex items-center justify-center mx-auto">
                 <WifiOff className="w-5 h-5" />
               </div>
-              <h4 className="font-hud text-xs tracking-wider text-amber-300 uppercase">
+              <h4 className="font-hud text-xs tracking-wider text-amber-800 dark:text-amber-300 uppercase font-bold">
                 Google Tasks Offline
               </h4>
-              <p className="font-data text-[11px] text-slate-400 leading-relaxed">
+              <p className="font-data text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
                 {statusMessage}
               </p>
             </div>
           ) : (
             <div className="max-w-xs space-y-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-[#4285F4]/10 border border-[#00f0ff]/30 flex items-center justify-center mx-auto relative">
+              <div className="w-12 h-12 rounded-2xl bg-[#4285F4]/10 border border-sky-500/30 dark:border-[#00f0ff]/30 flex items-center justify-center mx-auto relative">
                 {GOOGLE_G_ICON}
-                <Lock className="w-3.5 h-3.5 text-amber-400 absolute -bottom-1 -right-1 bg-[#060f1e] rounded-full p-0.5" />
+                <Lock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 absolute -bottom-1 -right-1 bg-white dark:bg-[#060f1e] rounded-full p-0.5 border border-slate-200 dark:border-transparent" />
               </div>
-              <h4 className="font-hud text-xs tracking-wider text-white uppercase">
+              <h4 className="font-hud text-xs tracking-wider text-slate-900 dark:text-white uppercase font-bold">
                 {connectionState === 'missing_tasks_scope'
                   ? 'Google Tasks Permission Needed'
                   : connectionState === 'token_expired'
                     ? 'Reconnect Google Account'
                     : 'Google Account Required'}
               </h4>
-              <p className="font-data text-[11px] text-slate-400 leading-relaxed">
+              <p className="font-data text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
                 {statusMessage ||
                   'Only operators logged in with a Google Account can access and manage Google Tasks.'}
               </p>
 
               {connectionState === 'not_configured' ? (
-                <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[10px] font-data text-amber-200">
+                <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 dark:bg-amber-500/10 dark:border-amber-500/25 text-[10px] font-data dark:text-amber-200">
                   Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in .env to enable Google Tasks sync.
                 </div>
               ) : (
@@ -1309,7 +1309,7 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
                       const oauthUrl = new URL('/api/auth/google?redirect=/', window.location.origin)
                       window.location.assign(oauthUrl.href)
                     }}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-hud text-[10px] tracking-wider uppercase bg-white/[0.08] hover:bg-white/[0.14] text-white border border-[#00f0ff]/40 shadow-[0_0_16px_rgba(0,240,255,0.15)] transition-all"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-hud text-[10px] tracking-wider uppercase bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 shadow-sm dark:bg-white/[0.08] dark:hover:bg-white/[0.14] dark:text-white dark:border-[#00f0ff]/40 dark:shadow-[0_0_16px_rgba(0,240,255,0.15)] transition-all cursor-pointer"
                   >
                     {GOOGLE_G_ICON}
                     <span>
@@ -1321,7 +1321,7 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
                   <button
                     type="button"
                     onClick={() => void loadListsAndTasks()}
-                    className="p-2 rounded-lg border border-white/10 text-slate-400 hover:text-white hover:bg-white/5"
+                    className="p-2 rounded-lg border border-slate-300 text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:border-white/10 dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/5 cursor-pointer"
                     title="Retry connection"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
@@ -1334,34 +1334,34 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
       ) : (
         <>
           {/* Composer Bar (Online) OR Strict Offline View-Only + Tick/Untick Banner */}
-          <div className="shrink-0 px-3 py-2 border-b border-white/5 bg-black/20">
+          <div className="shrink-0 px-3 py-2 border-b border-slate-200 dark:border-white/5 bg-slate-50/80 dark:bg-black/20">
             {errorBanner && (
-              <div className="mb-2 px-2.5 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/35 text-rose-200 font-data text-[10px] flex items-center gap-1.5">
+              <div className="mb-2 px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-300 text-rose-800 dark:bg-rose-500/15 dark:border-rose-500/35 dark:text-rose-200 font-data text-[10px] flex items-center gap-1.5">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate flex-1">{errorBanner}</span>
-                <button type="button" onClick={() => setErrorBanner(null)}>
+                <button type="button" onClick={() => setErrorBanner(null)} className="cursor-pointer">
                   <X className="w-3 h-3" />
                 </button>
               </div>
             )}
 
             {syncNotice && (
-              <div className="mb-2 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-200 font-data text-[10px] flex items-center gap-1.5">
+              <div className="mb-2 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 dark:bg-emerald-500/15 dark:border-emerald-500/35 dark:text-emerald-200 font-data text-[10px] flex items-center gap-1.5">
                 <CloudUpload className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate flex-1">{syncNotice}</span>
               </div>
             )}
 
             {isOfflineMode ? (
-              <div className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/25">
+              <div className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-amber-50 border border-amber-300 dark:bg-amber-500/10 dark:border-amber-500/25">
                 <div className="flex items-center gap-2 min-w-0">
-                  <WifiOff className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                  <span className="font-data text-[10px] text-amber-200 truncate">
+                  <WifiOff className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <span className="font-data text-[10px] text-amber-900 dark:text-amber-200 truncate">
                     Offline View · Only tick/untick enabled (syncs on reconnect)
                   </span>
                 </div>
                 {pendingTickCount > 0 && (
-                  <span className="font-mono text-[9px] px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-300 border border-amber-500/40 shrink-0">
+                  <span className="font-mono text-[9px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 dark:bg-amber-500/25 dark:text-amber-300 dark:border-amber-500/40 shrink-0">
                     {pendingTickCount} QUEUED
                   </span>
                 )}
@@ -1373,9 +1373,9 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
                   setAddParentId(null)
                   setIsAddOpen(true)
                 }}
-                className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-left text-[#00f0ff]/90 hover:bg-[#00f0ff]/10 transition-colors"
+                className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-left text-sky-700 hover:bg-sky-100/80 dark:text-[#00f0ff]/90 dark:hover:bg-[#00f0ff]/10 transition-colors cursor-pointer"
               >
-                <span className="w-4 h-4 rounded-full border border-[#00f0ff]/60 flex items-center justify-center shrink-0">
+                <span className="w-4 h-4 rounded-full border border-sky-600/70 dark:border-[#00f0ff]/60 flex items-center justify-center shrink-0">
                   <Plus className="w-3 h-3" />
                 </span>
                 <span className="font-body text-xs sm:text-[13px] font-medium">Add a task</span>
@@ -1383,10 +1383,10 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
             ) : (
               <form
                 onSubmit={handleCreateTask}
-                className="space-y-2 p-2 rounded-lg bg-black/45 border border-[#00f0ff]/30 max-h-[155px] overflow-y-auto hud-scroll"
+                className="space-y-2 p-2 rounded-lg bg-white dark:bg-black/45 border border-sky-400/50 dark:border-[#00f0ff]/30 max-h-[155px] overflow-y-auto hud-scroll"
               >
                 {addParentId && (
-                  <div className="flex items-center justify-between text-[10px] font-data text-[#00f0ff]">
+                  <div className="flex items-center justify-between text-[10px] font-data text-sky-700 dark:text-[#00f0ff]">
                     <span className="flex items-center gap-1">
                       <CornerDownRight className="w-3 h-3" />
                       Adding subtask under:{' '}
@@ -1395,7 +1395,7 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
                     <button
                       type="button"
                       onClick={() => setAddParentId(null)}
-                      className="text-slate-400 hover:text-white"
+                      className="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white cursor-pointer"
                     >
                       Clear
                     </button>
@@ -1428,14 +1428,14 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
                     <button
                       type="button"
                       onClick={() => setNewDue(todayYmd || getTodayYMD())}
-                      className="px-2 py-1 rounded text-[9px] font-data bg-[#00f0ff]/10 text-[#00f0ff] border border-[#00f0ff]/25"
+                      className="px-2 py-1 rounded text-[9px] font-data bg-sky-100 text-sky-800 border border-sky-300 dark:bg-[#00f0ff]/10 dark:text-[#00f0ff] dark:border-[#00f0ff]/25 cursor-pointer"
                     >
                       Today
                     </button>
                     <button
                       type="button"
                       onClick={() => setNewDue(getTomorrowYMD())}
-                      className="px-2 py-1 rounded text-[9px] font-data bg-white/5 text-slate-300 border border-white/10"
+                      className="px-2 py-1 rounded text-[9px] font-data bg-slate-200 text-slate-700 border border-slate-300 dark:bg-white/5 dark:text-slate-300 dark:border-white/10 cursor-pointer"
                     >
                       Tomorrow
                     </button>
@@ -1447,14 +1447,14 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
                         setIsAddOpen(false)
                         setAddParentId(null)
                       }}
-                      className="px-2 py-1 text-[10px] font-hud text-slate-400 hover:text-white"
+                      className="px-2 py-1 text-[10px] font-hud text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white cursor-pointer"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={creatingTask || !newTitle.trim()}
-                      className="px-3 py-1 rounded text-[10px] font-hud bg-[#00f0ff]/20 text-[#00f0ff] border border-[#00f0ff]/45 hover:bg-[#00f0ff]/30 disabled:opacity-40"
+                      className="px-3 py-1 rounded text-[10px] font-hud bg-sky-600 text-white border border-sky-700 hover:bg-sky-700 dark:bg-[#00f0ff]/20 dark:text-[#00f0ff] dark:border-[#00f0ff]/45 dark:hover:bg-[#00f0ff]/30 disabled:opacity-40 cursor-pointer"
                     >
                       {creatingTask ? 'Adding…' : 'Add'}
                     </button>
@@ -1468,13 +1468,13 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
           <div className="flex-1 min-h-0 w-full overflow-x-scroll overflow-y-scroll hud-scroll p-2.5 space-y-1">
             {loadingTasks && tasks.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center gap-2 py-8">
-                <Loader2 className="w-5 h-5 text-[#00f0ff] animate-spin" />
-                <span className="font-data text-[11px] text-slate-400">Loading tasks…</span>
+                <Loader2 className="w-5 h-5 text-sky-600 dark:text-[#00f0ff] animate-spin" />
+                <span className="font-data text-[11px] text-slate-600 dark:text-slate-400">Loading tasks…</span>
               </div>
             ) : activeRootTasks.length === 0 && completedTasks.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center py-8 px-4">
-                <ListTodo className="w-8 h-8 text-slate-600 mb-2" />
-                <p className="font-hud text-[10px] tracking-wider text-slate-400 uppercase">
+                <ListTodo className="w-8 h-8 text-slate-400 dark:text-slate-600 mb-2" />
+                <p className="font-hud text-[10px] tracking-wider text-slate-600 dark:text-slate-400 uppercase font-semibold">
                   No tasks yet
                 </p>
                 <p className="font-data text-[10px] text-slate-500 mt-1">
@@ -1487,8 +1487,8 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
               <>
                 {activeRootTasks.length === 0 && (
                   <div className="py-5 text-center">
-                    <CheckCircle2 className="w-7 h-7 text-[#00ff9d]/70 mx-auto mb-1.5" />
-                    <p className="font-hud text-[10px] tracking-wider text-slate-400 uppercase">
+                    <CheckCircle2 className="w-7 h-7 text-emerald-600 dark:text-[#00ff9d]/70 mx-auto mb-1.5" />
+                    <p className="font-hud text-[10px] tracking-wider text-slate-600 dark:text-slate-400 uppercase font-semibold">
                       All tasks completed
                     </p>
                   </div>
@@ -1506,13 +1506,13 @@ export const GoogleTasksWidget: React.FC<GoogleTasksWidgetProps> = ({ onTaskComp
 
                 {/* Completed Accordion Section (View & Untick allowed both online and offline) */}
                 {completedTasks.length > 0 && (
-                  <div className="mt-3 pt-2 border-t border-white/10 min-w-full w-max">
+                  <div className="mt-3 pt-2 border-t border-slate-200 dark:border-white/10 min-w-full w-max">
                     <button
                       type="button"
                       onClick={() => setShowCompleted((v) => !v)}
-                      className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-white/[0.04] transition-colors"
+                      className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-white/[0.04] transition-colors cursor-pointer"
                     >
-                      <span className="flex items-center gap-1.5 font-hud text-[10px] tracking-wider uppercase">
+                      <span className="flex items-center gap-1.5 font-hud text-[10px] tracking-wider uppercase font-semibold">
                         {showCompleted ? (
                           <ChevronDown className="w-3.5 h-3.5" />
                         ) : (

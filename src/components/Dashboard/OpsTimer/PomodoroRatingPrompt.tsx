@@ -91,15 +91,15 @@ export const PomodoroRatingPrompt: React.FC = () => {
       aria-label="Pomodoro Focus Rating"
       className="fixed bottom-24 sm:bottom-28 right-3 left-3 sm:left-auto sm:right-6 sm:w-96 z-50 animate-in slide-in-from-bottom-4 fade-in duration-300"
     >
-      <div className="hud-card-3d relative p-4 sm:p-5 border border-[#00f0ff]/40 bg-[#060e1d]/95 backdrop-blur-xl shadow-[0_10px_40px_rgba(0,0,0,0.8),0_0_24px_rgba(0,240,255,0.15)] rounded-2xl overflow-hidden">
+      <div className="hud-card-3d relative p-4 sm:p-5 border border-sky-600/30 dark:border-[#00f0ff]/40 bg-white/95 dark:bg-[#060e1d]/95 backdrop-blur-xl shadow-2xl dark:shadow-[0_10px_40px_rgba(0,0,0,0.8),0_0_24px_rgba(0,240,255,0.15)] rounded-2xl overflow-hidden">
         {/* Accent Top Bar */}
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#00f0ff] via-[#10b981] to-[#f59e0b]" />
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-sky-600 via-emerald-500 to-amber-500 dark:from-[#00f0ff] dark:via-[#10b981] dark:to-[#f59e0b]" />
 
         {/* Dismiss Button */}
         <button
           type="button"
           onClick={dismissRatingPrompt}
-          className="absolute top-3 right-3 w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
+          className="absolute top-3 right-3 w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 dark:bg-white/5 dark:hover:bg-white/10 dark:text-slate-400 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
           title="Dismiss rating"
         >
           <X className="w-4 h-4" />
@@ -107,21 +107,21 @@ export const PomodoroRatingPrompt: React.FC = () => {
 
         {/* Header */}
         <div className="flex items-center gap-2 mb-1.5 pr-8">
-          <div className="w-6 h-6 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+          <div className="w-6 h-6 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-700 dark:bg-emerald-500/20 dark:border-emerald-500/40 dark:text-emerald-400 flex items-center justify-center">
             <Coffee className="w-3.5 h-3.5" />
           </div>
           <div>
-            <h4 className="font-hud text-xs tracking-wider text-[#00f0ff] uppercase">
+            <h4 className="font-hud text-xs tracking-wider text-sky-700 dark:text-[#00f0ff] uppercase font-bold">
               Sprint {pomodoroNum} Complete
             </h4>
-            <p className="font-data text-[9px] text-slate-400 tracking-wider">
+            <p className="font-data text-[9px] text-slate-500 dark:text-slate-400 tracking-wider">
               5-MIN TACTICAL BREAK ACTIVE
             </p>
           </div>
         </div>
 
         {/* Prompt Question */}
-        <p className="font-body text-xs text-slate-200 mt-2 mb-3">
+        <p className="font-body text-xs text-slate-800 dark:text-slate-200 mt-2 mb-3">
           How was your focus during the past 25-minute block?
         </p>
 
@@ -135,10 +135,10 @@ export const PomodoroRatingPrompt: React.FC = () => {
                 type="button"
                 onClick={() => handleSelect(opt)}
                 disabled={submitted}
-                className={`group relative flex flex-col items-center justify-center p-2 rounded-xl border transition-all duration-200 active:scale-95 ${
+                className={`group relative flex flex-col items-center justify-center p-2 rounded-xl border transition-all duration-200 active:scale-95 cursor-pointer ${
                   isSelected
-                    ? 'border-[#00f0ff] bg-[#00f0ff]/20 shadow-[0_0_16px_rgba(0,240,255,0.4)] scale-105'
-                    : 'border-white/10 bg-black/40 hover:border-white/30 hover:bg-white/5'
+                    ? 'border-sky-600 bg-sky-100 dark:border-[#00f0ff] dark:bg-[#00f0ff]/20 shadow-md scale-105'
+                    : 'border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-slate-100 dark:border-white/10 dark:bg-black/40 dark:hover:border-white/30 dark:hover:bg-white/5'
                 }`}
                 style={{
                   boxShadow: isSelected ? `0 0 16px ${opt.bgGlow}` : undefined,
@@ -147,7 +147,7 @@ export const PomodoroRatingPrompt: React.FC = () => {
                 <span className="text-2xl sm:text-3xl filter drop-shadow group-hover:scale-110 transition-transform select-none">
                   {opt.emoji}
                 </span>
-                <span className="font-data text-[8px] uppercase tracking-wider text-slate-400 mt-1 truncate max-w-full">
+                <span className="font-data text-[8px] uppercase tracking-wider text-slate-600 dark:text-slate-400 mt-1 truncate max-w-full font-medium">
                   {opt.displayLabel}
                 </span>
               </button>
@@ -157,20 +157,20 @@ export const PomodoroRatingPrompt: React.FC = () => {
 
         {/* Submission Confirmation Pill */}
         {submitted ? (
-          <div className="mt-2.5 py-1.5 px-3 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center gap-1.5 text-emerald-300 font-data text-[10px] tracking-wider animate-in fade-in">
+          <div className="mt-2.5 py-1.5 px-3 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-800 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300 flex items-center justify-center gap-1.5 font-data text-[10px] tracking-wider animate-in fade-in">
             <Check className="w-3.5 h-3.5" />
             <span>RATING BUFFERED IN SESSION CACHE</span>
           </div>
         ) : (
           <div className="mt-2.5 flex items-center justify-between text-[9px] font-data text-slate-500">
             <span className="flex items-center gap-1">
-              <Sparkles className="w-3 h-3 text-[#f59e0b]" />
+              <Sparkles className="w-3 h-3 text-amber-600 dark:text-[#f59e0b]" />
               Stored temporarily until goal finish
             </span>
             <button
               type="button"
               onClick={dismissRatingPrompt}
-              className="text-slate-400 hover:text-slate-200 underline"
+              className="text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 underline cursor-pointer"
             >
               Skip
             </button>

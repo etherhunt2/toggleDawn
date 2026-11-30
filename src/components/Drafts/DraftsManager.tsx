@@ -38,8 +38,8 @@ import {
   type CapturedAssetDetails,
 } from '@/stores/useCapturedAssetsStore'
 import { useNotesStore } from '@/stores/useNotesStore'
-import { useFlashCardStore } from '@/stores/useFlashCardStore'
 import { CameraCaptureModal } from '@/components/Dashboard/CameraCaptureModal'
+import { syncCapturedImageFlashCard } from '@/components/FlashCards/flashCardMediaSync'
 
 interface DraftsManagerProps {
   projects?: Array<{ id: number | string; title: string }>
@@ -214,37 +214,12 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
         } catch (_e) {}
       } else if (editType === 'flashcard') {
         try {
-          const promptText = editDetails.frontPrompt || title
-          if (updatedSyncedFlashCardId) {
-            await useFlashCardStore.getState().updateCard(updatedSyncedFlashCardId, {
-              title: promptText,
-              contentType: 'image',
-              image: { url: editingAsset.imageData, alt: title, filename: 'card.jpg' },
-            })
-          } else {
-            const existing = useFlashCardStore
-              .getState()
-              .cards.find(
-                (c) =>
-                  c.title.toLowerCase() === promptText.toLowerCase() ||
-                  (c as any).image?.url === editingAsset.imageData,
-              )
-            if (existing) {
-              updatedSyncedFlashCardId = existing.id
-              await useFlashCardStore.getState().updateCard(existing.id, {
-                title: promptText,
-                contentType: 'image',
-                image: { url: editingAsset.imageData, alt: title, filename: 'card.jpg' },
-              })
-            } else {
-              const created = await useFlashCardStore.getState().createCard({
-                title: promptText,
-                contentType: 'image',
-                image: { url: editingAsset.imageData, alt: title, filename: 'card.jpg' },
-              })
-              if (created?.id) updatedSyncedFlashCardId = created.id
-            }
-          }
+          updatedSyncedFlashCardId = await syncCapturedImageFlashCard({
+            promptText: editDetails.frontPrompt || title,
+            imageDataUrl: editingAsset.imageData,
+            altTitle: title,
+            existingSyncedFlashCardId: updatedSyncedFlashCardId,
+          })
         } catch (_e) {}
       }
     }
@@ -315,37 +290,12 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
       }
     } else if (asset.type === 'flashcard') {
       try {
-        const promptText = asset.details.frontPrompt || asset.title.replace(/^\[DRAFT\]\s*/, '')
-        if (updatedSyncedFlashCardId) {
-          await useFlashCardStore.getState().updateCard(updatedSyncedFlashCardId, {
-            title: promptText,
-            contentType: 'image',
-            image: { url: asset.imageData, alt: asset.title, filename: 'card.jpg' },
-          })
-        } else {
-          const existing = useFlashCardStore
-            .getState()
-            .cards.find(
-              (c) =>
-                c.title.toLowerCase() === promptText.toLowerCase() ||
-                (c as any).image?.url === asset.imageData,
-            )
-          if (existing) {
-            updatedSyncedFlashCardId = existing.id
-            await useFlashCardStore.getState().updateCard(existing.id, {
-              title: promptText,
-              contentType: 'image',
-              image: { url: asset.imageData, alt: asset.title, filename: 'card.jpg' },
-            })
-          } else {
-            const created = await useFlashCardStore.getState().createCard({
-              title: promptText,
-              contentType: 'image',
-              image: { url: asset.imageData, alt: asset.title, filename: 'card.jpg' },
-            })
-            if (created?.id) updatedSyncedFlashCardId = created.id
-          }
-        }
+        updatedSyncedFlashCardId = await syncCapturedImageFlashCard({
+          promptText: asset.details.frontPrompt || asset.title.replace(/^\[DRAFT\]\s*/, ''),
+          imageDataUrl: asset.imageData,
+          altTitle: asset.title,
+          existingSyncedFlashCardId: updatedSyncedFlashCardId,
+        })
 
         updateAsset(asset.id, {
           status: 'structured',
@@ -372,26 +322,26 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
 
   if (!mounted) {
     return (
-      <div className="min-h-screen pb-32 text-slate-100 font-body">
+      <div className="hud-bg min-h-screen pb-32 text-slate-800 dark:text-slate-100 font-body">
         <div className="scanline-overlay pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-          <div className="relative rounded-2xl p-6 bg-gradient-to-r from-[#060e1a]/95 via-[#09152a]/90 to-[#060e1a]/95 border border-[rgba(0,240,255,0.25)] h-36 flex items-center justify-between">
+          <div className="relative rounded-2xl p-6 bg-white/95 dark:bg-gradient-to-r dark:from-[#060e1a]/95 dark:via-[#09152a]/90 dark:to-[#060e1a]/95 border border-slate-200 dark:border-[rgba(0,240,255,0.25)] h-36 flex items-center justify-between">
             <div className="space-y-2">
-              <div className="w-48 h-3 bg-white/10 rounded animate-pulse" />
-              <div className="w-80 h-7 bg-white/15 rounded animate-pulse" />
-              <div className="w-96 h-3 bg-white/10 rounded animate-pulse" />
+              <div className="w-48 h-3 bg-slate-200 dark:bg-white/10 rounded animate-pulse" />
+              <div className="w-80 h-7 bg-slate-300 dark:bg-white/15 rounded animate-pulse" />
+              <div className="w-96 h-3 bg-slate-200 dark:bg-white/10 rounded animate-pulse" />
             </div>
-            <div className="w-32 h-10 bg-white/10 rounded-xl animate-pulse" />
+            <div className="w-32 h-10 bg-slate-200 dark:bg-white/10 rounded-xl animate-pulse" />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-80 rounded-2xl bg-black/40 border border-white/10 p-4 space-y-3 animate-pulse"
+                className="h-80 rounded-2xl bg-white/90 dark:bg-black/40 border border-slate-200 dark:border-white/10 p-4 space-y-3 animate-pulse"
               >
-                <div className="w-full h-44 rounded-xl bg-white/5" />
-                <div className="w-3/4 h-4 bg-white/10 rounded" />
-                <div className="w-1/2 h-3 bg-white/5 rounded" />
+                <div className="w-full h-44 rounded-xl bg-slate-200 dark:bg-white/5" />
+                <div className="w-3/4 h-4 bg-slate-200 dark:bg-white/10 rounded" />
+                <div className="w-1/2 h-3 bg-slate-100 dark:bg-white/5 rounded" />
               </div>
             ))}
           </div>
@@ -401,7 +351,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
   }
 
   return (
-    <div className="min-h-screen pb-32 text-slate-100 font-body">
+    <div className="hud-bg min-h-screen pb-32 text-slate-800 dark:text-slate-100 font-body">
       {/* Background HUD elements */}
       <div className="scanline-overlay pointer-events-none" />
 
@@ -411,23 +361,23 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
         {/* ================================================================ */}
         {/* HEADER & TELEMETRY BAR                                           */}
         {/* ================================================================ */}
-        <div className="relative rounded-2xl p-5 sm:p-6 bg-gradient-to-r from-[#060e1a]/95 via-[#09152a]/90 to-[#060e1a]/95 border border-[rgba(0,240,255,0.25)] shadow-[0_10px_35px_rgba(0,0,0,0.6),0_0_20px_rgba(0,240,255,0.08)] backdrop-blur-2xl">
+        <div className="relative rounded-2xl p-5 sm:p-6 bg-white/95 dark:bg-gradient-to-r dark:from-[#060e1a]/95 dark:via-[#09152a]/90 dark:to-[#060e1a]/95 border border-slate-200 dark:border-[rgba(0,240,255,0.25)] shadow-lg dark:shadow-[0_10px_35px_rgba(0,0,0,0.6),0_0_20px_rgba(0,240,255,0.08)] backdrop-blur-2xl">
           {/* Spatial Corner Accents */}
-          <div className="absolute top-2 left-2 w-3 h-3 border-t-2 border-l-2 border-[#00f0ff] rounded-tl pointer-events-none" />
-          <div className="absolute top-2 right-2 w-3 h-3 border-t-2 border-r-2 border-[#00f0ff] rounded-tr pointer-events-none" />
+          <div className="absolute top-2 left-2 w-3 h-3 border-t-2 border-l-2 border-sky-600 dark:border-[#00f0ff] rounded-tl pointer-events-none" />
+          <div className="absolute top-2 right-2 w-3 h-3 border-t-2 border-r-2 border-sky-600 dark:border-[#00f0ff] rounded-tr pointer-events-none" />
 
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="font-hud text-[10px] tracking-[3px] text-[#00f0ff]/80 uppercase flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#00ff9d] animate-pulse shadow-[0_0_8px_#00ff9d]" />
+                <span className="font-hud text-[10px] tracking-[3px] text-sky-700 dark:text-[#00f0ff]/80 uppercase flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-[#00ff9d] animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.45)] dark:shadow-[0_0_8px_#00ff9d]" />
                   CENTRAL REPOSITORY // INTAKE VAULT
                 </span>
               </div>
-              <h1 className="font-hud text-xl sm:text-2xl md:text-3xl font-black tracking-wider text-white">
+              <h1 className="font-hud text-xl sm:text-2xl md:text-3xl font-black tracking-wider text-slate-900 dark:text-white">
                 DRAFTS & CAPTURED ASSETS
               </h1>
-              <p className="font-data text-xs text-slate-400 mt-1 max-w-2xl">
+              <p className="font-data text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-2xl">
                 Manage, review, and structure visual assets captured from your physical textbooks,
                 schematics, and field notebooks. Transform raw drafts into active study material.
               </p>
@@ -436,26 +386,26 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
             {/* Quick Actions & Stats */}
             <div className="flex flex-wrap items-center gap-3">
               {/* Drafts Counter Badge */}
-              <div className="flex items-center gap-3 bg-black/40 border border-white/10 px-4 py-2.5 rounded-xl">
+              <div className="flex items-center gap-3 bg-slate-100/90 dark:bg-black/40 border border-slate-200 dark:border-white/10 px-4 py-2.5 rounded-xl">
                 <div>
-                  <p className="font-hud text-[9px] text-slate-400 uppercase tracking-widest">
+                  <p className="font-hud text-[9px] text-slate-500 dark:text-slate-400 uppercase tracking-widest">
                     PENDING DRAFTS
                   </p>
-                  <p className="font-hud text-xl font-bold text-amber-400 flex items-center gap-1.5">
+                  <p className="font-hud text-xl font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                     {draftCount}
                     {draftCount > 0 && (
-                      <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+                      <span className="w-2 h-2 rounded-full bg-amber-500 dark:bg-amber-400 animate-ping" />
                     )}
                   </p>
                 </div>
 
-                <div className="w-px h-8 bg-white/10" />
+                <div className="w-px h-8 bg-slate-300 dark:bg-white/10" />
 
                 <div>
-                  <p className="font-hud text-[9px] text-slate-400 uppercase tracking-widest">
+                  <p className="font-hud text-[9px] text-slate-500 dark:text-slate-400 uppercase tracking-widest">
                     STRUCTURED
                   </p>
-                  <p className="font-hud text-xl font-bold text-[#00ff9d]">
+                  <p className="font-hud text-xl font-bold text-emerald-700 dark:text-[#00ff9d]">
                     {structuredCount}
                   </p>
                 </div>
@@ -465,7 +415,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
               <button
                 type="button"
                 onClick={() => setIsCameraModalOpen(true)}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-hud text-xs font-bold tracking-wider text-black bg-[#00f0ff] hover:bg-[#00ff9d] border border-[#00f0ff] shadow-[0_0_15px_rgba(0,240,255,0.35)] transition-all active:scale-95"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-hud text-xs font-bold tracking-wider text-white dark:text-black bg-sky-600 hover:bg-sky-700 dark:bg-[#00f0ff] dark:hover:bg-[#00ff9d] border border-sky-700 dark:border-[#00f0ff] shadow-md dark:shadow-[0_0_15px_rgba(0,240,255,0.35)] transition-all active:scale-95"
               >
                 <Camera className="w-4 h-4" />
                 <span>+ NEW OPTICAL SCAN</span>
@@ -476,7 +426,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
 
         {/* Toast Alert */}
         {toastMessage && (
-          <div className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#00f0ff]/20 via-[#00ff9d]/20 to-[#00f0ff]/20 border border-[#00f0ff]/40 font-hud text-xs text-[#00f0ff] text-center tracking-wider animate-in fade-in">
+          <div className="px-4 py-2.5 rounded-xl bg-sky-50 dark:bg-gradient-to-r dark:from-[#00f0ff]/20 dark:via-[#00ff9d]/20 dark:to-[#00f0ff]/20 border border-sky-300 dark:border-[#00f0ff]/40 font-hud text-xs text-sky-800 dark:text-[#00f0ff] text-center tracking-wider animate-in fade-in">
             {toastMessage}
           </div>
         )}
@@ -484,7 +434,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
         {/* ================================================================ */}
         {/* SEARCH, FILTER & CONTROLS TOOLBAR                                */}
         {/* ================================================================ */}
-        <div className="p-4 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-xl space-y-4">
+        <div className="p-4 rounded-2xl bg-white/95 dark:bg-black/40 border border-slate-200 dark:border-white/10 backdrop-blur-xl shadow-sm dark:shadow-none space-y-4">
           <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
             {/* Search Input with Elasticsearch */}
             <div className="relative flex-1">
@@ -495,15 +445,15 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                 placeholder="SEARCH INTEL BY TITLE, FORMULA, PROJECT, OR NOTES (ELASTICSEARCH)..."
                 className="hud-input w-full rounded-xl py-2 pl-10 pr-24 text-xs font-data"
               />
-              <Search className="w-4 h-4 text-[#00f0ff]/50 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <span className="absolute right-9 top-1/2 -translate-y-1/2 font-mono text-[9px] bg-[#00f0ff]/15 text-[#00f0ff] border border-[#00f0ff]/30 px-1.5 py-0.5 rounded pointer-events-none">
+              <Search className="w-4 h-4 text-sky-600/70 dark:text-[#00f0ff]/50 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <span className="absolute right-9 top-1/2 -translate-y-1/2 font-mono text-[9px] bg-sky-100 dark:bg-[#00f0ff]/15 text-sky-700 dark:text-[#00f0ff] border border-sky-300 dark:border-[#00f0ff]/30 px-1.5 py-0.5 rounded pointer-events-none">
                 ELASTIC
               </span>
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-900 dark:hover:text-white"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -515,7 +465,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
-                className="hud-input rounded-xl py-2 px-3 text-xs font-data bg-[#060e1a]"
+                className="hud-input rounded-xl py-2 px-3 text-xs font-data"
               >
                 <option value="all">All Classifications</option>
                 <option value="project">Project Toolkit</option>
@@ -527,7 +477,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="hud-input rounded-xl py-2 px-3 text-xs font-data bg-[#060e1a]"
+                className="hud-input rounded-xl py-2 px-3 text-xs font-data"
               >
                 <option value="newest">Sort: Newest First</option>
                 <option value="oldest">Sort: Oldest First</option>
@@ -535,15 +485,15 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
               </select>
 
               {/* View Layout Toggle */}
-              <div className="hidden sm:flex items-center bg-black/60 p-1 rounded-xl border border-white/10">
+              <div className="hidden sm:flex items-center bg-slate-100 dark:bg-black/60 p-1 rounded-xl border border-slate-200 dark:border-white/10">
                 <button
                   type="button"
                   onClick={() => setViewMode('grid')}
                   title="Grid Layout"
                   className={`p-1.5 rounded-lg ${
                     viewMode === 'grid'
-                      ? 'bg-[rgba(0,240,255,0.2)] text-[#00f0ff]'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-sky-600/15 dark:bg-[rgba(0,240,255,0.2)] text-sky-700 dark:text-[#00f0ff]'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   <LayoutGrid className="w-3.5 h-3.5" />
@@ -554,8 +504,8 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                   title="List Layout"
                   className={`p-1.5 rounded-lg ${
                     viewMode === 'list'
-                      ? 'bg-[rgba(0,240,255,0.2)] text-[#00f0ff]'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-sky-600/15 dark:bg-[rgba(0,240,255,0.2)] text-sky-700 dark:text-[#00f0ff]'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   <List className="w-3.5 h-3.5" />
@@ -565,15 +515,15 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
           </div>
 
           {/* Status Tabs */}
-          <div className="flex items-center justify-between pt-2 border-t border-white/5 flex-wrap gap-2">
-            <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-white/5 flex-wrap gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <button
                 type="button"
                 onClick={() => setStatusFilter('all')}
                 className={`px-3 py-1.5 rounded-xl font-data text-xs transition-all ${
                   statusFilter === 'all'
-                    ? 'bg-[rgba(0,240,255,0.2)] text-[#00f0ff] border border-[rgba(0,240,255,0.4)] font-bold'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-sky-100 dark:bg-[rgba(0,240,255,0.2)] text-sky-800 dark:text-[#00f0ff] border border-sky-300 dark:border-[rgba(0,240,255,0.4)] font-bold'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 ALL INTEL ({totalCount})
@@ -584,11 +534,11 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                 onClick={() => setStatusFilter('draft')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-data text-xs transition-all ${
                   statusFilter === 'draft'
-                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40 font-bold'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-amber-400 animate-pulse" />
                 <span>DRAFTS / PENDING ({draftCount})</span>
               </button>
 
@@ -597,8 +547,8 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                 onClick={() => setStatusFilter('structured')}
                 className={`px-3 py-1.5 rounded-xl font-data text-xs transition-all ${
                   statusFilter === 'structured'
-                    ? 'bg-emerald-500/20 text-[#00ff9d] border border-emerald-500/40 font-bold'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-[#00ff9d] border border-emerald-300 dark:border-emerald-500/40 font-bold'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 STRUCTURED ({structuredCount})
@@ -615,7 +565,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                     showToast('Purged all draft items')
                   }
                 }}
-                className="text-[11px] font-data text-red-400/80 hover:text-red-300 underline"
+                className="text-[11px] font-data text-rose-600 dark:text-red-400/80 hover:text-rose-700 dark:hover:text-red-300 underline"
               >
                 Purge All Drafts
               </button>
@@ -627,9 +577,9 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
         {/* ASSETS PRESENTATION (GRID OR LIST)                               */}
         {/* ================================================================ */}
         {filteredAssets.length === 0 ? (
-          <div className="p-16 text-center rounded-2xl bg-black/30 border border-white/5">
-            <Layers className="w-10 h-10 text-slate-600 mx-auto mb-3" />
-            <h3 className="font-hud text-sm text-slate-300 uppercase tracking-widest">
+          <div className="p-16 text-center rounded-2xl bg-white/90 dark:bg-black/30 border border-slate-200 dark:border-white/5 shadow-sm dark:shadow-none">
+            <Layers className="w-10 h-10 text-slate-400 dark:text-slate-600 mx-auto mb-3" />
+            <h3 className="font-hud text-sm text-slate-700 dark:text-slate-300 uppercase tracking-widest">
               NO ASSETS FOUND IN THIS SELECTION
             </h3>
             <p className="font-data text-xs text-slate-500 mt-1 max-w-md mx-auto">
@@ -643,7 +593,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                 setStatusFilter('all')
                 setTypeFilter('all')
               }}
-              className="mt-4 px-4 py-2 rounded-xl font-data text-xs text-[#00f0ff] bg-[rgba(0,240,255,0.15)] border border-[rgba(0,240,255,0.3)] hover:bg-[rgba(0,240,255,0.25)]"
+              className="mt-4 px-4 py-2 rounded-xl font-data text-xs text-sky-700 dark:text-[#00f0ff] bg-sky-100 dark:bg-[rgba(0,240,255,0.15)] border border-sky-300 dark:border-[rgba(0,240,255,0.3)] hover:bg-sky-200 dark:hover:bg-[rgba(0,240,255,0.25)]"
             >
               Reset Filters
             </button>
@@ -659,8 +609,8 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                   key={asset.id}
                   className={`group relative rounded-2xl p-4 flex flex-col justify-between transition-all duration-300 backdrop-blur-xl border ${
                     isDraft
-                      ? 'bg-gradient-to-b from-[#14120a]/80 to-black/80 border-amber-500/35 hover:border-amber-400/70 shadow-[0_4px_25px_rgba(245,158,11,0.08)]'
-                      : 'bg-gradient-to-b from-[#060e1a]/80 to-black/80 border-white/10 hover:border-[#00f0ff]/40 shadow-[0_4px_25px_rgba(0,0,0,0.6)]'
+                      ? 'bg-gradient-to-b from-amber-50/90 to-white dark:from-[#14120a]/80 dark:to-black/80 border-amber-300 dark:border-amber-500/35 hover:border-amber-500 dark:hover:border-amber-400/70 shadow-md dark:shadow-[0_4px_25px_rgba(245,158,11,0.08)]'
+                      : 'bg-white/95 dark:bg-gradient-to-b dark:from-[#060e1a]/80 dark:to-black/80 border-slate-200 dark:border-white/10 hover:border-sky-400 dark:hover:border-[#00f0ff]/40 shadow-md dark:shadow-[0_4px_25px_rgba(0,0,0,0.6)]'
                   }`}
                 >
                   {/* Top Badges */}
@@ -668,12 +618,12 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                     <span
                       className={`px-2 py-0.5 rounded-lg text-[10px] font-mono uppercase tracking-wider font-bold ${
                         asset.type === 'project'
-                          ? 'bg-blue-500/20 text-blue-300 border border-blue-500/40'
+                          ? 'bg-blue-100 text-blue-800 border border-blue-300 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-500/40'
                           : asset.type === 'mission'
-                          ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                          ? 'bg-amber-100 text-amber-800 border border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/40'
                           : asset.type === 'note'
-                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                          : 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
+                          ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/40'
+                          : 'bg-purple-100 text-purple-800 border border-purple-300 dark:bg-purple-500/20 dark:text-purple-300 dark:border-purple-500/40'
                       }`}
                     >
                       {asset.type}
@@ -681,20 +631,20 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
 
                     <div className="flex items-center gap-1.5">
                       {elasticScores[asset.id] && (
-                        <span className="px-1.5 py-0.5 rounded-lg text-[9px] font-mono bg-[#00f0ff]/15 text-[#00f0ff] border border-[#00f0ff]/30">
+                        <span className="px-1.5 py-0.5 rounded-lg text-[9px] font-mono bg-sky-100 dark:bg-[#00f0ff]/15 text-sky-700 dark:text-[#00f0ff] border border-sky-300 dark:border-[#00f0ff]/30">
                           BM25: {elasticScores[asset.id]}
                         </span>
                       )}
                       <span
                         className={`px-2 py-0.5 rounded-lg text-[10px] font-mono flex items-center gap-1.5 ${
                           isDraft
-                            ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40 font-bold'
-                            : 'bg-[#00ff9d]/15 text-[#00ff9d] border border-[#00ff9d]/30'
+                            ? 'bg-amber-100 text-amber-800 border border-amber-300 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/40 font-bold'
+                            : 'bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-[#00ff9d]/15 dark:text-[#00ff9d] dark:border-[#00ff9d]/30'
                         }`}
                       >
                         {isDraft ? (
                           <>
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-amber-400 animate-pulse" />
                             NEEDS STRUCTURE
                           </>
                         ) : (
@@ -707,7 +657,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                   {/* Image Preview Box */}
                   <div
                     onClick={() => setPreviewImage(asset.imageData)}
-                    className="relative cursor-pointer w-full h-44 rounded-xl overflow-hidden border border-white/10 bg-black/70 mb-3 group/img flex items-center justify-center"
+                    className="relative cursor-pointer w-full h-44 rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 bg-slate-900 dark:bg-black/70 mb-3 group/img flex items-center justify-center"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -723,7 +673,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
 
                   {/* Title & Metadata */}
                   <div className="flex-1 mb-4">
-                    <h3 className="font-hud text-sm font-bold text-white group-hover:text-[#00f0ff] transition-colors line-clamp-1">
+                    <h3 className="font-hud text-sm font-bold text-slate-900 dark:text-white group-hover:text-sky-700 dark:group-hover:text-[#00f0ff] transition-colors line-clamp-1">
                       {asset.title}
                     </h3>
                     <div className="flex items-center gap-2 mt-1 font-mono text-[10px] text-slate-500">
@@ -739,7 +689,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                     </div>
 
                     {/* Specific Field Preview */}
-                    <div className="mt-2 p-2.5 rounded-lg bg-black/40 border border-white/5 font-data text-xs space-y-1 text-slate-300">
+                    <div className="mt-2 p-2.5 rounded-lg bg-slate-100/90 dark:bg-black/40 border border-slate-200 dark:border-white/5 font-data text-xs space-y-1 text-slate-700 dark:text-slate-300">
                       {asset.type === 'project' && (
                         <p className="truncate">
                           <span className="text-slate-500">Project:</span>{' '}
@@ -759,7 +709,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                             {asset.details.subject || 'General'}
                           </p>
                           {asset.details.keyTakeaway && (
-                            <p className="truncate text-[#00ff9d]">
+                            <p className="truncate text-emerald-700 dark:text-[#00ff9d]">
                               Formula: {asset.details.keyTakeaway}
                             </p>
                           )}
@@ -775,15 +725,15 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                   </div>
 
                   {/* Actions Footer */}
-                  <div className="pt-3 border-t border-white/10 space-y-2">
+                  <div className="pt-3 border-t border-slate-200 dark:border-white/10 space-y-2">
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => handleStartEdit(asset)}
                         className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl font-data text-xs font-bold transition-all ${
                           isDraft
-                            ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40'
-                            : 'bg-[rgba(0,240,255,0.15)] hover:bg-[rgba(0,240,255,0.25)] text-[#00f0ff] border border-[rgba(0,240,255,0.35)]'
+                            ? 'bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 dark:bg-amber-500/20 dark:hover:bg-amber-500/30 dark:text-amber-300 dark:border-amber-500/40'
+                            : 'bg-sky-100 hover:bg-sky-200 text-sky-800 border border-sky-300 dark:bg-[rgba(0,240,255,0.15)] dark:hover:bg-[rgba(0,240,255,0.25)] dark:text-[#00f0ff] dark:border-[rgba(0,240,255,0.35)]'
                         }`}
                       >
                         <Edit3 className="w-3.5 h-3.5" />
@@ -794,7 +744,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                         type="button"
                         onClick={() => handleDownloadImage(asset)}
                         title="Download raw image"
-                        className="p-2 rounded-xl bg-black/40 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white transition-colors"
+                        className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-black/40 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
                       >
                         <Download className="w-3.5 h-3.5" />
                       </button>
@@ -808,7 +758,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                           }
                         }}
                         title="Delete asset"
-                        className="p-2 rounded-xl bg-black/40 hover:bg-red-500/10 border border-white/10 hover:border-red-500/30 text-slate-400 hover:text-red-400 transition-colors"
+                        className="p-2 rounded-xl bg-slate-100 hover:bg-rose-100 dark:bg-black/40 dark:hover:bg-red-500/10 border border-slate-200 dark:border-white/10 hover:border-rose-300 dark:hover:border-red-500/30 text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-red-400 transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -819,7 +769,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                       <button
                         type="button"
                         onClick={() => handlePromoteToSystem(asset)}
-                        className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg font-data text-[11px] text-[#00ff9d] bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 transition-all"
+                        className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg font-data text-[11px] text-emerald-700 dark:text-[#00ff9d] bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 border border-emerald-300 dark:border-emerald-500/25 transition-all"
                       >
                         <Zap className="w-3 h-3" />
                         <span>
@@ -843,12 +793,12 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
               return (
                 <div
                   key={asset.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl bg-black/40 border border-white/10 hover:border-[#00f0ff]/40 gap-4 transition-all"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl bg-white/95 dark:bg-black/40 border border-slate-200 dark:border-white/10 hover:border-sky-400 dark:hover:border-[#00f0ff]/40 gap-4 transition-all shadow-sm dark:shadow-none"
                 >
                   <div className="flex items-center gap-4">
                     <div
                       onClick={() => setPreviewImage(asset.imageData)}
-                      className="cursor-pointer w-16 h-16 rounded-xl overflow-hidden border border-white/10 bg-black shrink-0 relative group"
+                      className="cursor-pointer w-16 h-16 rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 bg-slate-900 dark:bg-black shrink-0 relative group"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -863,12 +813,12 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                         <span
                           className={`px-1.5 py-0.5 rounded text-[9px] font-mono uppercase ${
                             asset.type === 'project'
-                              ? 'bg-blue-500/20 text-blue-300'
+                              ? 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300'
                               : asset.type === 'mission'
-                              ? 'bg-amber-500/20 text-amber-300'
+                              ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
                               : asset.type === 'note'
-                              ? 'bg-emerald-500/20 text-emerald-300'
-                              : 'bg-purple-500/20 text-purple-300'
+                              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300'
+                              : 'bg-purple-100 text-purple-800 dark:bg-purple-500/20 dark:text-purple-300'
                           }`}
                         >
                           {asset.type}
@@ -877,8 +827,8 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                         <span
                           className={`px-1.5 py-0.5 rounded text-[9px] font-mono ${
                             isDraft
-                              ? 'bg-amber-500/15 text-amber-300'
-                              : 'bg-[#00ff9d]/15 text-[#00ff9d]'
+                              ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
+                              : 'bg-emerald-100 text-emerald-800 dark:bg-[#00ff9d]/15 dark:text-[#00ff9d]'
                           }`}
                         >
                           {isDraft ? 'DRAFT' : 'STRUCTURED'}
@@ -889,8 +839,8 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                         </span>
                       </div>
 
-                      <h4 className="font-hud text-sm font-bold text-white">{asset.title}</h4>
-                      <p className="font-data text-xs text-slate-400 mt-0.5">
+                      <h4 className="font-hud text-sm font-bold text-slate-900 dark:text-white">{asset.title}</h4>
+                      <p className="font-data text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                         {asset.details.subject || asset.details.projectName || 'Unassigned'} •{' '}
                         {asset.details.keyTakeaway ||
                           asset.details.frontPrompt ||
@@ -904,7 +854,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                     <button
                       type="button"
                       onClick={() => handleStartEdit(asset)}
-                      className="px-3 py-1.5 rounded-lg font-data text-xs font-bold text-[#00f0ff] bg-[rgba(0,240,255,0.15)] border border-[rgba(0,240,255,0.3)] hover:bg-[rgba(0,240,255,0.25)]"
+                      className="px-3 py-1.5 rounded-lg font-data text-xs font-bold text-sky-700 dark:text-[#00f0ff] bg-sky-100 dark:bg-[rgba(0,240,255,0.15)] border border-sky-300 dark:border-[rgba(0,240,255,0.3)] hover:bg-sky-200 dark:hover:bg-[rgba(0,240,255,0.25)]"
                     >
                       {isDraft ? 'STRUCTURE' : 'EDIT'}
                     </button>
@@ -912,7 +862,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                     <button
                       type="button"
                       onClick={() => handleDownloadImage(asset)}
-                      className="p-1.5 rounded-lg bg-black/30 border border-white/10 text-slate-400 hover:text-white"
+                      className="p-1.5 rounded-lg bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                     >
                       <Download className="w-3.5 h-3.5" />
                     </button>
@@ -920,7 +870,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                     <button
                       type="button"
                       onClick={() => deleteAsset(asset.id)}
-                      className="p-1.5 rounded-lg bg-black/30 border border-white/10 text-slate-400 hover:text-red-400"
+                      className="p-1.5 rounded-lg bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-red-400"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -936,20 +886,20 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
       {/* STRUCTURE & EDIT DRAWER / MODAL                                   */}
       {/* ================================================================ */}
       {editingAsset && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-xl animate-in fade-in">
-          <div className="relative w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-[#060e1a]/95 border border-[rgba(0,240,255,0.3)] shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_35px_rgba(0,240,255,0.15)] overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/45 dark:bg-black/85 backdrop-blur-xl animate-in fade-in">
+          <div className="relative w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-[#060e1a]/95 border border-slate-200 dark:border-[rgba(0,240,255,0.3)] shadow-2xl dark:shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_35px_rgba(0,240,255,0.15)] overflow-hidden">
             {/* Header */}
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-[#09152a]">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#09152a]">
               <div className="flex items-center gap-2.5">
-                <Edit3 className="w-4 h-4 text-[#00f0ff]" />
-                <h3 className="font-hud text-sm font-bold text-white uppercase tracking-wider">
+                <Edit3 className="w-4 h-4 text-sky-600 dark:text-[#00f0ff]" />
+                <h3 className="font-hud text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
                   STRUCTURE ASSET SPECIFICATIONS
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setEditingAsset(null)}
-                className="w-7 h-7 rounded-lg bg-black/40 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white"
+                className="w-7 h-7 rounded-lg bg-slate-200/80 dark:bg-black/40 hover:bg-slate-300 dark:hover:bg-white/10 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -958,16 +908,16 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
             {/* Body */}
             <div className="flex-1 overflow-y-auto hud-scroll p-5 space-y-4">
               {/* Image preview strip */}
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-black/40 border border-white/5">
+              <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-100/90 dark:bg-black/40 border border-slate-200 dark:border-white/5">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={editingAsset.imageData}
                   alt={editingAsset.title}
-                  className="w-16 h-16 rounded-lg object-cover border border-white/10"
+                  className="w-16 h-16 rounded-lg object-cover border border-slate-200 dark:border-white/10"
                 />
                 <div>
-                  <span className="font-hud text-xs font-bold text-slate-200">Captured Artifact</span>
-                  <p className="font-data text-[10px] text-slate-400">
+                  <span className="font-hud text-xs font-bold text-slate-800 dark:text-slate-200">Captured Artifact</span>
+                  <p className="font-data text-[10px] text-slate-500 dark:text-slate-400">
                     Timestamp: {new Date(editingAsset.timestamp).toLocaleString()}
                   </p>
                 </div>
@@ -975,7 +925,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
 
               {/* Title input */}
               <div>
-                <label className="block font-data text-xs text-slate-300 font-semibold mb-1">
+                <label className="block font-data text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   INTEL TITLE
                 </label>
                 <input
@@ -988,7 +938,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
 
               {/* Classification Selector */}
               <div>
-                <label className="block font-data text-xs text-slate-300 font-semibold mb-1">
+                <label className="block font-data text-xs text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   CLASSIFICATION TYPE
                 </label>
                 <div className="grid grid-cols-4 gap-2">
@@ -1004,8 +954,8 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                       onClick={() => setEditType(key as CapturedAssetType)}
                       className={`py-2 rounded-lg font-data text-xs font-bold transition-all ${
                         editType === key
-                          ? 'bg-[rgba(0,240,255,0.2)] text-[#00f0ff] border border-[rgba(0,240,255,0.4)]'
-                          : 'bg-black/30 border border-white/5 text-slate-400 hover:text-white'
+                          ? 'bg-sky-100 dark:bg-[rgba(0,240,255,0.2)] text-sky-800 dark:text-[#00f0ff] border border-sky-300 dark:border-[rgba(0,240,255,0.4)]'
+                          : 'bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
                       {label}
@@ -1018,13 +968,13 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
               {editType === 'project' && (
                 <div className="space-y-3 pt-2">
                   <div>
-                    <label className="block font-data text-xs text-slate-400 mb-1">PROJECT</label>
+                    <label className="block font-data text-xs text-slate-600 dark:text-slate-400 mb-1">PROJECT</label>
                     <select
                       value={editDetails.projectName || projects[0]?.title}
                       onChange={(e) =>
                         setEditDetails((prev) => ({ ...prev, projectName: e.target.value }))
                       }
-                      className="hud-input w-full rounded-lg py-2 px-3 text-xs font-data bg-[#0a101f]"
+                      className="hud-input w-full rounded-lg py-2 px-3 text-xs font-data"
                     >
                       {projects.map((p) => (
                         <option key={p.id} value={p.title}>
@@ -1034,7 +984,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block font-data text-xs text-slate-400 mb-1">
+                    <label className="block font-data text-xs text-slate-600 dark:text-slate-400 mb-1">
                       TAGS / TECH STACK
                     </label>
                     <input
@@ -1048,7 +998,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block font-data text-xs text-slate-400 mb-1">
+                    <label className="block font-data text-xs text-slate-600 dark:text-slate-400 mb-1">
                       TECHNICAL NOTES
                     </label>
                     <textarea
@@ -1066,13 +1016,13 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
               {editType === 'mission' && (
                 <div className="space-y-3 pt-2">
                   <div>
-                    <label className="block font-data text-xs text-slate-400 mb-1">MISSION</label>
+                    <label className="block font-data text-xs text-slate-600 dark:text-slate-400 mb-1">MISSION</label>
                     <select
                       value={editDetails.missionName || missions[0]?.title}
                       onChange={(e) =>
                         setEditDetails((prev) => ({ ...prev, missionName: e.target.value }))
                       }
-                      className="hud-input w-full rounded-lg py-2 px-3 text-xs font-data bg-[#0a101f]"
+                      className="hud-input w-full rounded-lg py-2 px-3 text-xs font-data"
                     >
                       {missions.map((m) => (
                         <option key={m.id} value={m.title}>
@@ -1082,7 +1032,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block font-data text-xs text-slate-400 mb-1">
+                    <label className="block font-data text-xs text-slate-600 dark:text-slate-400 mb-1">
                       OBSERVATION NOTES
                     </label>
                     <textarea
@@ -1100,13 +1050,13 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
               {editType === 'note' && (
                 <div className="space-y-3 pt-2">
                   <div>
-                    <label className="block font-data text-xs text-slate-400 mb-1">SUBJECT</label>
+                    <label className="block font-data text-xs text-slate-600 dark:text-slate-400 mb-1">SUBJECT</label>
                     <select
                       value={editDetails.subject || 'Physics'}
                       onChange={(e) =>
                         setEditDetails((prev) => ({ ...prev, subject: e.target.value }))
                       }
-                      className="hud-input w-full rounded-lg py-2 px-3 text-xs font-data bg-[#0a101f]"
+                      className="hud-input w-full rounded-lg py-2 px-3 text-xs font-data"
                     >
                       <option value="Physics">Physics</option>
                       <option value="Mathematics">Mathematics</option>
@@ -1115,7 +1065,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block font-data text-xs text-slate-400 mb-1">
+                    <label className="block font-data text-xs text-slate-600 dark:text-slate-400 mb-1">
                       KEY FORMULA / EQUATION
                     </label>
                     <input
@@ -1128,7 +1078,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block font-data text-xs text-slate-400 mb-1">
+                    <label className="block font-data text-xs text-slate-600 dark:text-slate-400 mb-1">
                       NOTES BODY / TRANSCRIPTION
                     </label>
                     <textarea
@@ -1146,7 +1096,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
               {editType === 'flashcard' && (
                 <div className="space-y-3 pt-2">
                   <div>
-                    <label className="block font-data text-xs text-slate-400 mb-1">
+                    <label className="block font-data text-xs text-slate-600 dark:text-slate-400 mb-1">
                       FRONT PROMPT (QUESTION)
                     </label>
                     <input
@@ -1159,7 +1109,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block font-data text-xs text-slate-400 mb-1">
+                    <label className="block font-data text-xs text-slate-600 dark:text-slate-400 mb-1">
                       BACK SOLUTION (ANSWER)
                     </label>
                     <textarea
@@ -1176,11 +1126,11 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
             </div>
 
             {/* Footer Buttons */}
-            <div className="flex items-center justify-between p-4 border-t border-white/10 bg-[#09152a]">
+            <div className="flex items-center justify-between p-4 border-t border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#09152a]">
               <button
                 type="button"
                 onClick={() => handleSaveEdit(false)}
-                className="px-4 py-2 rounded-xl font-data text-xs text-slate-400 hover:text-white bg-black/40 border border-white/10"
+                className="px-4 py-2 rounded-xl font-data text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-black/40 border border-slate-300 dark:border-white/10"
               >
                 Keep as Draft
               </button>
@@ -1188,7 +1138,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
               <button
                 type="button"
                 onClick={() => handleSaveEdit(true)}
-                className="flex items-center gap-2 px-5 py-2 rounded-xl font-hud text-xs font-bold text-black bg-[#00f0ff] hover:bg-[#00ff9d] border border-[#00f0ff] shadow-[0_0_15px_rgba(0,240,255,0.4)]"
+                className="flex items-center gap-2 px-5 py-2 rounded-xl font-hud text-xs font-bold text-white dark:text-black bg-sky-600 hover:bg-sky-700 dark:bg-[#00f0ff] dark:hover:bg-[#00ff9d] border border-sky-700 dark:border-[#00f0ff] shadow-md dark:shadow-[0_0_15px_rgba(0,240,255,0.4)]"
               >
                 <Check className="w-4 h-4" />
                 <span>SAVE AS STRUCTURED INTEL</span>
@@ -1204,11 +1154,11 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
       {previewImage && (
         <div
           onClick={() => setPreviewImage(null)}
-          className="fixed inset-0 z-60 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className="fixed inset-0 z-60 bg-slate-900/75 dark:bg-black/90 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative max-w-4xl max-h-[85vh] rounded-2xl overflow-hidden border border-[#00f0ff]/50 bg-black shadow-[0_0_50px_rgba(0,240,255,0.3)]"
+            className="relative max-w-4xl max-h-[85vh] rounded-2xl overflow-hidden border border-sky-400 dark:border-[#00f0ff]/50 bg-black shadow-2xl dark:shadow-[0_0_50px_rgba(0,240,255,0.3)]"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

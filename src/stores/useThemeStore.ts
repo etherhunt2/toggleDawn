@@ -24,6 +24,7 @@ export const useThemeStore = create<ThemeState>()(
         set({ theme })
         if (typeof document !== 'undefined') {
           document.documentElement.setAttribute('data-theme', theme)
+          window.localStorage.setItem('payload-theme', theme)
         }
       },
 
@@ -33,12 +34,9 @@ export const useThemeStore = create<ThemeState>()(
       },
     }),
     {
-      name: 'payload-theme',
-      onRehydrateStorage: () => (state) => {
-        // Sync DOM on rehydration
-        if (state && typeof document !== 'undefined') {
-          document.documentElement.setAttribute('data-theme', state.theme)
-        }
+      name: 'toggledawn-theme-store',
+      onRehydrateStorage: () => () => {
+        // Defer to ThemeProvider / InitTheme on 'payload-theme' so explicit selection never gets overwritten
       },
     },
   ),

@@ -202,17 +202,17 @@ export const OpsTimerManageModal: React.FC<OpsTimerManageModalProps> = ({
   const getTargetIcon = (type: OpsTimerTargetType) => {
     switch (type) {
       case 'habit':
-        return <Repeat className="w-4 h-4 text-purple-400" />
+        return <Repeat className="w-4 h-4 text-purple-600 dark:text-purple-400" />
       case 'mission':
-        return <Target className="w-4 h-4 text-emerald-400" />
+        return <Target className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
       case 'project':
-        return <FolderKanban className="w-4 h-4 text-[#00f0ff]" />
+        return <FolderKanban className="w-4 h-4 text-sky-600 dark:text-[#00f0ff]" />
       case 'book':
-        return <BookOpen className="w-4 h-4 text-amber-400" />
+        return <BookOpen className="w-4 h-4 text-amber-600 dark:text-amber-400" />
       case 'chapter':
-        return <Layers className="w-4 h-4 text-blue-400" />
+        return <Layers className="w-4 h-4 text-blue-600 dark:text-blue-400" />
       default:
-        return <Zap className="w-4 h-4 text-yellow-400" />
+        return <Zap className="w-4 h-4 text-amber-600 dark:text-yellow-400" />
     }
   }
 
@@ -224,23 +224,23 @@ export const OpsTimerManageModal: React.FC<OpsTimerManageModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="ops-timer-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 dark:bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
     >
-      <div className="hud-card-3d relative w-full max-w-lg max-h-[92vh] flex flex-col rounded-2xl bg-[#060e1d]/95 border border-[rgba(0,240,255,0.3)] shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_30px_rgba(0,240,255,0.15)] text-slate-100 overflow-hidden">
+      <div className="hud-card-3d relative w-full max-w-lg max-h-[92vh] flex flex-col rounded-2xl bg-white dark:bg-[#060e1d]/95 border border-sky-600/25 dark:border-[rgba(0,240,255,0.3)] shadow-2xl dark:shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_30px_rgba(0,240,255,0.15)] text-slate-900 dark:text-slate-100 overflow-hidden">
         {/* Top Accent Strip */}
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#00f0ff] via-[#10b981] to-[#f59e0b]" />
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-sky-600 via-emerald-500 to-amber-500 dark:from-[#00f0ff] dark:via-[#10b981] dark:to-[#f59e0b]" />
 
         {/* Modal Header */}
-        <div className="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between shrink-0">
+        <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-white/10 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[rgba(0,240,255,0.1)] border border-[#00f0ff]/30 flex items-center justify-center text-[#00f0ff]">
+            <div className="w-8 h-8 rounded-xl bg-sky-100 border border-sky-300 text-sky-700 dark:bg-[rgba(0,240,255,0.1)] dark:border-[#00f0ff]/30 dark:text-[#00f0ff] flex items-center justify-center">
               <Clock className="w-4 h-4" />
             </div>
             <div>
-              <h3 id="ops-timer-title" className="font-hud text-sm sm:text-base font-bold tracking-wider text-[#00f0ff] uppercase">
+              <h3 id="ops-timer-title" className="font-hud text-sm sm:text-base font-bold tracking-wider text-sky-700 dark:text-[#00f0ff] uppercase">
                 Ops Pomodoro Timer
               </h3>
-              <p className="font-data text-[9px] sm:text-[10px] text-slate-400 tracking-wider">
+              <p className="font-data text-[9px] sm:text-[10px] text-slate-600 dark:text-slate-400 tracking-wider">
                 {currentStep === 1 ? 'STEP 01 // SELECT OBJECTIVE' : 'STEP 02 // TARGET DURATION PICKER'}
               </p>
             </div>
@@ -249,7 +249,7 @@ export const OpsTimerManageModal: React.FC<OpsTimerManageModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-500 hover:text-slate-900 dark:bg-white/5 dark:hover:bg-white/10 dark:border-white/10 dark:text-slate-400 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -257,15 +257,15 @@ export const OpsTimerManageModal: React.FC<OpsTimerManageModalProps> = ({
 
         {/* Live / Paused Session Status Header */}
         {liveSession && liveSession.status !== 'completed' && (
-          <div className="mx-4 sm:mx-5 mt-3 p-3 rounded-xl bg-black/60 border border-amber-500/30 space-y-2">
+          <div className="mx-4 sm:mx-5 mt-3 p-3 rounded-xl bg-amber-50 dark:bg-black/60 border border-amber-300 dark:border-amber-500/30 space-y-2">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className={`w-2 h-2 rounded-full ${liveSession.status === 'running' ? 'bg-[#00ff9d] animate-pulse' : 'bg-amber-400'}`} />
+                <span className={`w-2 h-2 rounded-full ${liveSession.status === 'running' ? 'bg-emerald-600 dark:bg-[#00ff9d] animate-pulse' : 'bg-amber-600 dark:bg-amber-400'}`} />
                 <div className="truncate">
-                  <span className="font-hud text-[10px] text-amber-300 font-bold block truncate">
+                  <span className="font-hud text-[10px] text-amber-800 dark:text-amber-300 font-bold block truncate">
                     {liveSession.status === 'paused' ? 'PAUSED OBJECTIVE' : 'ACTIVE OBJECTIVE'}: {liveSession.target.title}
                   </span>
-                  <span className="font-data text-[9px] text-slate-400">
+                  <span className="font-data text-[9px] text-slate-600 dark:text-slate-400">
                     {Math.round(liveSession.totalElapsedSeconds / 60)}m elapsed / {Math.round(liveSession.targetDurationSeconds / 60)}m target • Cycle {liveSession.currentCycle}
                   </span>
                 </div>
@@ -281,10 +281,10 @@ export const OpsTimerManageModal: React.FC<OpsTimerManageModalProps> = ({
                       resumeSession(liveSession)
                       onClose()
                     }}
-                    className="px-2.5 py-1 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-hud text-[10px] font-bold hover:bg-emerald-500/30 flex items-center gap-1 active:scale-95 transition-all"
+                    className="px-2.5 py-1 rounded bg-emerald-100 border border-emerald-300 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-500/20 dark:border-emerald-500/40 dark:text-emerald-300 dark:hover:bg-emerald-500/30 font-hud text-[10px] font-bold flex items-center gap-1 active:scale-95 transition-all cursor-pointer"
                     title="Resume Paused Timer"
                   >
-                    <Play className="w-3 h-3 fill-emerald-300" /> RESUME
+                    <Play className="w-3 h-3 fill-emerald-700 dark:fill-emerald-300" /> RESUME
                   </button>
                 ) : (
                   <button
@@ -293,10 +293,10 @@ export const OpsTimerManageModal: React.FC<OpsTimerManageModalProps> = ({
                       triggerHaptic(20)
                       pauseSession()
                     }}
-                    className="px-2.5 py-1 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 font-hud text-[10px] font-bold hover:bg-amber-500/30 flex items-center gap-1 active:scale-95 transition-all"
+                    className="px-2.5 py-1 rounded bg-amber-100 border border-amber-300 text-amber-800 hover:bg-amber-200 dark:bg-amber-500/20 dark:border-amber-500/40 dark:text-amber-300 dark:hover:bg-amber-500/30 font-hud text-[10px] font-bold flex items-center gap-1 active:scale-95 transition-all cursor-pointer"
                     title="Pause Timer and save status to database"
                   >
-                    <Pause className="w-3 h-3 fill-amber-300" /> PAUSE
+                    <Pause className="w-3 h-3 fill-amber-700 dark:fill-amber-300" /> PAUSE
                   </button>
                 )}
 
@@ -307,10 +307,10 @@ export const OpsTimerManageModal: React.FC<OpsTimerManageModalProps> = ({
                     await quitSession()
                     onClose()
                   }}
-                  className="px-2.5 py-1 rounded bg-amber-500/10 border border-amber-500/25 text-amber-300 font-hud text-[10px] font-bold hover:bg-amber-500/20 flex items-center gap-1 active:scale-95 transition-all"
+                  className="px-2.5 py-1 rounded bg-amber-100 border border-amber-300 text-amber-800 hover:bg-amber-200 dark:bg-amber-500/10 dark:border-amber-500/25 dark:text-amber-300 font-hud text-[10px] font-bold dark:hover:bg-amber-500/20 flex items-center gap-1 active:scale-95 transition-all cursor-pointer"
                   title="Quit early: stops timer immediately and saves all data with start & end timestamps"
                 >
-                  <LogOut className="w-3 h-3 text-amber-400" /> QUIT (SAVE)
+                  <LogOut className="w-3 h-3 text-amber-700 dark:text-amber-400" /> QUIT (SAVE)
                 </button>
 
                 <button
@@ -320,16 +320,16 @@ export const OpsTimerManageModal: React.FC<OpsTimerManageModalProps> = ({
                     await terminateSession()
                     onClose()
                   }}
-                  className="px-2.5 py-1 rounded bg-red-500/20 border border-red-500/30 text-red-300 font-hud text-[10px] font-bold hover:bg-red-500/30 flex items-center gap-1 active:scale-95 transition-all"
+                  className="px-2.5 py-1 rounded bg-rose-100 border border-rose-300 text-rose-800 hover:bg-rose-200 dark:bg-red-500/20 dark:border-red-500/30 dark:text-red-300 font-hud text-[10px] font-bold dark:hover:bg-red-500/30 flex items-center gap-1 active:scale-95 transition-all cursor-pointer"
                   title="Terminate: stops timer immediately and destroys current all logs & related data"
                 >
-                  <Trash2 className="w-3 h-3 text-red-400" /> DESTROY
+                  <Trash2 className="w-3 h-3 text-rose-700 dark:text-red-400" /> DESTROY
                 </button>
               </div>
             </div>
 
             {/* Session status info */}
-            <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[9px] font-data text-slate-400">
+            <div className="pt-2 border-t border-amber-200 dark:border-white/5 flex items-center justify-between text-[9px] font-data text-slate-600 dark:text-slate-400">
               <span>Paused session is safely preserved in database.</span>
             </div>
           </div>
@@ -359,10 +359,10 @@ export const OpsTimerManageModal: React.FC<OpsTimerManageModalProps> = ({
                       triggerHaptic(10)
                       setActiveTab(tab.id as TabType)
                     }}
-                    className={`px-3 py-1.5 rounded-lg font-data text-xs whitespace-nowrap transition-all uppercase tracking-wider ${
+                    className={`px-3 py-1.5 rounded-lg font-data text-xs whitespace-nowrap transition-all uppercase tracking-wider cursor-pointer ${
                       activeTab === tab.id
-                        ? 'bg-[rgba(0,240,255,0.2)] text-[#00f0ff] border border-[rgba(0,240,255,0.4)] shadow-[0_0_10px_rgba(0,240,255,0.2)] font-bold'
-                        : 'bg-white/5 text-slate-400 hover:text-slate-200 border border-transparent'
+                        ? 'bg-sky-100 text-sky-800 border border-sky-400 dark:bg-[rgba(0,240,255,0.2)] dark:text-[#00f0ff] dark:border-[rgba(0,240,255,0.4)] shadow-xs font-bold'
+                        : 'bg-slate-100 text-slate-600 hover:text-slate-900 dark:bg-white/5 dark:text-slate-400 dark:hover:text-slate-200 border border-transparent'
                     }`}
                   >
                     {tab.label}
@@ -383,9 +383,9 @@ export const OpsTimerManageModal: React.FC<OpsTimerManageModalProps> = ({
               </div>
 
               {/* Custom Goal Input Card */}
-              <div className="p-3 rounded-xl bg-black/40 border border-white/10 hover:border-[#00f0ff]/30 transition-all">
-                <label className="font-hud text-[9px] uppercase tracking-wider text-slate-400 block mb-1.5 flex items-center gap-1.5">
-                  <Sparkles className="w-3 h-3 text-[#00f0ff]" />
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/10 hover:border-sky-400 dark:hover:border-[#00f0ff]/30 transition-all">
+                <label className="font-hud text-[9px] uppercase tracking-wider text-slate-600 dark:text-slate-400 block mb-1.5 flex items-center gap-1.5 font-semibold">
+                  <Sparkles className="w-3 h-3 text-sky-600 dark:text-[#00f0ff]" />
                   Custom On-Demand Objective
                 </label>
                 <div className="flex items-center gap-2">
@@ -410,7 +410,7 @@ export const OpsTimerManageModal: React.FC<OpsTimerManageModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setCurrentStep(2)}
-                      className="px-3 py-2 rounded-lg bg-[rgba(0,240,255,0.15)] border border-[#00f0ff]/40 text-[#00f0ff] font-hud text-[11px] font-bold"
+                      className="px-3 py-2 rounded-lg bg-sky-600 text-white border border-sky-700 dark:bg-[rgba(0,240,255,0.15)] dark:border-[#00f0ff]/40 dark:text-[#00f0ff] font-hud text-[11px] font-bold cursor-pointer"
                     >
                       Use
                     </button>
@@ -436,30 +436,30 @@ export const OpsTimerManageModal: React.FC<OpsTimerManageModalProps> = ({
                           setSelectedTarget(item)
                           setCustomGoalTitle('')
                         }}
-                        className={`w-full p-3 rounded-xl flex items-center justify-between text-left transition-all ${
+                        className={`w-full p-3 rounded-xl flex items-center justify-between text-left transition-all cursor-pointer ${
                           isSelected
-                            ? 'bg-[rgba(0,240,255,0.15)] border border-[#00f0ff] shadow-[0_0_15px_rgba(0,240,255,0.25)]'
-                            : 'bg-black/30 border border-white/5 hover:border-white/20 hover:bg-white/[0.04]'
+                            ? 'bg-sky-50 border border-sky-500 shadow-xs dark:bg-[rgba(0,240,255,0.15)] dark:border-[#00f0ff] dark:shadow-[0_0_15px_rgba(0,240,255,0.25)]'
+                            : 'bg-slate-50 border border-slate-200 hover:border-sky-300 hover:bg-sky-50/50 dark:bg-black/30 dark:border-white/5 dark:hover:border-white/20 dark:hover:bg-white/[0.04]'
                         }`}
                       >
                         <div className="flex items-center gap-3 min-w-0 pr-2">
-                          <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+                          <div className="w-8 h-8 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center shrink-0">
                             {getTargetIcon(item.type)}
                           </div>
                           <div className="truncate">
-                            <p className="font-hud text-xs font-bold text-slate-200 truncate">
+                            <p className="font-hud text-xs font-bold text-slate-900 dark:text-slate-200 truncate">
                               {item.title}
                             </p>
-                            <p className="font-data text-[9px] text-slate-400 tracking-wider truncate">
+                            <p className="font-data text-[9px] text-slate-600 dark:text-slate-400 tracking-wider truncate">
                               {item.subtitle}
                             </p>
                           </div>
                         </div>
 
                         {isSelected ? (
-                          <CheckCircle2 className="w-4 h-4 text-[#00f0ff] shrink-0" />
+                          <CheckCircle2 className="w-4 h-4 text-sky-600 dark:text-[#00f0ff] shrink-0" />
                         ) : (
-                          <span className="font-mono text-[9px] px-1.5 py-0.5 rounded bg-white/5 text-slate-500 uppercase tracking-widest shrink-0">
+                          <span className="font-mono text-[9px] px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-600 dark:bg-white/5 dark:text-slate-500 uppercase tracking-widest shrink-0">
                             {item.type}
                           </span>
                         )}
@@ -475,14 +475,14 @@ export const OpsTimerManageModal: React.FC<OpsTimerManageModalProps> = ({
                ───────────────────────────────────────────────────────────── */
             <div className="space-y-5">
               {/* Selected Target Summary Badge */}
-              <div className="p-3 rounded-xl bg-[rgba(0,240,255,0.06)] border border-[#00f0ff]/30 flex items-center justify-between">
+              <div className="p-3 rounded-xl bg-sky-50 dark:bg-[rgba(0,240,255,0.06)] border border-sky-300 dark:border-[#00f0ff]/30 flex items-center justify-between">
                 <div className="flex items-center gap-2.5 truncate">
                   {getTargetIcon(selectedTarget?.type || 'custom')}
                   <div className="truncate">
-                    <span className="font-data text-[9px] text-[#00f0ff] uppercase tracking-wider block">
+                    <span className="font-data text-[9px] text-sky-700 dark:text-[#00f0ff] uppercase tracking-wider block font-semibold">
                       Target Goal
                     </span>
-                    <span className="font-hud text-xs font-bold text-slate-200 truncate block">
+                    <span className="font-hud text-xs font-bold text-slate-900 dark:text-slate-200 truncate block">
                       {selectedTarget?.title || customGoalTitle || 'Custom Focus Sprint'}
                     </span>
                   </div>
@@ -490,7 +490,7 @@ export const OpsTimerManageModal: React.FC<OpsTimerManageModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setCurrentStep(1)}
-                  className="font-hud text-[10px] text-[#00f0ff] underline hover:opacity-80 shrink-0"
+                  className="font-hud text-[10px] text-sky-700 dark:text-[#00f0ff] underline hover:opacity-80 shrink-0 cursor-pointer"
                 >
                   Change
                 </button>
@@ -498,7 +498,7 @@ export const OpsTimerManageModal: React.FC<OpsTimerManageModalProps> = ({
 
               {/* Quick Duration Preset Pills */}
               <div>
-                <label className="font-hud text-[10px] tracking-wider text-slate-400 uppercase block mb-2">
+                <label className="font-hud text-[10px] tracking-wider text-slate-600 dark:text-slate-400 uppercase block mb-2 font-semibold">
                   Quick Duration Presets
                 </label>
                 <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
@@ -509,10 +509,10 @@ export const OpsTimerManageModal: React.FC<OpsTimerManageModalProps> = ({
                         key={p.minutes}
                         type="button"
                         onClick={() => handleSelectPreset(p.minutes)}
-                        className={`p-2 rounded-xl border text-center transition-all ${
+                        className={`p-2 rounded-xl border text-center transition-all cursor-pointer ${
                           isSelected
-                            ? 'bg-[#00f0ff]/20 border-[#00f0ff] text-[#00f0ff] shadow-[0_0_12px_rgba(0,240,255,0.3)] font-bold'
-                            : 'bg-black/30 border-white/10 text-slate-300 hover:border-white/25'
+                            ? 'bg-sky-100 border-sky-600 text-sky-800 dark:bg-[#00f0ff]/20 dark:border-[#00f0ff] dark:text-[#00f0ff] shadow-xs font-bold'
+                            : 'bg-slate-100 border-slate-200 text-slate-700 hover:border-slate-300 dark:bg-black/30 dark:border-white/10 dark:text-slate-300 dark:hover:border-white/25'
                         }`}
                       >
                         <span className="font-data text-xs font-bold block">{p.label}</span>
@@ -523,57 +523,57 @@ export const OpsTimerManageModal: React.FC<OpsTimerManageModalProps> = ({
                 </div>
               </div>
 
-              {/* Tactical Cyberpunk Stepper Controls */}
-              <div className="p-4 rounded-2xl bg-black/50 border border-white/10">
+              {/* Tactical Stepper Controls */}
+              <div className="p-4 rounded-2xl bg-slate-100/80 dark:bg-black/50 border border-slate-200 dark:border-white/10">
                 <div className="flex items-center justify-center gap-6 sm:gap-10">
                   {/* Hours Stepper */}
                   <div className="flex flex-col items-center">
-                    <span className="font-hud text-[9px] text-slate-400 uppercase tracking-widest mb-1">
+                    <span className="font-hud text-[9px] text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1">
                       HOURS
                     </span>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => handleAdjustHours(-1)}
-                        className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 font-hud text-lg text-slate-200 flex items-center justify-center transition-all"
+                        className="w-10 h-10 rounded-xl bg-white hover:bg-slate-50 dark:bg-white/5 dark:hover:bg-white/10 active:scale-95 border border-slate-300 dark:border-white/10 font-hud text-lg text-slate-800 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer"
                       >
                         -
                       </button>
-                      <span className="w-14 sm:w-16 text-center font-data text-3xl sm:text-4xl font-black text-[#00f0ff] tracking-wider text-glow-cyan">
+                      <span className="w-14 sm:w-16 text-center font-data text-3xl sm:text-4xl font-black text-sky-700 dark:text-[#00f0ff] tracking-wider text-glow-cyan">
                         {String(durationHours).padStart(2, '0')}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleAdjustHours(1)}
-                        className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 font-hud text-lg text-slate-200 flex items-center justify-center transition-all"
+                        className="w-10 h-10 rounded-xl bg-white hover:bg-slate-50 dark:bg-white/5 dark:hover:bg-white/10 active:scale-95 border border-slate-300 dark:border-white/10 font-hud text-lg text-slate-800 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer"
                       >
                         +
                       </button>
                     </div>
                   </div>
 
-                  <span className="text-2xl text-slate-600 font-data pb-2">:</span>
+                  <span className="text-2xl text-slate-400 dark:text-slate-600 font-data pb-2">:</span>
 
                   {/* Minutes Stepper */}
                   <div className="flex flex-col items-center">
-                    <span className="font-hud text-[9px] text-slate-400 uppercase tracking-widest mb-1">
+                    <span className="font-hud text-[9px] text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1">
                       MINUTES
                     </span>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => handleAdjustMinutes(-5)}
-                        className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 font-hud text-lg text-slate-200 flex items-center justify-center transition-all"
+                        className="w-10 h-10 rounded-xl bg-white hover:bg-slate-50 dark:bg-white/5 dark:hover:bg-white/10 active:scale-95 border border-slate-300 dark:border-white/10 font-hud text-lg text-slate-800 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer"
                       >
                         -
                       </button>
-                      <span className="w-14 sm:w-16 text-center font-data text-3xl sm:text-4xl font-black text-[#00f0ff] tracking-wider text-glow-cyan">
+                      <span className="w-14 sm:w-16 text-center font-data text-3xl sm:text-4xl font-black text-sky-700 dark:text-[#00f0ff] tracking-wider text-glow-cyan">
                         {String(durationMinutes).padStart(2, '0')}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleAdjustMinutes(5)}
-                        className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 font-hud text-lg text-slate-200 flex items-center justify-center transition-all"
+                        className="w-10 h-10 rounded-xl bg-white hover:bg-slate-50 dark:bg-white/5 dark:hover:bg-white/10 active:scale-95 border border-slate-300 dark:border-white/10 font-hud text-lg text-slate-800 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer"
                       >
                         +
                       </button>
@@ -582,19 +582,19 @@ export const OpsTimerManageModal: React.FC<OpsTimerManageModalProps> = ({
                 </div>
 
                 {/* Pomodoro Cycles Calculation Breakdown */}
-                <div className="mt-4 pt-3 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 font-data text-[10px] text-slate-400">
+                <div className="mt-4 pt-3 border-t border-slate-200 dark:border-white/5 flex flex-wrap items-center justify-between gap-2 font-data text-[10px] text-slate-600 dark:text-slate-400">
                   <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[#f59e0b]" />
-                    Cycle Blueprint: <strong className="text-white">{estimatedPomodoros} Pomodoro Sprints</strong>
+                    <span className="w-2 h-2 rounded-full bg-amber-500 dark:bg-[#f59e0b]" />
+                    Cycle Blueprint: <strong className="text-slate-900 dark:text-white">{estimatedPomodoros} Pomodoro Sprints</strong>
                   </span>
                   <span>
-                    Focus: <strong className="text-white">{totalFocusMinutes}m</strong> (25m sprints + 5m breaks)
+                    Focus: <strong className="text-slate-900 dark:text-white">{totalFocusMinutes}m</strong> (25m sprints + 5m breaks)
                   </span>
                 </div>
               </div>
 
               {/* Temporary Cache Notice */}
-              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 font-data text-[10px] flex items-center gap-2">
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-300 font-data text-[10px] flex items-center gap-2">
                 <Sparkles className="w-4 h-4 shrink-0" />
                 <span>
                   <strong>Zero premature DB writes:</strong> Your targeted duration is cached in client memory and only written to the database on completion, pause, or termination.
@@ -605,13 +605,13 @@ export const OpsTimerManageModal: React.FC<OpsTimerManageModalProps> = ({
         </div>
 
         {/* Modal Footer Controls */}
-        <div className="p-4 sm:p-5 border-t border-white/10 bg-black/40 flex items-center justify-between shrink-0">
+        <div className="p-4 sm:p-5 border-t border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 flex items-center justify-between shrink-0">
           {currentStep === 2 ? (
             <>
               <button
                 type="button"
                 onClick={() => setCurrentStep(1)}
-                className="px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/5 text-slate-300 font-hud text-xs hover:bg-white/10 flex items-center gap-2"
+                className="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-hud text-xs hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 flex items-center gap-2 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" /> Back
               </button>
@@ -620,9 +620,9 @@ export const OpsTimerManageModal: React.FC<OpsTimerManageModalProps> = ({
                 type="button"
                 onClick={handleStartTimer}
                 disabled={totalMinutes <= 0}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00f0ff] to-[#00ff9d] text-black font-hud text-xs font-black tracking-widest uppercase hover:opacity-95 shadow-[0_0_20px_rgba(0,240,255,0.4)] flex items-center gap-2 disabled:opacity-40"
+                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-emerald-600 dark:from-[#00f0ff] dark:to-[#00ff9d] text-white dark:text-black font-hud text-xs font-black tracking-widest uppercase hover:opacity-95 shadow-md dark:shadow-[0_0_20px_rgba(0,240,255,0.4)] flex items-center gap-2 disabled:opacity-40 cursor-pointer"
               >
-                <Play className="w-4 h-4 fill-black" />
+                <Play className="w-4 h-4 fill-white dark:fill-black" />
                 Start Ops Timer
               </button>
             </>
@@ -639,7 +639,7 @@ export const OpsTimerManageModal: React.FC<OpsTimerManageModalProps> = ({
                   triggerHaptic(20)
                   setCurrentStep(2)
                 }}
-                className="px-5 py-2.5 rounded-xl bg-[rgba(0,240,255,0.2)] border border-[#00f0ff]/50 text-[#00f0ff] font-hud text-xs font-bold tracking-wider uppercase hover:bg-[rgba(0,240,255,0.3)] shadow-[0_0_15px_rgba(0,240,255,0.2)] flex items-center gap-2 disabled:opacity-30 disabled:pointer-events-none"
+                className="px-5 py-2.5 rounded-xl bg-sky-600 text-white border border-sky-700 hover:bg-sky-700 dark:bg-[rgba(0,240,255,0.2)] dark:border-[#00f0ff]/50 dark:text-[#00f0ff] font-hud text-xs font-bold tracking-wider uppercase dark:hover:bg-[rgba(0,240,255,0.3)] flex items-center gap-2 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
               >
                 Next: Set Duration <ArrowRight className="w-3.5 h-3.5" />
               </button>

@@ -137,7 +137,7 @@ export const PieChartComponent: React.FC<PieChartProps> = ({ timeLogs: propLogs 
           r={r}
           fill={seg.fill}
           opacity={0.85}
-          stroke="rgba(3,7,18,0.5)"
+          stroke="var(--td-chart-donut-stroke)"
           strokeWidth={1.5}
           suppressHydrationWarning
         >
@@ -171,8 +171,8 @@ export const PieChartComponent: React.FC<PieChartProps> = ({ timeLogs: propLogs 
           key={i}
           d={d}
           fill={seg.fill}
-          opacity={0.85}
-          stroke="rgba(3,7,18,0.5)"
+          opacity={0.88}
+          stroke="var(--td-chart-donut-stroke)"
           strokeWidth={1.5}
           suppressHydrationWarning
         >
@@ -186,14 +186,14 @@ export const PieChartComponent: React.FC<PieChartProps> = ({ timeLogs: propLogs 
     <div className="hud-card corner-brackets p-4 sm:p-5 space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2">
-          <PieIcon className="w-4 h-4 text-[#00f0ff]" />
-          <h3 className="font-hud text-[10px] sm:text-xs tracking-[2px] text-[#00f0ff] text-glow-cyan uppercase">
+          <PieIcon className="w-4 h-4 text-sky-600 dark:text-[#00f0ff]" />
+          <h3 className="font-hud text-[10px] sm:text-xs tracking-[2px] text-sky-700 dark:text-[#00f0ff] text-glow-cyan uppercase font-bold">
             Time Distribution
           </h3>
         </div>
 
         <div className="flex items-center gap-2">
-          <Calendar className="w-3.5 h-3.5 text-[#00f0ff]/40" />
+          <Calendar className="w-3.5 h-3.5 text-sky-600/60 dark:text-[#00f0ff]/40" />
           <input
             type="date"
             value={selectedDate}
@@ -206,13 +206,13 @@ export const PieChartComponent: React.FC<PieChartProps> = ({ timeLogs: propLogs 
 
       {loading ? (
         <div className="flex items-center justify-center h-40">
-          <span className="font-data text-xs text-[#00f0ff]/40 animate-pulse">{'// LOADING DATA... //'}</span>
+          <span className="font-data text-xs text-sky-700/60 dark:text-[#00f0ff]/40 animate-pulse">{'// LOADING DATA... //'}</span>
         </div>
       ) : segments.length === 0 ? (
         <div className="flex flex-col items-center justify-center h-40 text-center">
-          <PieIcon className="w-8 h-8 text-slate-700 mb-2" />
-          <span className="font-data text-xs text-slate-500">No time logs for this date</span>
-          <span className="font-body text-[10px] text-slate-600 mt-0.5">Log some time to see your distribution</span>
+          <PieIcon className="w-8 h-8 text-slate-400 dark:text-slate-700 mb-2" />
+          <span className="font-data text-xs text-slate-600 dark:text-slate-500">No time logs for this date</span>
+          <span className="font-body text-[10px] text-slate-500 dark:text-slate-600 mt-0.5">Log some time to see your distribution</span>
         </div>
       ) : (
         <div className="flex flex-col sm:flex-row items-center gap-5">
@@ -222,7 +222,7 @@ export const PieChartComponent: React.FC<PieChartProps> = ({ timeLogs: propLogs 
               width="160"
               height="160"
               viewBox="0 0 160 160"
-              className="drop-shadow-[0_0_12px_rgba(0,240,255,0.1)]"
+              className="dark:drop-shadow-[0_0_12px_rgba(0,240,255,0.1)]"
               suppressHydrationWarning
             >
               {renderPieVisual()}
@@ -231,8 +231,8 @@ export const PieChartComponent: React.FC<PieChartProps> = ({ timeLogs: propLogs 
                 cx="80"
                 cy="80"
                 r="35"
-                fill="rgba(3,7,18,0.9)"
-                stroke="rgba(0,240,255,0.08)"
+                fill="var(--td-chart-donut-hole)"
+                stroke="var(--td-border)"
                 strokeWidth="1"
                 suppressHydrationWarning
               />
@@ -240,10 +240,9 @@ export const PieChartComponent: React.FC<PieChartProps> = ({ timeLogs: propLogs 
                 x="80"
                 y="76"
                 textAnchor="middle"
-                className="font-data"
-                fill="#00f0ff"
+                className="font-data font-bold"
+                fill="var(--td-chart-line)"
                 fontSize="14"
-                opacity="0.9"
                 suppressHydrationWarning
               >
                 {Math.round(total / 60)}h
@@ -253,7 +252,7 @@ export const PieChartComponent: React.FC<PieChartProps> = ({ timeLogs: propLogs 
                 y="92"
                 textAnchor="middle"
                 className="font-hud"
-                fill="rgba(148,163,184,0.5)"
+                fill="var(--td-chart-label)"
                 fontSize="6"
                 letterSpacing="1.5"
                 suppressHydrationWarning
@@ -269,11 +268,11 @@ export const PieChartComponent: React.FC<PieChartProps> = ({ timeLogs: propLogs 
               <div key={seg.category} className="flex items-center gap-2">
                 <div
                   className="w-2.5 h-2.5 rounded-sm shrink-0"
-                  style={{ backgroundColor: seg.fill, boxShadow: `0 0 6px ${seg.fill}40` }}
+                  style={{ backgroundColor: seg.fill, boxShadow: `0 0 6px ${seg.fill}35` }}
                 />
                 <div className="min-w-0">
-                  <span className="font-body text-[11px] text-slate-300 block truncate">{seg.label}</span>
-                  <span className="font-data text-[10px] text-slate-500">
+                  <span className="font-body text-[11px] text-slate-800 dark:text-slate-300 block truncate font-medium">{seg.label}</span>
+                  <span className="font-data text-[10px] text-slate-600 dark:text-slate-500">
                     {Math.round(seg.duration / 60)}h {seg.duration % 60}m — {seg.percentage}%
                   </span>
                 </div>

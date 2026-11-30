@@ -151,21 +151,21 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/45 dark:bg-black/75 backdrop-blur-sm p-3 sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className="w-full max-w-lg bg-[#060e1d]/98 border border-[#00f0ff]/30 rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_30px_rgba(0,240,255,0.12)] overflow-hidden">
+      <div className="w-full max-w-lg bg-white dark:bg-[#060e1d]/98 border border-slate-200 dark:border-[#00f0ff]/30 rounded-2xl shadow-2xl dark:shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_30px_rgba(0,240,255,0.12)] overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-white/10">
+        <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-transparent">
           <div className="flex items-center gap-2">
             {mode === 'edit' ? (
-              <Pencil className="w-4 h-4 text-[#00f0ff]" />
+              <Pencil className="w-4 h-4 text-sky-600 dark:text-[#00f0ff]" />
             ) : (
-              <Sparkles className="w-4 h-4 text-[#00f0ff]" />
+              <Sparkles className="w-4 h-4 text-sky-600 dark:text-[#00f0ff]" />
             )}
-            <span className="font-hud text-xs uppercase tracking-wider text-slate-100 font-bold">
+            <span className="font-hud text-xs uppercase tracking-wider text-slate-900 dark:text-slate-100 font-bold">
               {mode === 'edit' ? 'Edit Planner Details' : 'Tactical Planner Setup'}
             </span>
           </div>
@@ -182,10 +182,10 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
                   title={`Step ${s}`}
                   className={`w-5 h-5 rounded-full font-data text-[9px] flex items-center justify-center transition-all border ${
                     s === step
-                      ? 'bg-[#00f0ff] text-[#060e1a] border-[#00f0ff] font-bold shadow-[0_0_8px_#00f0ff]'
+                      ? 'bg-sky-600 dark:bg-[#00f0ff] text-white dark:text-[#060e1a] border-sky-700 dark:border-[#00f0ff] font-bold shadow-sm dark:shadow-[0_0_8px_#00f0ff]'
                       : s < step || mode === 'edit'
-                        ? 'bg-[#00f0ff]/15 text-[#00f0ff] border-[#00f0ff]/40 hover:bg-[#00f0ff]/25'
-                        : 'bg-white/5 text-slate-500 border-white/10'
+                        ? 'bg-sky-100 dark:bg-[#00f0ff]/15 text-sky-700 dark:text-[#00f0ff] border-sky-300 dark:border-[#00f0ff]/40 hover:bg-sky-200 dark:hover:bg-[#00f0ff]/25'
+                        : 'bg-slate-100 dark:bg-white/5 text-slate-400 dark:text-slate-500 border-slate-200 dark:border-white/10'
                   }`}
                 >
                   {s}
@@ -195,7 +195,7 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-1 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-all"
+              className="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all"
               title="Close"
             >
               <X className="w-4 h-4" />
@@ -208,26 +208,26 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
           {/* ═══ STEP 1: Identity ═══ */}
           {step === 1 && (
             <div className="space-y-4">
-              <p className="font-hud text-[10px] uppercase tracking-[2px] text-[#00f0ff]/80">
+              <p className="font-hud text-[10px] uppercase tracking-[2px] text-sky-700 dark:text-[#00f0ff]/80">
                 Step 1 · Planner Identity
               </p>
 
               <div>
-                <label className="font-data text-[10px] text-slate-400 uppercase tracking-wider block mb-1.5">
-                  Title <span className="text-rose-400">*</span>
+                <label className="font-data text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider block mb-1.5">
+                  Title <span className="text-rose-500 dark:text-rose-400">*</span>
                 </label>
                 <input
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Enter planner title..."
-                  className="w-full px-3 py-2.5 rounded-xl bg-black/45 border border-white/15 focus:border-[#00f0ff]/60 text-slate-100 font-body text-sm placeholder:text-slate-600 outline-none transition-all"
+                  className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-black/45 border border-slate-300 dark:border-white/15 focus:border-sky-500 dark:focus:border-[#00f0ff]/60 text-slate-900 dark:text-slate-100 font-body text-sm placeholder:text-slate-400 dark:placeholder:text-slate-600 outline-none transition-all"
                   autoFocus
                 />
               </div>
 
               <div>
-                <label className="font-data text-[10px] text-slate-400 uppercase tracking-wider block mb-1.5">
+                <label className="font-data text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider block mb-1.5">
                   Description
                 </label>
                 <textarea
@@ -235,12 +235,12 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Brief overview of this planner's purpose..."
                   rows={3}
-                  className="w-full px-3 py-2.5 rounded-xl bg-black/45 border border-white/15 focus:border-[#00f0ff]/60 text-slate-100 font-body text-sm placeholder:text-slate-600 outline-none transition-all resize-none"
+                  className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-black/45 border border-slate-300 dark:border-white/15 focus:border-sky-500 dark:focus:border-[#00f0ff]/60 text-slate-900 dark:text-slate-100 font-body text-sm placeholder:text-slate-400 dark:placeholder:text-slate-600 outline-none transition-all resize-none"
                 />
               </div>
 
               <div>
-                <label className="font-data text-[10px] text-slate-400 uppercase tracking-wider block mb-1.5">
+                <label className="font-data text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider block mb-1.5">
                   Card Accent Color
                 </label>
                 <div className="flex items-center gap-2">
@@ -250,7 +250,9 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
                       type="button"
                       onClick={() => setColor(col)}
                       className={`w-6 h-6 rounded-full border transition-transform ${
-                        color === col ? 'scale-110 border-white ring-2 ring-[#00f0ff]/60' : 'border-white/25'
+                        color === col
+                          ? 'scale-110 border-slate-900 dark:border-white ring-2 ring-sky-500/60 dark:ring-[#00f0ff]/60'
+                          : 'border-slate-300 dark:border-white/25'
                       }`}
                       style={{ backgroundColor: col }}
                     />
@@ -263,17 +265,17 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
           {/* ═══ STEP 2: Assignment & Classification ═══ */}
           {step === 2 && (
             <div className="space-y-4">
-              <p className="font-hud text-[10px] uppercase tracking-[2px] text-[#00f0ff]/80">
+              <p className="font-hud text-[10px] uppercase tracking-[2px] text-sky-700 dark:text-[#00f0ff]/80">
                 Step 2 · Assignment & Classification
               </p>
 
               {/* Optional Project / Mission Selectors */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="font-data text-[10px] text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
+                  <label className="font-data text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
                     <FolderKanban className="w-3 h-3" /> Project (Optional)
                     {preSelectedProjectId && selectedProject === preSelectedProjectId && (
-                      <span className="text-[#00f0ff]">(auto)</span>
+                      <span className="text-sky-700 dark:text-[#00f0ff]">(auto)</span>
                     )}
                   </label>
                   <select
@@ -281,7 +283,7 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
                     onChange={(e) =>
                       setSelectedProject(e.target.value ? Number(e.target.value) : undefined)
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-black/45 border border-white/15 focus:border-[#00f0ff]/50 text-slate-200 font-body text-xs outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black/45 border border-slate-300 dark:border-white/15 focus:border-sky-500 dark:focus:border-[#00f0ff]/50 text-slate-800 dark:text-slate-200 font-body text-xs outline-none"
                   >
                     <option value="">None (Standalone)</option>
                     {projects.map((p) => (
@@ -293,10 +295,10 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
                 </div>
 
                 <div>
-                  <label className="font-data text-[10px] text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
+                  <label className="font-data text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
                     <Target className="w-3 h-3" /> Mission (Optional)
                     {preSelectedMissionId && selectedMission === preSelectedMissionId && (
-                      <span className="text-[#00f0ff]">(auto)</span>
+                      <span className="text-sky-700 dark:text-[#00f0ff]">(auto)</span>
                     )}
                   </label>
                   <select
@@ -304,7 +306,7 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
                     onChange={(e) =>
                       setSelectedMission(e.target.value ? Number(e.target.value) : undefined)
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-black/45 border border-white/15 focus:border-[#00f0ff]/50 text-slate-200 font-body text-xs outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black/45 border border-slate-300 dark:border-white/15 focus:border-sky-500 dark:focus:border-[#00f0ff]/50 text-slate-800 dark:text-slate-200 font-body text-xs outline-none"
                   >
                     <option value="">None (Standalone)</option>
                     {missions.map((m) => (
@@ -318,7 +320,7 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
 
               {/* Category Checkboxes */}
               <div>
-                <label className="font-data text-[10px] text-slate-400 uppercase tracking-wider block mb-2">
+                <label className="font-data text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider block mb-2">
                   Categories
                 </label>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -331,8 +333,8 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
                         onClick={() => toggleCategory(cat.value)}
                         className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-left font-data text-[10px] transition-all border ${
                           checked
-                            ? 'bg-[#00f0ff]/15 border-[#00f0ff]/45 text-[#00f0ff]'
-                            : 'bg-black/35 border-white/10 text-slate-400 hover:border-white/25'
+                            ? 'bg-sky-100 dark:bg-[#00f0ff]/15 border-sky-400 dark:border-[#00f0ff]/45 text-sky-800 dark:text-[#00f0ff]'
+                            : 'bg-slate-50 dark:bg-black/35 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-white/25'
                         }`}
                       >
                         <span>{cat.emoji}</span>
@@ -346,7 +348,7 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
 
               {/* Tags */}
               <div>
-                <label className="font-data text-[10px] text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
+                <label className="font-data text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
                   <Tag className="w-3 h-3" /> Tags
                 </label>
                 <div className="flex gap-2">
@@ -361,12 +363,12 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
                       }
                     }}
                     placeholder="Add tag & press Enter..."
-                    className="flex-1 px-3 py-2 rounded-xl bg-black/45 border border-white/15 focus:border-[#00f0ff]/50 text-slate-200 font-body text-xs outline-none"
+                    className="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-black/45 border border-slate-300 dark:border-white/15 focus:border-sky-500 dark:focus:border-[#00f0ff]/50 text-slate-800 dark:text-slate-200 font-body text-xs outline-none placeholder:text-slate-400 dark:placeholder:text-slate-600"
                   />
                   <button
                     type="button"
                     onClick={addTag}
-                    className="px-3 py-2 rounded-xl bg-[#00f0ff]/15 border border-[#00f0ff]/35 text-[#00f0ff] font-hud text-[10px] hover:bg-[#00f0ff]/25 transition-all"
+                    className="px-3 py-2 rounded-xl bg-sky-100 dark:bg-[#00f0ff]/15 border border-sky-300 dark:border-[#00f0ff]/35 text-sky-700 dark:text-[#00f0ff] font-hud text-[10px] hover:bg-sky-200 dark:hover:bg-[#00f0ff]/25 transition-all"
                   >
                     Add
                   </button>
@@ -376,13 +378,13 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
                     {tags.map((tag) => (
                       <span
                         key={tag}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#00f0ff]/10 border border-[#00f0ff]/25 text-[9px] font-data text-[#00f0ff]"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-[#00f0ff]/10 border border-sky-300 dark:border-[#00f0ff]/25 text-[9px] font-data text-sky-700 dark:text-[#00f0ff]"
                       >
                         #{tag}
                         <button
                           type="button"
                           onClick={() => removeTag(tag)}
-                          className="hover:text-rose-400"
+                          className="hover:text-rose-600 dark:hover:text-rose-400"
                         >
                           <X className="w-2.5 h-2.5" />
                         </button>
@@ -397,33 +399,33 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
           {/* ═══ STEP 3: Google Integrations & Plan Type Notice ═══ */}
           {step === 3 && (
             <div className="space-y-4">
-              <p className="font-hud text-[10px] uppercase tracking-[2px] text-[#00f0ff]/80">
+              <p className="font-hud text-[10px] uppercase tracking-[2px] text-sky-700 dark:text-[#00f0ff]/80">
                 Step 3 · Google Calendar, Tasks & Canvas Mode
               </p>
 
-              <div className="p-3.5 rounded-xl bg-black/35 border border-white/10 space-y-2.5">
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-black/35 border border-slate-200 dark:border-white/10 space-y-2.5">
                 {/* Google Tasks Status */}
                 <div
                   className={`flex items-center gap-3 p-3 rounded-lg border ${
                     isGoogleConnected
-                      ? 'bg-emerald-500/10 border-emerald-500/35'
-                      : 'bg-white/5 border-white/10'
+                      ? 'bg-emerald-50 border-emerald-300 dark:bg-emerald-500/10 dark:border-emerald-500/35'
+                      : 'bg-white border-slate-200 dark:bg-white/5 dark:border-white/10'
                   }`}
                 >
                   <CheckSquare
                     className={`w-4 h-4 shrink-0 ${
-                      isGoogleConnected ? 'text-emerald-400' : 'text-slate-400'
+                      isGoogleConnected ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'
                     }`}
                   />
                   <div className="min-w-0 flex-1">
                     <p
                       className={`font-hud text-[10px] font-bold ${
-                        isGoogleConnected ? 'text-emerald-300' : 'text-slate-300'
+                        isGoogleConnected ? 'text-emerald-800 dark:text-emerald-300' : 'text-slate-800 dark:text-slate-300'
                       }`}
                     >
                       {isGoogleConnected ? 'Google Tasks Connected' : 'Google Tasks Not Connected'}
                     </p>
-                    <p className="font-data text-[9px] text-slate-400">
+                    <p className="font-data text-[9px] text-slate-600 dark:text-slate-400">
                       {isGoogleConnected
                         ? 'Embed live Google Tasks & Lists inside any canvas node'
                         : 'Sign in with Google to sync Google Task Lists'}
@@ -435,19 +437,19 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
                 <div
                   className={`flex items-center gap-3 p-3 rounded-lg border ${
                     isGoogleConnected && hasCalendarScope
-                      ? 'bg-emerald-500/10 border-emerald-500/35'
-                      : 'bg-white/5 border-white/10'
+                      ? 'bg-emerald-50 border-emerald-300 dark:bg-emerald-500/10 dark:border-emerald-500/35'
+                      : 'bg-white border-slate-200 dark:bg-white/5 dark:border-white/10'
                   }`}
                 >
                   <Calendar
                     className={`w-4 h-4 shrink-0 ${
-                      isGoogleConnected && hasCalendarScope ? 'text-emerald-400' : 'text-rose-400'
+                      isGoogleConnected && hasCalendarScope ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
                     }`}
                   />
                   <div className="min-w-0 flex-1">
                     <p
                       className={`font-hud text-[10px] font-bold ${
-                        isGoogleConnected && hasCalendarScope ? 'text-emerald-300' : 'text-slate-200'
+                        isGoogleConnected && hasCalendarScope ? 'text-emerald-800 dark:text-emerald-300' : 'text-slate-800 dark:text-slate-200'
                       }`}
                     >
                       {isGoogleConnected && hasCalendarScope
@@ -456,7 +458,7 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
                           ? 'Google Account Linked (Calendar Sync Optional)'
                           : 'Google Calendar Not Connected'}
                     </p>
-                    <p className="font-data text-[9px] text-slate-400">
+                    <p className="font-data text-[9px] text-slate-600 dark:text-slate-400">
                       {isGoogleConnected && hasCalendarScope
                         ? 'Pick dates & sync live events directly on canvas'
                         : 'Grant Calendar permission or use the built-in date & schedule picker'}
@@ -467,7 +469,7 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
                 {(!isGoogleConnected || !hasCalendarScope) && (
                   <a
                     href={googleAuthHref}
-                    className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/20 hover:border-[#00f0ff]/40 transition-all"
+                    className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-white hover:bg-slate-100 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-300 dark:border-white/20 hover:border-sky-400 dark:hover:border-[#00f0ff]/40 transition-all shadow-sm dark:shadow-none"
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24">
                       <path
@@ -487,7 +489,7 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
                         fill="#EA4335"
                       />
                     </svg>
-                    <span className="font-hud text-[10px] uppercase tracking-wider text-slate-200">
+                    <span className="font-hud text-[10px] uppercase tracking-wider text-slate-800 dark:text-slate-200">
                       {isGoogleConnected
                         ? 'Enable Google Calendar Sync'
                         : 'Connect with Google'}
@@ -496,14 +498,14 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
                 )}
               </div>
 
-              <div className="p-3 rounded-xl bg-[#00f0ff]/5 border border-[#00f0ff]/20">
-                <p className="font-data text-[9px] text-slate-300 leading-relaxed">
-                  Plan types (<span className="text-[#00f0ff]">flowchart</span>,{' '}
-                  <span className="text-emerald-300">google-tasks</span>,{' '}
-                  <span className="text-rose-300">calendar</span>,{' '}
-                  <span className="text-orange-300">clock</span>,{' '}
-                  <span className="text-indigo-300">map</span>,{' '}
-                  <span className="text-pink-300">media</span>, etc.) are{' '}
+              <div className="p-3 rounded-xl bg-sky-50 dark:bg-[#00f0ff]/5 border border-sky-200 dark:border-[#00f0ff]/20">
+                <p className="font-data text-[9px] text-slate-700 dark:text-slate-300 leading-relaxed">
+                  Plan types (<span className="text-sky-700 dark:text-[#00f0ff] font-semibold">flowchart</span>,{' '}
+                  <span className="text-emerald-700 dark:text-emerald-300 font-semibold">google-tasks</span>,{' '}
+                  <span className="text-rose-700 dark:text-rose-300 font-semibold">calendar</span>,{' '}
+                  <span className="text-orange-700 dark:text-orange-300 font-semibold">clock</span>,{' '}
+                  <span className="text-indigo-700 dark:text-indigo-300 font-semibold">map</span>,{' '}
+                  <span className="text-pink-700 dark:text-pink-300 font-semibold">media</span>, etc.) are{' '}
                   <strong>automatically detected</strong> from everything you combine on the canvas when you save Draft or Publish.
                 </p>
               </div>
@@ -512,12 +514,12 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3 border-t border-white/10">
+        <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3 border-t border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-transparent">
           {step > 1 ? (
             <button
               type="button"
               onClick={() => setStep(step - 1)}
-              className="flex items-center gap-1 px-3 py-2 rounded-xl font-hud text-[10px] uppercase tracking-wider text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-all"
+              className="flex items-center gap-1 px-3 py-2 rounded-xl font-hud text-[10px] uppercase tracking-wider text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 transition-all"
             >
               <ChevronLeft className="w-3 h-3" /> Back
             </button>
@@ -531,7 +533,7 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
                 type="button"
                 onClick={handleSubmit}
                 disabled={!canProceedStep1}
-                className="flex items-center gap-1 px-3 py-2 rounded-xl font-hud text-[10px] uppercase tracking-wider text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 transition-all disabled:opacity-30"
+                className="flex items-center gap-1 px-3 py-2 rounded-xl font-hud text-[10px] uppercase tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-500/15 hover:bg-emerald-200 dark:hover:bg-emerald-500/25 border border-emerald-300 dark:border-emerald-500/40 transition-all disabled:opacity-30"
               >
                 <Check className="w-3 h-3" /> Apply Changes
               </button>
@@ -542,7 +544,7 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
                 type="button"
                 onClick={() => setStep(step + 1)}
                 disabled={step === 1 && !canProceedStep1}
-                className="flex items-center gap-1 px-4 py-2 rounded-xl font-hud text-[10px] uppercase tracking-wider text-[#00f0ff] bg-[#00f0ff]/15 hover:bg-[#00f0ff]/25 border border-[#00f0ff]/40 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                className="flex items-center gap-1 px-4 py-2 rounded-xl font-hud text-[10px] uppercase tracking-wider text-sky-700 dark:text-[#00f0ff] bg-sky-100 dark:bg-[#00f0ff]/15 hover:bg-sky-200 dark:hover:bg-[#00f0ff]/25 border border-sky-300 dark:border-[#00f0ff]/40 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
               >
                 Next <ChevronRight className="w-3 h-3" />
               </button>
@@ -551,7 +553,7 @@ const CreatePlannerFormDialog: React.FC<CreatePlannerFormProps> = ({
                 type="button"
                 onClick={handleSubmit}
                 disabled={!canProceedStep1}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl font-hud text-[10px] uppercase tracking-wider text-[#060e1a] bg-[#00f0ff] hover:bg-[#00f0ff]/90 border border-[#00f0ff] transition-all shadow-[0_0_15px_rgba(0,240,255,0.3)] disabled:opacity-30"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl font-hud text-[10px] uppercase tracking-wider text-white dark:text-[#060e1a] bg-sky-600 hover:bg-sky-700 dark:bg-[#00f0ff] dark:hover:bg-[#00f0ff]/90 border border-sky-700 dark:border-[#00f0ff] transition-all shadow-md dark:shadow-[0_0_15px_rgba(0,240,255,0.3)] disabled:opacity-30"
               >
                 <Sparkles className="w-3 h-3" />
                 {mode === 'edit' ? 'Apply & Return to Canvas' : 'Continue to Canvas'}

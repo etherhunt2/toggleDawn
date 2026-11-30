@@ -42,6 +42,7 @@ import type {
   PlannerTaskItem,
   PlanTypeValue,
 } from './plannerTypes'
+import { getB2SignedUrl, isB2Media, uploadFileViaB2, type MediaSourceLike } from '@/utilities/b2Media'
 
 interface PlannerInspectorRightProps {
   isOpen: boolean
@@ -133,7 +134,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
 
   // Media upload / library state
   const [uploadingMedia, setUploadingMedia] = useState(false)
-  const [mediaLibrary, setMediaLibrary] = useState<Array<{ id: number; url: string; filename?: string; mimeType?: string }>>([])
+  const [mediaLibrary, setMediaLibrary] = useState<Array<{ id: number; url: string; previewUrl: string; filename?: string; mimeType?: string }>>([])
   const [loadingLibrary, setLoadingLibrary] = useState(false)
 
   // Clock slot input state
@@ -272,29 +273,26 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
   const handleMediaFileUpload = async (file: File, node: Node) => {
     setUploadingMedia(true)
     try {
-      const fd = new FormData()
-      fd.append('file', file)
-      fd.append('_payload', JSON.stringify({ alt: file.name }))
-      const res = await fetch('/api/media', {
-        method: 'POST',
-        credentials: 'include',
-        body: fd,
-      })
-      if (!res.ok) throw new Error('Upload failed')
-      const created = await res.json()
-      const doc = created?.doc || created
-      const url = doc?.url || (doc?.filename ? `/media/${doc.filename}` : '')
       const mime = file.type || ''
+      const uploaded = await uploadFileViaB2(file, {
+        alt: file.name,
+        folder: mime.startsWith('image/') ? 'uploads' : 'extra',
+        allowServerFallback: true,
+        allowLocalFallback: true,
+      })
+      const storedUrl = uploaded.src || uploaded.signedUrl || ''
       const mediaType = mime.startsWith('video/')
         ? 'video'
         : mime.startsWith('audio/')
           ? 'audio'
           : 'image'
-      if (url) {
+      if (storedUrl) {
         onUpdateNodeData(node.id, {
-          url,
+          url: storedUrl,
+          b2Key: uploaded.b2Key || undefined,
+          mediaId: uploaded.mediaId || undefined,
           mediaType,
-          caption: doc?.alt || file.name,
+          caption: (uploaded.doc?.alt as string) || file.name,
         })
       }
     } catch {
@@ -309,11 +307,35 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
     try {
       const res = await fetch('/api/media?limit=12&sort=-createdAt', { credentials: 'include' })
       const json = await res.json()
-      setMediaLibrary(
+      const items = await Promise.all(
         (json.docs || [])
-          .filter((d: any) => d.url)
-          .map((d: any) => ({ id: d.id, url: d.url, filename: d.filename, mimeType: d.mimeType })),
+          .filter((d: MediaSourceLike) => d.src || d.url || d.b2Key)
+          .map(async (d: MediaSourceLike) => {
+            const canonicalUrl = d.src || d.url || ''
+            let previewUrl = d.url || d.src || ''
+            if (isB2Media(d)) {
+              const target = d.b2Key || d.src || ''
+              if (target) {
+                try {
+                  previewUrl = await getB2SignedUrl(target, {
+                    folder: d.mimeType?.startsWith('image/') ? 'uploads' : 'extra',
+                    mediaId: d.id ?? undefined,
+                  })
+                } catch {
+                  previewUrl = d.url || ''
+                }
+              }
+            }
+            return {
+              id: Number(d.id),
+              url: canonicalUrl,
+              previewUrl,
+              filename: d.filename || undefined,
+              mimeType: d.mimeType || undefined,
+            }
+          }),
       )
+      setMediaLibrary(items)
     } finally {
       setLoadingLibrary(false)
     }
@@ -347,12 +369,12 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
   // Collapsed right-wall pill
   if (!isOpen) {
     return (
-      <div className="h-full bg-[#060e1a]/95 border-l border-white/10 flex flex-col items-center py-2 px-1 shrink-0 z-20">
+      <div className="h-full bg-white/95 dark:bg-[#060e1a]/95 border-l border-slate-200 dark:border-white/10 flex flex-col items-center py-2 px-1 shrink-0 z-20">
         <button
           type="button"
           onClick={onToggleOpen}
           title="Open Inspector Panel"
-          className="w-7 h-7 rounded-lg bg-[#00f0ff]/10 hover:bg-[#00f0ff]/20 border border-[#00f0ff]/35 flex items-center justify-center text-[#00f0ff] transition-all"
+          className="w-7 h-7 rounded-lg bg-sky-100 dark:bg-[#00f0ff]/10 hover:bg-sky-200 dark:hover:bg-[#00f0ff]/20 border border-sky-300 dark:border-[#00f0ff]/35 flex items-center justify-center text-sky-700 dark:text-[#00f0ff] transition-all"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
         </button>
@@ -364,12 +386,12 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
   }
 
   return (
-    <aside className="w-64 sm:w-80 h-full bg-[#060e1a]/98 border-l border-white/10 flex flex-col shrink-0 z-20">
+    <aside className="w-64 sm:w-80 h-full bg-white/95 dark:bg-[#060e1a]/98 border-l border-slate-200 dark:border-white/10 flex flex-col shrink-0 z-20">
       {/* Header */}
-      <div className="flex items-center justify-between px-3 py-2 border-b border-white/10 shrink-0">
+      <div className="flex items-center justify-between px-3 py-2 border-b border-slate-200 dark:border-white/10 shrink-0">
         <div className="flex items-center gap-1.5 min-w-0">
-          <SlidersHorizontal className="w-3.5 h-3.5 text-[#00f0ff] shrink-0" />
-          <span className="font-hud text-[10px] uppercase tracking-wider text-slate-100 font-bold truncate">
+          <SlidersHorizontal className="w-3.5 h-3.5 text-sky-600 dark:text-[#00f0ff] shrink-0" />
+          <span className="font-hud text-[10px] uppercase tracking-wider text-slate-900 dark:text-slate-100 font-bold truncate">
             {selectedNode
               ? `${selectedNode.type?.replace('Node', '')} Properties`
               : selectedEdge
@@ -381,7 +403,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
           type="button"
           onClick={onToggleOpen}
           title="Collapse Inspector"
-          className="p-1 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
+          className="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
         >
           <ChevronRight className="w-3.5 h-3.5" />
         </button>
@@ -392,22 +414,22 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
         {/* ═══ CASE 1: NO SELECTION (BOARD & RICH DOCUMENT) ═══ */}
         {!selectedNode && !selectedEdge && (
           <>
-            <div className="p-2.5 rounded-xl bg-black/35 border border-white/10 space-y-2.5">
+            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-black/35 border border-slate-200 dark:border-white/10 space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="font-hud text-[9px] uppercase tracking-wider text-[#00f0ff]">
+                <span className="font-hud text-[9px] uppercase tracking-wider text-sky-700 dark:text-[#00f0ff]">
                   Canvas Settings
                 </span>
                 <button
                   type="button"
                   onClick={onOpenMetadataModal}
-                  className="font-data text-[9px] px-2 py-0.5 rounded bg-[#00f0ff]/10 border border-[#00f0ff]/30 text-[#00f0ff] hover:bg-[#00f0ff]/20"
+                  className="font-data text-[9px] px-2 py-0.5 rounded bg-sky-100 dark:bg-[#00f0ff]/10 border border-sky-300 dark:border-[#00f0ff]/30 text-sky-700 dark:text-[#00f0ff] hover:bg-sky-200 dark:hover:bg-[#00f0ff]/20"
                 >
                   Edit Info
                 </button>
               </div>
 
               <div>
-                <label className="font-data text-[9px] text-slate-400 block mb-1">Background Grid</label>
+                <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 block mb-1">Background Grid</label>
                 <div className="grid grid-cols-4 gap-1">
                   {(['dots', 'lines', 'cross', 'none'] as CanvasBackgroundStyle[]).map((style) => (
                     <button
@@ -416,8 +438,8 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                       onClick={() => onChangeBgStyle(style)}
                       className={`py-1 rounded text-[9px] font-data uppercase border transition-all ${
                         bgStyle === style
-                          ? 'bg-[#00f0ff]/20 border-[#00f0ff]/50 text-[#00f0ff]'
-                          : 'bg-black/40 border-white/10 text-slate-400 hover:text-white'
+                          ? 'bg-sky-100 dark:bg-[#00f0ff]/20 border-sky-400 dark:border-[#00f0ff]/50 text-sky-700 dark:text-[#00f0ff]'
+                          : 'bg-white dark:bg-black/40 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
                       {style}
@@ -427,7 +449,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
               </div>
 
               <div>
-                <label className="font-data text-[9px] text-slate-400 block mb-1">Default Wire Style</label>
+                <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 block mb-1">Default Wire Style</label>
                 <div className="grid grid-cols-2 gap-1">
                   {(['smoothstep', 'bezier', 'step', 'straight'] as EdgeCurveStyle[]).map((c) => (
                     <button
@@ -436,8 +458,8 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                       onClick={() => onChangeDefaultEdgeCurve(c)}
                       className={`py-1 rounded text-[9px] font-data uppercase border transition-all ${
                         defaultEdgeCurve === c
-                          ? 'bg-[#00f0ff]/20 border-[#00f0ff]/50 text-[#00f0ff]'
-                          : 'bg-black/40 border-white/10 text-slate-400 hover:text-white'
+                          ? 'bg-sky-100 dark:bg-[#00f0ff]/20 border-sky-400 dark:border-[#00f0ff]/50 text-sky-700 dark:text-[#00f0ff]'
+                          : 'bg-white dark:bg-black/40 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
                       {c}
@@ -447,19 +469,19 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
               </div>
 
               <label className="flex items-center justify-between pt-1 cursor-pointer">
-                <span className="font-data text-[9px] text-slate-300">Snap Nodes to Grid (16px)</span>
+                <span className="font-data text-[9px] text-slate-700 dark:text-slate-300">Snap Nodes to Grid (16px)</span>
                 <input
                   type="checkbox"
                   checked={snapToGrid}
                   onChange={onToggleSnapToGrid}
-                  className="accent-[#00f0ff]"
+                  className="accent-sky-600 dark:accent-[#00f0ff]"
                 />
               </label>
             </div>
 
             {/* Auto-Detected PlanTypes */}
-            <div className="p-2.5 rounded-xl bg-black/35 border border-white/10 space-y-1.5">
-              <div className="font-hud text-[9px] uppercase tracking-wider text-slate-300">
+            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-black/35 border border-slate-200 dark:border-white/10 space-y-1.5">
+              <div className="font-hud text-[9px] uppercase tracking-wider text-slate-700 dark:text-slate-300">
                 Auto-Detected Plan Types
               </div>
               {planTypes.length === 0 ? (
@@ -471,7 +493,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                   {planTypes.map((pt) => (
                     <span
                       key={pt}
-                      className="px-2 py-0.5 rounded bg-[#00f0ff]/10 border border-[#00f0ff]/30 font-data text-[9px] uppercase text-[#00f0ff]"
+                      className="px-2 py-0.5 rounded bg-sky-100 dark:bg-[#00f0ff]/10 border border-sky-300 dark:border-[#00f0ff]/30 font-data text-[9px] uppercase text-sky-700 dark:text-[#00f0ff]"
                     >
                       {pt}
                     </span>
@@ -481,10 +503,10 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
             </div>
 
             {/* Standalone Rich Document (synced to Payload richContent Lexical field) */}
-            <div className="p-2.5 rounded-xl bg-black/35 border border-white/10 space-y-2">
+            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-black/35 border border-slate-200 dark:border-white/10 space-y-2">
               <div className="flex items-center gap-1.5">
-                <FileText className="w-3.5 h-3.5 text-[#00f0ff]" />
-                <span className="font-hud text-[9px] uppercase tracking-wider text-[#00f0ff]">
+                <FileText className="w-3.5 h-3.5 text-sky-600 dark:text-[#00f0ff]" />
+                <span className="font-hud text-[9px] uppercase tracking-wider text-sky-700 dark:text-[#00f0ff]">
                   Rich Document (Lexical Sync)
                 </span>
               </div>
@@ -496,7 +518,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                 onChange={(e) => onChangeRichTextMarkdown(e.target.value)}
                 rows={7}
                 placeholder="Write strategic overview, specs, or standup notes..."
-                className="w-full p-2 rounded-lg bg-black/50 border border-white/10 focus:border-[#00f0ff]/50 font-body text-xs text-slate-200 placeholder:text-slate-600 outline-none resize-y"
+                className="w-full p-2 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/10 focus:border-sky-500 dark:focus:border-[#00f0ff]/50 font-body text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 outline-none resize-y"
               />
             </div>
           </>
@@ -505,9 +527,9 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
         {/* ═══ CASE 2: SELECTED EDGE ═══ */}
         {selectedEdge && !selectedNode && (
           <div className="space-y-3">
-            <div className="p-2.5 rounded-xl bg-black/35 border border-white/10 space-y-2.5">
+            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-black/35 border border-slate-200 dark:border-white/10 space-y-2.5">
               <div>
-                <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">
+                <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">
                   Connection Label
                 </label>
                 <input
@@ -519,12 +541,12 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                     })
                   }
                   placeholder="e.g. Yes, No, Phase 2..."
-                  className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 focus:border-[#00f0ff]/50 text-xs font-body text-slate-100 outline-none"
+                  className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 focus:border-sky-500 dark:focus:border-[#00f0ff]/50 text-xs font-body text-slate-900 dark:text-slate-100 outline-none placeholder:text-slate-400 dark:placeholder:text-slate-600"
                 />
               </div>
 
               <div>
-                <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">
+                <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">
                   Wire Path Shape
                 </label>
                 <div className="grid grid-cols-2 gap-1">
@@ -539,8 +561,8 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                       }
                       className={`py-1 rounded text-[9px] font-data uppercase border ${
                         ((selectedEdge.data?.pathType as string) || 'smoothstep') === pt
-                          ? 'bg-[#00f0ff]/20 border-[#00f0ff]/50 text-[#00f0ff]'
-                          : 'bg-black/40 border-white/10 text-slate-400'
+                          ? 'bg-sky-100 dark:bg-[#00f0ff]/20 border-sky-400 dark:border-[#00f0ff]/50 text-sky-700 dark:text-[#00f0ff]'
+                          : 'bg-white dark:bg-black/40 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       {pt}
@@ -550,16 +572,16 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
               </div>
 
               <div className="space-y-1.5 pt-1">
-                <label className="flex items-center justify-between text-[10px] font-data text-slate-300 cursor-pointer">
+                <label className="flex items-center justify-between text-[10px] font-data text-slate-700 dark:text-slate-300 cursor-pointer">
                   <span>Animated Flow</span>
                   <input
                     type="checkbox"
                     checked={Boolean(selectedEdge.animated)}
                     onChange={(e) => onUpdateEdge(selectedEdge.id, { animated: e.target.checked })}
-                    className="accent-[#00f0ff]"
+                    className="accent-sky-600 dark:accent-[#00f0ff]"
                   />
                 </label>
-                <label className="flex items-center justify-between text-[10px] font-data text-slate-300 cursor-pointer">
+                <label className="flex items-center justify-between text-[10px] font-data text-slate-700 dark:text-slate-300 cursor-pointer">
                   <span>Dashed Wire</span>
                   <input
                     type="checkbox"
@@ -569,13 +591,13 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                         data: { ...selectedEdge.data, dashed: e.target.checked },
                       })
                     }
-                    className="accent-[#00f0ff]"
+                    className="accent-sky-600 dark:accent-[#00f0ff]"
                   />
                 </label>
               </div>
 
               <div>
-                <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">Wire Color</label>
+                <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">Wire Color</label>
                 <div className="flex flex-wrap gap-1.5">
                   {ACCENT_SWATCHES.map((col) => (
                     <button
@@ -586,7 +608,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                           data: { ...selectedEdge.data, color: col },
                         })
                       }
-                      className="w-5 h-5 rounded-full border border-white/25"
+                      className="w-5 h-5 rounded-full border border-slate-300 dark:border-white/25"
                       style={{ backgroundColor: col }}
                     />
                   ))}
@@ -597,7 +619,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
             <button
               type="button"
               onClick={() => onDeleteEdge(selectedEdge.id)}
-              className="w-full py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-hud text-[10px] uppercase flex items-center justify-center gap-1.5"
+              className="w-full py-2 rounded-xl bg-rose-100 dark:bg-rose-500/15 hover:bg-rose-200 dark:hover:bg-rose-500/25 border border-rose-300 dark:border-rose-500/40 text-rose-700 dark:text-rose-300 font-hud text-[10px] uppercase flex items-center justify-center gap-1.5"
             >
               <Trash2 className="w-3.5 h-3.5" /> Delete Connection
             </button>
@@ -608,8 +630,8 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
         {selectedNode && (
           <div className="space-y-3">
             {/* Quick Append End-of-Flow Module */}
-            <div className="p-2.5 rounded-xl bg-[#00f0ff]/5 border border-[#00f0ff]/20 space-y-1.5">
-              <div className="font-hud text-[9px] uppercase tracking-wider text-[#00f0ff]">
+            <div className="p-2.5 rounded-xl bg-sky-50 dark:bg-[#00f0ff]/5 border border-sky-200 dark:border-[#00f0ff]/20 space-y-1.5">
+              <div className="font-hud text-[9px] uppercase tracking-wider text-sky-700 dark:text-[#00f0ff]">
                 Attach Module Below Node
               </div>
               <div className="grid grid-cols-4 gap-1">
@@ -632,7 +654,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                       type="button"
                       onClick={() => onAppendConnectedNode(selectedNode.id, btn.kind)}
                       title={`Connect ${btn.label} node below`}
-                      className="flex flex-col items-center gap-0.5 py-1.5 rounded-lg bg-black/40 hover:bg-[#00f0ff]/15 border border-white/10 hover:border-[#00f0ff]/40 text-slate-300 hover:text-[#00f0ff] transition-all"
+                      className="flex flex-col items-center gap-0.5 py-1.5 rounded-lg bg-white dark:bg-black/40 hover:bg-sky-100 dark:hover:bg-[#00f0ff]/15 border border-slate-200 dark:border-white/10 hover:border-sky-400 dark:hover:border-[#00f0ff]/40 text-slate-700 dark:text-slate-300 hover:text-sky-700 dark:hover:text-[#00f0ff] transition-all"
                     >
                       <Icon className="w-3 h-3" />
                       <span className="font-data text-[8px]">{btn.label}</span>
@@ -646,9 +668,9 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
 
             {/* 1. Flowchart Node */}
             {selectedNode.type === 'flowNode' && (
-              <div className="p-2.5 rounded-xl bg-black/35 border border-white/10 space-y-2.5">
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-black/35 border border-slate-200 dark:border-white/10 space-y-2.5">
                 <div>
-                  <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">Shape</label>
+                  <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">Shape</label>
                   <div className="grid grid-cols-2 gap-1">
                     {(['start', 'process', 'decision', 'milestone'] as const).map((v) => (
                       <button
@@ -657,8 +679,8 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                         onClick={() => onUpdateNodeData(selectedNode.id, { variant: v })}
                         className={`py-1 rounded text-[9px] font-data uppercase border ${
                           selectedNode.data?.variant === v
-                            ? 'bg-[#00f0ff]/20 border-[#00f0ff]/50 text-[#00f0ff]'
-                            : 'bg-black/40 border-white/10 text-slate-400'
+                            ? 'bg-sky-100 dark:bg-[#00f0ff]/20 border-sky-400 dark:border-[#00f0ff]/50 text-sky-700 dark:text-[#00f0ff]'
+                            : 'bg-white dark:bg-black/40 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400'
                         }`}
                       >
                         {v}
@@ -668,7 +690,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                 </div>
 
                 <div>
-                  <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">Status</label>
+                  <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">Status</label>
                   <div className="grid grid-cols-3 gap-1">
                     {(['todo', 'active', 'done'] as const).map((st) => (
                       <button
@@ -677,8 +699,8 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                         onClick={() => onUpdateNodeData(selectedNode.id, { status: st })}
                         className={`py-1 rounded text-[9px] font-data uppercase border ${
                           (selectedNode.data?.status || 'todo') === st
-                            ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
-                            : 'bg-black/40 border-white/10 text-slate-400'
+                            ? 'bg-emerald-100 dark:bg-emerald-500/20 border-emerald-400 dark:border-emerald-500/50 text-emerald-800 dark:text-emerald-300'
+                            : 'bg-white dark:bg-black/40 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400'
                         }`}
                       >
                         {st}
@@ -688,22 +710,22 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                 </div>
 
                 <div>
-                  <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">Label</label>
+                  <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">Label</label>
                   <input
                     type="text"
                     value={(selectedNode.data?.label as string) || ''}
                     onChange={(e) => onUpdateNodeData(selectedNode.id, { label: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs font-body text-slate-100 outline-none focus:border-[#00f0ff]/50"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-xs font-body text-slate-900 dark:text-slate-100 outline-none focus:border-sky-500 dark:focus:border-[#00f0ff]/50"
                   />
                 </div>
 
                 <div>
-                  <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">Details</label>
+                  <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">Details</label>
                   <textarea
                     rows={2}
                     value={(selectedNode.data?.subtitle as string) || ''}
                     onChange={(e) => onUpdateNodeData(selectedNode.id, { subtitle: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs font-body text-slate-100 outline-none focus:border-[#00f0ff]/50 resize-none"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-xs font-body text-slate-900 dark:text-slate-100 outline-none focus:border-sky-500 dark:focus:border-[#00f0ff]/50 resize-none"
                   />
                 </div>
               </div>
@@ -711,27 +733,27 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
 
             {/* 2. Sub-Flow Group Container */}
             {selectedNode.type === 'subFlowNode' && (
-              <div className="p-2.5 rounded-xl bg-black/35 border border-white/10 space-y-2.5">
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-black/35 border border-slate-200 dark:border-white/10 space-y-2.5">
                 <div>
-                  <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">
+                  <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">
                     Sub-Flow Name
                   </label>
                   <input
                     type="text"
                     value={(selectedNode.data?.label as string) || ''}
                     onChange={(e) => onUpdateNodeData(selectedNode.id, { label: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs font-body text-slate-100 outline-none"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-xs font-body text-slate-900 dark:text-slate-100 outline-none"
                   />
                 </div>
                 <div>
-                  <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">
+                  <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">
                     Subtitle
                   </label>
                   <input
                     type="text"
                     value={(selectedNode.data?.subtitle as string) || ''}
                     onChange={(e) => onUpdateNodeData(selectedNode.id, { subtitle: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs font-body text-slate-100 outline-none"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-xs font-body text-slate-900 dark:text-slate-100 outline-none"
                   />
                 </div>
               </div>
@@ -739,19 +761,19 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
 
             {/* 3. Rich Text Node */}
             {selectedNode.type === 'textNode' && (
-              <div className="p-2.5 rounded-xl bg-black/35 border border-white/10 space-y-2">
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-black/35 border border-slate-200 dark:border-white/10 space-y-2">
                 <div>
-                  <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">Heading</label>
+                  <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">Heading</label>
                   <input
                     type="text"
                     value={(selectedNode.data?.title as string) || ''}
                     onChange={(e) => onUpdateNodeData(selectedNode.id, { title: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs font-body text-slate-100 outline-none"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-xs font-body text-slate-900 dark:text-slate-100 outline-none"
                   />
                 </div>
 
                 {/* Formatting Toolbar */}
-                <div className="flex flex-wrap gap-1 p-1 rounded-lg bg-black/50 border border-white/10">
+                <div className="flex flex-wrap gap-1 p-1 rounded-lg bg-white dark:bg-black/50 border border-slate-200 dark:border-white/10">
                   {[
                     { icon: Heading1, snippet: '\n# Section Heading\n', title: 'Heading' },
                     { icon: Bold, snippet: '**bold text**', title: 'Bold' },
@@ -772,7 +794,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                             content: `${(selectedNode.data?.content as string) || ''}${fmt.snippet}`,
                           })
                         }
-                        className="p-1.5 rounded hover:bg-[#00f0ff]/15 text-slate-300 hover:text-[#00f0ff]"
+                        className="p-1.5 rounded hover:bg-sky-100 dark:hover:bg-[#00f0ff]/15 text-slate-600 dark:text-slate-300 hover:text-sky-700 dark:hover:text-[#00f0ff]"
                       >
                         <Icon className="w-3 h-3" />
                       </button>
@@ -785,55 +807,55 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                   value={(selectedNode.data?.content as string) || ''}
                   onChange={(e) => onUpdateNodeData(selectedNode.id, { content: e.target.value })}
                   placeholder="Write formatted rich text..."
-                  className="w-full p-2 rounded-lg bg-black/50 border border-white/15 text-xs font-body text-slate-100 outline-none resize-y"
+                  className="w-full p-2 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-xs font-body text-slate-900 dark:text-slate-100 outline-none resize-y placeholder:text-slate-400 dark:placeholder:text-slate-600"
                 />
               </div>
             )}
 
             {/* 4. Sticky Note */}
             {selectedNode.type === 'stickyNode' && (
-              <div className="p-2.5 rounded-xl bg-black/35 border border-white/10 space-y-2">
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-black/35 border border-slate-200 dark:border-white/10 space-y-2">
                 <input
                   type="text"
                   value={(selectedNode.data?.label as string) || ''}
                   onChange={(e) => onUpdateNodeData(selectedNode.id, { label: e.target.value })}
                   placeholder="Note Title"
-                  className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs font-body text-slate-100 outline-none"
+                  className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-xs font-body text-slate-900 dark:text-slate-100 outline-none"
                 />
                 <textarea
                   rows={4}
                   value={(selectedNode.data?.content as string) || ''}
                   onChange={(e) => onUpdateNodeData(selectedNode.id, { content: e.target.value })}
                   placeholder="Capture thought..."
-                  className="w-full p-2 rounded-lg bg-black/50 border border-white/15 text-xs font-body text-slate-100 outline-none resize-y"
+                  className="w-full p-2 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-xs font-body text-slate-900 dark:text-slate-100 outline-none resize-y"
                 />
               </div>
             )}
 
             {/* 5. Google Tasks / Checklist Node */}
             {selectedNode.type === 'taskNode' && (
-              <div className="p-2.5 rounded-xl bg-black/35 border border-white/10 space-y-2.5">
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-black/35 border border-slate-200 dark:border-white/10 space-y-2.5">
                 <div>
-                  <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">Title</label>
+                  <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">Title</label>
                   <input
                     type="text"
                     value={(selectedNode.data?.title as string) || ''}
                     onChange={(e) => onUpdateNodeData(selectedNode.id, { title: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs font-body text-slate-100 outline-none"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-xs font-body text-slate-900 dark:text-slate-100 outline-none"
                   />
                 </div>
 
                 {/* Google Tasks Integration Controls */}
-                <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/25 space-y-2">
+                <div className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-300 dark:border-emerald-500/25 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-hud text-[9px] uppercase text-emerald-300">
+                    <span className="font-hud text-[9px] uppercase text-emerald-800 dark:text-emerald-300">
                       Google Tasks Sync
                     </span>
                     <button
                       type="button"
                       onClick={loadGoogleTaskLists}
                       disabled={loadingGTasks}
-                      className="flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-[9px] font-data text-emerald-200"
+                      className="flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/20 hover:bg-emerald-200 dark:hover:bg-emerald-500/30 text-[9px] font-data text-emerald-800 dark:text-emerald-200"
                     >
                       <RefreshCw className={`w-2.5 h-2.5 ${loadingGTasks ? 'animate-spin' : ''}`} />
                       Load Lists
@@ -841,12 +863,12 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                   </div>
 
                   {gTasksMsg && (
-                    <div className="text-[9px] font-data text-amber-300 space-y-1">
+                    <div className="text-[9px] font-data text-amber-700 dark:text-amber-300 space-y-1">
                       <p>{gTasksMsg}</p>
                       {!isGoogleConnected && (
                         <a
                           href={`/api/auth/google?calendar=1&redirect=${encodeURIComponent(window.location.pathname)}`}
-                          className="inline-block underline text-[#00f0ff]"
+                          className="inline-block underline text-sky-700 dark:text-[#00f0ff]"
                         >
                           Connect with Google →
                         </a>
@@ -856,7 +878,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
 
                   {gLists.length > 0 && (
                     <div>
-                      <label className="font-data text-[8px] text-slate-400 block mb-1">
+                      <label className="font-data text-[8px] text-slate-600 dark:text-slate-400 block mb-1">
                         Import Full Google Task List
                       </label>
                       <select
@@ -865,7 +887,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                           const list = gLists.find((l) => l.id === e.target.value)
                           if (list) loadGoogleTasksForList(list.id, selectedNode.id, list.title)
                         }}
-                        className="w-full px-2 py-1.5 rounded bg-black/50 border border-white/15 text-[10px] font-body text-slate-200 outline-none"
+                        className="w-full px-2 py-1.5 rounded bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-[10px] font-body text-slate-800 dark:text-slate-200 outline-none"
                       >
                         <option value="">-- Pick Google Task List --</option>
                         {gLists.map((l) => (
@@ -877,7 +899,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
 
                   {gTasks.length > 0 && (
                     <div>
-                      <label className="font-data text-[8px] text-slate-400 block mb-1">
+                      <label className="font-data text-[8px] text-slate-600 dark:text-slate-400 block mb-1">
                         Or Pick Single Task
                       </label>
                       <select
@@ -900,7 +922,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                             })
                           }
                         }}
-                        className="w-full px-2 py-1.5 rounded bg-black/50 border border-white/15 text-[10px] font-body text-slate-200 outline-none"
+                        className="w-full px-2 py-1.5 rounded bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-[10px] font-body text-slate-800 dark:text-slate-200 outline-none"
                       >
                         <option value="">-- Use Single Task Only --</option>
                         {gTasks.map((t) => (
@@ -917,12 +939,12 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                         value={newGoogleTaskTitle}
                         onChange={(e) => setNewGoogleTaskTitle(e.target.value)}
                         placeholder="Create in Google Tasks..."
-                        className="flex-1 px-2 py-1 rounded bg-black/50 border border-white/15 text-[10px] font-body text-slate-200 outline-none"
+                        className="flex-1 px-2 py-1 rounded bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-[10px] font-body text-slate-800 dark:text-slate-200 outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => createTaskInGoogleList(selectedNode)}
-                        className="px-2 py-1 rounded bg-emerald-500/25 text-emerald-200 text-[9px] font-hud uppercase"
+                        className="px-2 py-1 rounded bg-emerald-600 text-white dark:bg-emerald-500/25 dark:text-emerald-200 text-[9px] font-hud uppercase"
                       >
                         Push
                       </button>
@@ -933,7 +955,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                 {/* Task items editor */}
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="font-data text-[9px] text-slate-400 uppercase">Items</span>
+                    <span className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase">Items</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -942,7 +964,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                           tasks: [...curr, { id: `t-${Date.now()}`, text: 'New task', done: false }],
                         })
                       }}
-                      className="text-[9px] font-data text-emerald-400 hover:underline"
+                      className="text-[9px] font-data text-emerald-700 dark:text-emerald-400 hover:underline"
                     >
                       + Add Local
                     </button>
@@ -958,7 +980,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                             next[idx] = { ...task, done: e.target.checked }
                             onUpdateNodeData(selectedNode.id, { tasks: next })
                           }}
-                          className="accent-emerald-400"
+                          className="accent-emerald-600 dark:accent-emerald-400"
                         />
                         <input
                           type="text"
@@ -968,7 +990,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                             next[idx] = { ...task, text: e.target.value }
                             onUpdateNodeData(selectedNode.id, { tasks: next })
                           }}
-                          className="flex-1 px-1.5 py-0.5 rounded bg-black/40 border border-white/10 text-[10px] font-body text-slate-200 outline-none"
+                          className="flex-1 px-1.5 py-0.5 rounded bg-white dark:bg-black/40 border border-slate-300 dark:border-white/10 text-[10px] font-body text-slate-800 dark:text-slate-200 outline-none"
                         />
                         <button
                           type="button"
@@ -978,7 +1000,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                             )
                             onUpdateNodeData(selectedNode.id, { tasks: next })
                           }}
-                          className="text-slate-500 hover:text-rose-400 p-0.5"
+                          className="text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 p-0.5"
                         >
                           <Trash2 className="w-3 h-3" />
                         </button>
@@ -991,27 +1013,27 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
 
             {/* 6. Google Calendar Node */}
             {selectedNode.type === 'calendarNode' && (
-              <div className="p-2.5 rounded-xl bg-black/35 border border-white/10 space-y-2.5">
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-black/35 border border-slate-200 dark:border-white/10 space-y-2.5">
                 <div>
-                  <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">Title</label>
+                  <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">Title</label>
                   <input
                     type="text"
                     value={(selectedNode.data?.title as string) || ''}
                     onChange={(e) => onUpdateNodeData(selectedNode.id, { title: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs font-body text-slate-100 outline-none"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-xs font-body text-slate-900 dark:text-slate-100 outline-none"
                   />
                 </div>
                 <div>
-                  <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">Selected Date</label>
+                  <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">Selected Date</label>
                   <input
                     type="date"
                     value={(selectedNode.data?.date as string) || ''}
                     onChange={(e) => onUpdateNodeData(selectedNode.id, { date: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs font-data text-slate-100 outline-none"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-xs font-data text-slate-900 dark:text-slate-100 outline-none"
                   />
                 </div>
                 <div>
-                  <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">
+                  <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">
                     Event Summary
                   </label>
                   <input
@@ -1019,19 +1041,19 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                     value={(selectedNode.data?.eventSummary as string) || ''}
                     onChange={(e) => onUpdateNodeData(selectedNode.id, { eventSummary: e.target.value })}
                     placeholder="Deadline, exam, sprint demo..."
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs font-body text-slate-100 outline-none"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-xs font-body text-slate-900 dark:text-slate-100 outline-none"
                   />
                 </div>
 
                 {/* Live Google Calendar + Local Schedules Loader */}
-                <div className="p-2 rounded-lg bg-rose-500/10 border border-rose-500/25 space-y-2">
+                <div className="p-2 rounded-lg bg-rose-50 dark:bg-rose-500/10 border border-rose-300 dark:border-rose-500/25 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-hud text-[9px] uppercase text-rose-300">Calendar Sync</span>
+                    <span className="font-hud text-[9px] uppercase text-rose-700 dark:text-rose-300">Calendar Sync</span>
                     <button
                       type="button"
                       onClick={() => loadCalendarEvents(selectedNode.data?.date as string)}
                       disabled={loadingCal}
-                      className="flex items-center gap-1 px-2 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/30 text-[9px] font-data text-rose-200"
+                      className="flex items-center gap-1 px-2 py-0.5 rounded bg-rose-100 dark:bg-rose-500/20 hover:bg-rose-200 dark:hover:bg-rose-500/30 text-[9px] font-data text-rose-800 dark:text-rose-200"
                     >
                       <RefreshCw className={`w-2.5 h-2.5 ${loadingCal ? 'animate-spin' : ''}`} />
                       Fetch Events
@@ -1041,12 +1063,12 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                   {!calHasScopeLive && (
                     <a
                       href={`/api/auth/google?calendar=1&redirect=${encodeURIComponent(window.location.pathname)}`}
-                      className="block text-center py-1 rounded bg-white/5 hover:bg-white/10 border border-white/15 text-[9px] font-hud text-slate-200"
+                      className="block text-center py-1 rounded bg-white dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 border border-slate-300 dark:border-white/15 text-[9px] font-hud text-slate-800 dark:text-slate-200"
                     >
                       Connect Google Calendar Permission
                     </a>
                   )}
-                  {calMsg && <p className="text-[9px] font-data text-amber-300">{calMsg}</p>}
+                  {calMsg && <p className="text-[9px] font-data text-amber-700 dark:text-amber-300">{calMsg}</p>}
 
                   {calEvents.length > 0 && (
                     <div className="max-h-36 overflow-y-auto space-y-1">
@@ -1066,10 +1088,10 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                                 source: ev.source || 'google',
                               })
                             }
-                            className="w-full text-left px-2 py-1 rounded bg-black/40 hover:bg-rose-500/20 border border-white/5 text-[9px] font-body text-slate-200"
+                            className="w-full text-left px-2 py-1 rounded bg-white dark:bg-black/40 hover:bg-rose-100 dark:hover:bg-rose-500/20 border border-slate-200 dark:border-white/5 text-[9px] font-body text-slate-800 dark:text-slate-200"
                           >
                             <div className="font-semibold truncate">{ev.summary}</div>
-                            <div className="font-data text-[8px] text-rose-300">
+                            <div className="font-data text-[8px] text-rose-600 dark:text-rose-300">
                               {ymd} {timePart} · {ev.source === 'google' ? 'Google' : 'Schedule'}
                             </div>
                           </button>
@@ -1083,52 +1105,52 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
 
             {/* 7. Day Clock Node */}
             {selectedNode.type === 'clockNode' && (
-              <div className="p-2.5 rounded-xl bg-black/35 border border-white/10 space-y-2.5">
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-black/35 border border-slate-200 dark:border-white/10 space-y-2.5">
                 <div>
-                  <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">Clock Title</label>
+                  <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">Clock Title</label>
                   <input
                     type="text"
                     value={(selectedNode.data?.title as string) || ''}
                     onChange={(e) => onUpdateNodeData(selectedNode.id, { title: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs font-body text-slate-100 outline-none"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-xs font-body text-slate-900 dark:text-slate-100 outline-none"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">Dial Time</label>
+                    <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">Dial Time</label>
                     <input
                       type="time"
                       value={(selectedNode.data?.time as string) || '09:00'}
                       onChange={(e) => onUpdateNodeData(selectedNode.id, { time: e.target.value })}
-                      className="w-full px-2 py-1 rounded-lg bg-black/50 border border-white/15 text-xs font-data text-slate-100 outline-none"
+                      className="w-full px-2 py-1 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-xs font-data text-slate-900 dark:text-slate-100 outline-none"
                     />
                   </div>
                   <div>
-                    <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">End Time</label>
+                    <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">End Time</label>
                     <input
                       type="time"
                       value={(selectedNode.data?.endTime as string) || '11:00'}
                       onChange={(e) => onUpdateNodeData(selectedNode.id, { endTime: e.target.value })}
-                      className="w-full px-2 py-1 rounded-lg bg-black/50 border border-white/15 text-xs font-data text-slate-100 outline-none"
+                      className="w-full px-2 py-1 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-xs font-data text-slate-900 dark:text-slate-100 outline-none"
                     />
                   </div>
                 </div>
 
                 {/* Add Time-Block to Day Clock */}
-                <div className="p-2 rounded-lg bg-orange-500/10 border border-orange-500/25 space-y-1.5">
-                  <div className="font-hud text-[9px] uppercase text-orange-300">Add Day Time-Block</div>
+                <div className="p-2 rounded-lg bg-orange-50 dark:bg-orange-500/10 border border-orange-300 dark:border-orange-500/25 space-y-1.5">
+                  <div className="font-hud text-[9px] uppercase text-orange-800 dark:text-orange-300">Add Day Time-Block</div>
                   <div className="grid grid-cols-2 gap-1">
                     <input
                       type="time"
                       value={slotTime}
                       onChange={(e) => setSlotTime(e.target.value)}
-                      className="px-1.5 py-1 rounded bg-black/50 border border-white/15 text-[10px] font-data text-slate-200"
+                      className="px-1.5 py-1 rounded bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-[10px] font-data text-slate-800 dark:text-slate-200"
                     />
                     <input
                       type="time"
                       value={slotEnd}
                       onChange={(e) => setSlotEnd(e.target.value)}
-                      className="px-1.5 py-1 rounded bg-black/50 border border-white/15 text-[10px] font-data text-slate-200"
+                      className="px-1.5 py-1 rounded bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-[10px] font-data text-slate-800 dark:text-slate-200"
                     />
                   </div>
                   <input
@@ -1136,13 +1158,13 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                     value={slotLabel}
                     onChange={(e) => setSlotLabel(e.target.value)}
                     placeholder="Activity (e.g. Study Block)"
-                    className="w-full px-2 py-1 rounded bg-black/50 border border-white/15 text-[10px] font-body text-slate-200"
+                    className="w-full px-2 py-1 rounded bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-[10px] font-body text-slate-800 dark:text-slate-200"
                   />
                   <div className="flex gap-1">
                     <select
                       value={slotCategory}
                       onChange={(e) => setSlotCategory(e.target.value as any)}
-                      className="flex-1 px-2 py-1 rounded bg-black/50 border border-white/15 text-[10px] font-data text-slate-200"
+                      className="flex-1 px-2 py-1 rounded bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-[10px] font-data text-slate-800 dark:text-slate-200"
                     >
                       <option value="focus">Focus</option>
                       <option value="meeting">Sync / Meeting</option>
@@ -1170,7 +1192,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                         })
                         setSlotLabel('')
                       }}
-                      className="px-2.5 py-1 rounded bg-orange-500/25 text-orange-200 text-[9px] font-hud uppercase"
+                      className="px-2.5 py-1 rounded bg-orange-600 text-white dark:bg-orange-500/25 dark:text-orange-200 text-[9px] font-hud uppercase"
                     >
                       Add
                     </button>
@@ -1183,10 +1205,10 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                     (s: ClockSlotItem, idx: number) => (
                       <div
                         key={s.id}
-                        className="flex items-center justify-between gap-1 px-2 py-1 rounded bg-black/40 border border-white/10 text-[9px]"
+                        className="flex items-center justify-between gap-1 px-2 py-1 rounded bg-white dark:bg-black/40 border border-slate-200 dark:border-white/10 text-[9px]"
                       >
-                        <span className="font-data text-orange-300 shrink-0">{s.time}</span>
-                        <span className="font-body text-slate-200 truncate flex-1">{s.label}</span>
+                        <span className="font-data text-orange-700 dark:text-orange-300 shrink-0">{s.time}</span>
+                        <span className="font-body text-slate-800 dark:text-slate-200 truncate flex-1">{s.label}</span>
                         <button
                           type="button"
                           onClick={() => {
@@ -1195,7 +1217,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                             )
                             onUpdateNodeData(selectedNode.id, { slots: next })
                           }}
-                          className="text-slate-500 hover:text-rose-400"
+                          className="text-slate-500 hover:text-rose-600 dark:hover:text-rose-400"
                         >
                           <Trash2 className="w-3 h-3" />
                         </button>
@@ -1208,19 +1230,19 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
 
             {/* 8. Media Node */}
             {selectedNode.type === 'mediaNode' && (
-              <div className="p-2.5 rounded-xl bg-black/35 border border-white/10 space-y-2.5">
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-black/35 border border-slate-200 dark:border-white/10 space-y-2.5">
                 <div>
-                  <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">Title</label>
+                  <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">Title</label>
                   <input
                     type="text"
                     value={(selectedNode.data?.title as string) || ''}
                     onChange={(e) => onUpdateNodeData(selectedNode.id, { title: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs font-body text-slate-100 outline-none"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-xs font-body text-slate-900 dark:text-slate-100 outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">Media Type</label>
+                  <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">Media Type</label>
                   <div className="grid grid-cols-3 gap-1">
                     {(['image', 'video', 'audio'] as const).map((mt) => (
                       <button
@@ -1229,8 +1251,8 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                         onClick={() => onUpdateNodeData(selectedNode.id, { mediaType: mt })}
                         className={`py-1 rounded text-[9px] font-data uppercase border ${
                           (selectedNode.data?.mediaType || 'image') === mt
-                            ? 'bg-pink-500/20 border-pink-500/50 text-pink-300'
-                            : 'bg-black/40 border-white/10 text-slate-400'
+                            ? 'bg-pink-100 dark:bg-pink-500/20 border-pink-400 dark:border-pink-500/50 text-pink-800 dark:text-pink-300'
+                            : 'bg-white dark:bg-black/40 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400'
                         }`}
                       >
                         {mt}
@@ -1240,7 +1262,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                 </div>
 
                 {/* Upload to Payload /api/media */}
-                <label className="flex items-center justify-center gap-1.5 w-full py-2 rounded-lg bg-pink-500/15 hover:bg-pink-500/25 border border-pink-500/40 text-pink-200 font-hud text-[9px] uppercase cursor-pointer">
+                <label className="flex items-center justify-center gap-1.5 w-full py-2 rounded-lg bg-pink-100 dark:bg-pink-500/15 hover:bg-pink-200 dark:hover:bg-pink-500/25 border border-pink-300 dark:border-pink-500/40 text-pink-800 dark:text-pink-200 font-hud text-[9px] uppercase cursor-pointer">
                   <Upload className="w-3.5 h-3.5" />
                   <span>{uploadingMedia ? 'Uploading...' : 'Upload to Payload Media'}</span>
                   <input
@@ -1259,14 +1281,14 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                   type="button"
                   onClick={loadPayloadMediaLibrary}
                   disabled={loadingLibrary}
-                  className="flex items-center justify-center gap-1.5 w-full py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-slate-300 font-data text-[9px]"
+                  className="flex items-center justify-center gap-1.5 w-full py-1.5 rounded-lg bg-white dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 border border-slate-300 dark:border-white/15 text-slate-700 dark:text-slate-300 font-data text-[9px]"
                 >
                   <FolderOpen className="w-3 h-3" />
                   <span>{loadingLibrary ? 'Loading...' : 'Pick from Media Library'}</span>
                 </button>
 
                 {mediaLibrary.length > 0 && (
-                  <div className="grid grid-cols-3 gap-1 max-h-28 overflow-y-auto p-1 rounded bg-black/50 border border-white/10">
+                  <div className="grid grid-cols-3 gap-1 max-h-28 overflow-y-auto p-1 rounded bg-white dark:bg-black/50 border border-slate-200 dark:border-white/10">
                     {mediaLibrary.map((m) => (
                       <button
                         key={m.id}
@@ -1282,13 +1304,13 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                             caption: m.filename || '',
                           })
                         }
-                        className="h-12 rounded overflow-hidden border border-white/10 hover:border-pink-400"
+                        className="h-12 rounded overflow-hidden border border-slate-200 dark:border-white/10 hover:border-pink-500 dark:hover:border-pink-400"
                         title={m.filename}
                       >
-                        {m.mimeType?.startsWith('image/') ? (
-                          <img src={m.url} alt="" className="w-full h-full object-cover" />
+                        {m.mimeType?.startsWith('image/') && m.previewUrl ? (
+                          <img src={m.previewUrl} alt="" className="w-full h-full object-cover" />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-[8px] font-data text-slate-400">
+                          <div className="w-full h-full flex items-center justify-center text-[8px] font-data text-slate-600 dark:text-slate-400">
                             {m.filename?.slice(0, 8)}
                           </div>
                         )}
@@ -1298,22 +1320,22 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                 )}
 
                 <div>
-                  <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">Or Media URL</label>
+                  <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">Or Media URL</label>
                   <input
                     type="url"
                     value={(selectedNode.data?.url as string) || ''}
                     onChange={(e) => onUpdateNodeData(selectedNode.id, { url: e.target.value })}
                     placeholder="https://..."
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs font-data text-slate-100 outline-none"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-xs font-data text-slate-900 dark:text-slate-100 outline-none"
                   />
                 </div>
                 <div>
-                  <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">Caption</label>
+                  <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">Caption</label>
                   <input
                     type="text"
                     value={(selectedNode.data?.caption as string) || ''}
                     onChange={(e) => onUpdateNodeData(selectedNode.id, { caption: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs font-body text-slate-100 outline-none"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-xs font-body text-slate-900 dark:text-slate-100 outline-none"
                   />
                 </div>
               </div>
@@ -1321,7 +1343,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
 
             {/* 9. Emoji / Tactical Icon Node */}
             {selectedNode.type === 'emojiNode' && (
-              <div className="p-2.5 rounded-xl bg-black/35 border border-white/10 space-y-2.5">
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-black/35 border border-slate-200 dark:border-white/10 space-y-2.5">
                 <div className="grid grid-cols-2 gap-1">
                   {(['emoji', 'icon'] as const).map((m) => (
                     <button
@@ -1330,8 +1352,8 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                       onClick={() => onUpdateNodeData(selectedNode.id, { mode: m })}
                       className={`py-1 rounded text-[9px] font-data uppercase border ${
                         (selectedNode.data?.mode || 'emoji') === m
-                          ? 'bg-yellow-500/20 border-yellow-500/50 text-yellow-300'
-                          : 'bg-black/40 border-white/10 text-slate-400'
+                          ? 'bg-yellow-100 dark:bg-yellow-500/20 border-yellow-400 dark:border-yellow-500/50 text-yellow-800 dark:text-yellow-300'
+                          : 'bg-white dark:bg-black/40 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       {m}
@@ -1340,12 +1362,12 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                 </div>
 
                 <div>
-                  <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">Badge Label</label>
+                  <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">Badge Label</label>
                   <input
                     type="text"
                     value={(selectedNode.data?.label as string) || ''}
                     onChange={(e) => onUpdateNodeData(selectedNode.id, { label: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs font-body text-slate-100 outline-none"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-xs font-body text-slate-900 dark:text-slate-100 outline-none"
                   />
                 </div>
 
@@ -1356,8 +1378,8 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                         key={em}
                         type="button"
                         onClick={() => onUpdateNodeData(selectedNode.id, { emoji: em, mode: 'emoji' })}
-                        className={`h-7 rounded flex items-center justify-center text-base hover:bg-white/10 ${
-                          selectedNode.data?.emoji === em ? 'bg-yellow-500/20 ring-1 ring-yellow-400' : ''
+                        className={`h-7 rounded flex items-center justify-center text-base hover:bg-slate-200 dark:hover:bg-white/10 ${
+                          selectedNode.data?.emoji === em ? 'bg-yellow-100 dark:bg-yellow-500/20 ring-1 ring-yellow-500 dark:ring-yellow-400' : ''
                         }`}
                       >
                         {em}
@@ -1376,8 +1398,8 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                           title={iconKey}
                           className={`h-8 rounded flex items-center justify-center border ${
                             selectedNode.data?.iconName === iconKey
-                              ? 'bg-[#00f0ff]/20 border-[#00f0ff]/50 text-[#00f0ff]'
-                              : 'bg-black/40 border-white/10 text-slate-400 hover:text-white'
+                              ? 'bg-sky-100 dark:bg-[#00f0ff]/20 border-sky-400 dark:border-[#00f0ff]/50 text-sky-700 dark:text-[#00f0ff]'
+                              : 'bg-white dark:bg-black/40 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                           }`}
                         >
                           <Comp className="w-4 h-4" />
@@ -1391,7 +1413,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
 
             {/* 10. Dual-Mode Map Node */}
             {selectedNode.type === 'mapNode' && (
-              <div className="p-2.5 rounded-xl bg-black/35 border border-white/10 space-y-2.5">
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-black/35 border border-slate-200 dark:border-white/10 space-y-2.5">
                 <div className="grid grid-cols-2 gap-1">
                   {(
                     [
@@ -1407,8 +1429,8 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                         onClick={() => onUpdateNodeData(selectedNode.id, { mapMode: m.id })}
                         className={`py-1.5 rounded text-[9px] font-data uppercase border flex items-center justify-center gap-1 ${
                           (selectedNode.data?.mapMode || 'location') === m.id
-                            ? 'bg-indigo-500/25 border-indigo-400/50 text-indigo-200'
-                            : 'bg-black/40 border-white/10 text-slate-400'
+                            ? 'bg-indigo-100 dark:bg-indigo-500/25 border-indigo-400/70 dark:border-indigo-400/50 text-indigo-800 dark:text-indigo-200'
+                            : 'bg-white dark:bg-black/40 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400'
                         }`}
                       >
                         <Icon className="w-3 h-3" /> {m.label}
@@ -1431,31 +1453,31 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                           }
                         }}
                         placeholder="Search city or place..."
-                        className="flex-1 px-2 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs font-body text-slate-100 outline-none"
+                        className="flex-1 px-2 py-1.5 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-xs font-body text-slate-900 dark:text-slate-100 outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => handleSearchPlace(selectedNode)}
                         disabled={searchingPlace}
-                        className="px-2.5 py-1.5 rounded-lg bg-indigo-500/25 border border-indigo-400/40 text-indigo-200"
+                        className="px-2.5 py-1.5 rounded-lg bg-indigo-100 dark:bg-indigo-500/25 border border-indigo-300 dark:border-indigo-400/40 text-indigo-700 dark:text-indigo-200"
                       >
                         <Search className="w-3.5 h-3.5" />
                       </button>
                     </div>
                     <div>
-                      <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">
+                      <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">
                         Pin Label
                       </label>
                       <input
                         type="text"
                         value={(selectedNode.data?.location as string) || ''}
                         onChange={(e) => onUpdateNodeData(selectedNode.id, { location: e.target.value })}
-                        className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs font-body text-slate-100 outline-none"
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-xs font-body text-slate-900 dark:text-slate-100 outline-none"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-1.5">
                       <div>
-                        <label className="font-data text-[8px] text-slate-400">Latitude</label>
+                        <label className="font-data text-[8px] text-slate-600 dark:text-slate-400">Latitude</label>
                         <input
                           type="number"
                           step="0.001"
@@ -1463,11 +1485,11 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                           onChange={(e) =>
                             onUpdateNodeData(selectedNode.id, { lat: parseFloat(e.target.value) || 0 })
                           }
-                          className="w-full px-2 py-1 rounded bg-black/50 border border-white/15 text-[10px] font-data text-slate-200"
+                          className="w-full px-2 py-1 rounded bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-[10px] font-data text-slate-800 dark:text-slate-200"
                         />
                       </div>
                       <div>
-                        <label className="font-data text-[8px] text-slate-400">Longitude</label>
+                        <label className="font-data text-[8px] text-slate-600 dark:text-slate-400">Longitude</label>
                         <input
                           type="number"
                           step="0.001"
@@ -1475,7 +1497,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                           onChange={(e) =>
                             onUpdateNodeData(selectedNode.id, { lng: parseFloat(e.target.value) || 0 })
                           }
-                          className="w-full px-2 py-1 rounded bg-black/50 border border-white/15 text-[10px] font-data text-slate-200"
+                          className="w-full px-2 py-1 rounded bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-[10px] font-data text-slate-800 dark:text-slate-200"
                         />
                       </div>
                     </div>
@@ -1483,7 +1505,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                 ) : (
                   <>
                     <div>
-                      <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">
+                      <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">
                         Central Topic
                       </label>
                       <input
@@ -1492,7 +1514,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                         onChange={(e) =>
                           onUpdateNodeData(selectedNode.id, { centralTopic: e.target.value })
                         }
-                        className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs font-body text-slate-100 outline-none"
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-xs font-body text-slate-900 dark:text-slate-100 outline-none"
                       />
                     </div>
                     <div className="flex gap-1">
@@ -1501,7 +1523,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                         value={newBranchText}
                         onChange={(e) => setNewBranchText(e.target.value)}
                         placeholder="Add topic tag..."
-                        className="flex-1 px-2 py-1 rounded bg-black/50 border border-white/15 text-[10px] font-body text-slate-100 outline-none"
+                        className="flex-1 px-2 py-1 rounded bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-[10px] font-body text-slate-900 dark:text-slate-100 outline-none"
                       />
                       <button
                         type="button"
@@ -1515,7 +1537,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                           })
                           setNewBranchText('')
                         }}
-                        className="px-2 py-1 rounded bg-indigo-500/25 text-indigo-200 text-[9px] font-hud"
+                        className="px-2 py-1 rounded bg-indigo-100 dark:bg-indigo-500/25 text-indigo-800 dark:text-indigo-200 text-[9px] font-hud"
                       >
                         Add
                       </button>
@@ -1523,7 +1545,7 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                     <button
                       type="button"
                       onClick={() => onSpawnMindmapBranch(selectedNode.id)}
-                      className="w-full py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 font-hud text-[9px] uppercase flex items-center justify-center gap-1"
+                      className="w-full py-1.5 rounded-lg bg-indigo-100 dark:bg-indigo-500/20 hover:bg-indigo-200 dark:hover:bg-indigo-500/30 border border-indigo-300 dark:border-indigo-400/40 text-indigo-800 dark:text-indigo-200 font-hud text-[9px] uppercase flex items-center justify-center gap-1"
                     >
                       <Plus className="w-3 h-3" /> Spawn Connected Branch Node
                     </button>
@@ -1533,9 +1555,9 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
             )}
 
             {/* ─── Universal Node Controls: Color, Sub-Flow Nesting, Duplicate, Delete ─── */}
-            <div className="p-2.5 rounded-xl bg-black/35 border border-white/10 space-y-2.5">
+            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-black/35 border border-slate-200 dark:border-white/10 space-y-2.5">
               <div>
-                <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">
+                <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">
                   Accent Color
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -1546,8 +1568,8 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                       onClick={() => onUpdateNodeData(selectedNode.id, { accent: col })}
                       className={`w-5 h-5 rounded-full border transition-transform ${
                         selectedNode.data?.accent === col
-                          ? 'scale-110 border-white ring-1 ring-[#00f0ff]'
-                          : 'border-white/25'
+                          ? 'scale-110 border-slate-900 dark:border-white ring-1 ring-sky-500 dark:ring-[#00f0ff]'
+                          : 'border-slate-300 dark:border-white/25'
                       }`}
                       style={{ backgroundColor: col }}
                     />
@@ -1557,13 +1579,13 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
 
               {selectedNode.type !== 'subFlowNode' && subFlowContainers.length > 0 && (
                 <div>
-                  <label className="font-data text-[9px] text-slate-400 uppercase block mb-1">
+                  <label className="font-data text-[9px] text-slate-600 dark:text-slate-400 uppercase block mb-1">
                     Sub-Flow Group Parent
                   </label>
                   <select
                     value={selectedNode.parentId || ''}
                     onChange={(e) => onAttachToSubFlow(selectedNode.id, e.target.value || null)}
-                    className="w-full px-2 py-1.5 rounded-lg bg-black/50 border border-white/15 text-[10px] font-body text-slate-200 outline-none"
+                    className="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-black/50 border border-slate-300 dark:border-white/15 text-[10px] font-body text-slate-800 dark:text-slate-200 outline-none"
                   >
                     <option value="">Standalone (Top Level)</option>
                     {subFlowContainers.map((sf) => (
@@ -1579,14 +1601,14 @@ export const PlannerInspectorRight: React.FC<PlannerInspectorRightProps> = ({
                 <button
                   type="button"
                   onClick={() => onDuplicateNode(selectedNode.id)}
-                  className="py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 font-hud text-[9px] uppercase flex items-center justify-center gap-1"
+                  className="py-1.5 rounded-lg bg-white dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 text-slate-700 dark:text-slate-200 font-hud text-[9px] uppercase flex items-center justify-center gap-1"
                 >
                   <Copy className="w-3 h-3" /> Duplicate
                 </button>
                 <button
                   type="button"
                   onClick={() => onDeleteNode(selectedNode.id)}
-                  className="py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 font-hud text-[9px] uppercase flex items-center justify-center gap-1"
+                  className="py-1.5 rounded-lg bg-rose-100 dark:bg-rose-500/15 hover:bg-rose-200 dark:hover:bg-rose-500/25 border border-rose-300 dark:border-rose-500/35 text-rose-700 dark:text-rose-300 font-hud text-[9px] uppercase flex items-center justify-center gap-1"
                 >
                   <Trash2 className="w-3 h-3" /> Delete
                 </button>

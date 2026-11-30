@@ -3,21 +3,33 @@ import type { Metadata } from 'next'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React, { cache } from 'react'
-import { draftMode } from 'next/headers'
+import { draftMode, headers as getHeaders } from 'next/headers'
 import { notFound } from 'next/navigation'
 
 import { generateMeta } from '@/utilities/generateMeta'
+import { ChapterContentView } from '@/components/Chapter/ChapterContentView'
+import { canManageChapterDoc, getFlashCardExcerpt } from '@/components/Chapter/chapterUtils'
+import type { ChapterNoteItem } from '@/components/Chapter/ChapterNotesList'
+import type { ChapterFlashCardItem } from '@/components/Chapter/ChapterFlashCardsList'
 
 type Args = {
   params: Promise<{ bookSlug: string; chapterSlug: string }>
+  searchParams?: Promise<{ view?: string }>
 }
 
 /**
  * Single Chapter page — /books/{bookSlug}/{chapterSlug}
- * Shows chapter details and lists its notes (SEO silo mid-level).
+ * Shows chapter details and toggles between its Notes and Flash Cards components.
  */
-export default async function ChapterPage({ params: paramsPromise }: Args) {
-  const { bookSlug, chapterSlug } = await paramsPromise
+export default async function ChapterPage({
+  params: paramsPromise,
+  searchParams: searchParamsPromise,
+}: Args) {
+  const [{ bookSlug, chapterSlug }, resolvedSearchParams] = await Promise.all([
+    paramsPromise,
+    searchParamsPromise ?? Promise.resolve(undefined),
+  ])
+  const initialView = resolvedSearchParams?.view === 'flash-cards' ? 'flash-cards' : 'notes'
   const decodedBookSlug = decodeURIComponent(bookSlug)
   const decodedChapterSlug = decodeURIComponent(chapterSlug)
 
@@ -29,12 +41,22 @@ export default async function ChapterPage({ params: paramsPromise }: Args) {
   if (!book || !chapter) return notFound()
 
   const payload = await getPayload({ config: configPromise })
+  const headers = await getHeaders()
+
+  let user = null
+  try {
+    const authResult = await payload.auth({ headers })
+    user = authResult.user || null
+  } catch {
+    user = null
+  }
 
   // Fetch notes for this chapter
   const notes = await payload.find({
     collection: 'notes',
     draft: false,
     overrideAccess: false,
+    user: user || undefined,
     where: {
       chapter: { equals: chapter.id },
       _status: { equals: 'published' },
@@ -47,60 +69,86 @@ export default async function ChapterPage({ params: paramsPromise }: Args) {
       noteType: true,
       isCompleted: true,
       sortOrder: true,
+      owner: true,
     },
   })
 
+  // Fetch related flash cards for this chapter (respecting ownOnly access control)
+  let serializedFlashCards: ChapterFlashCardItem[] = []
+  if (user) {
+    try {
+      const flashCardsRes = await payload.find({
+        collection: 'flash-cards',
+        overrideAccess: false,
+        user,
+        where: {
+          chapter: { equals: chapter.id },
+        },
+        sort: 'sortOrder',
+        limit: 200,
+        depth: 1,
+        select: {
+          title: true,
+          slug: true,
+          contentType: true,
+          textContent: true,
+          image: true,
+          pdf: true,
+          sortOrder: true,
+          owner: true,
+        },
+      })
+
+      serializedFlashCards = (flashCardsRes.docs || []).map((fc) => {
+        const contentType = (fc.contentType as ChapterFlashCardItem['contentType']) || 'text'
+        const image =
+          fc.image && typeof fc.image === 'object'
+            ? { url: fc.image.url ?? null, alt: fc.image.alt ?? null }
+            : null
+        const pdf =
+          fc.pdf && typeof fc.pdf === 'object'
+            ? { url: fc.pdf.url ?? null, filename: fc.pdf.filename ?? null }
+            : null
+
+        return {
+          id: fc.id,
+          title: fc.title,
+          slug: fc.slug || String(fc.id),
+          contentType,
+          excerpt: getFlashCardExcerpt({
+            contentType,
+            textContent: fc.textContent,
+            image,
+            pdf,
+          }),
+          canDelete: canManageChapterDoc(user, fc.owner),
+        }
+      })
+    } catch {
+      serializedFlashCards = []
+    }
+  }
+
+  const serializedNotes: ChapterNoteItem[] = (notes.docs || []).map((n) => ({
+    id: n.id,
+    title: n.title,
+    slug: n.slug ?? null,
+    noteType: n.noteType ?? null,
+    isCompleted: n.isCompleted ?? null,
+    canDelete: canManageChapterDoc(user, n.owner),
+  }))
+
   return (
-    <main className="pt-16 pb-24">
-      <section className="container py-12">
-        {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground">
-          <a href="/books" className="hover:underline">
-            Books
-          </a>
-          <span className="mx-2">/</span>
-          <a href={`/books/${decodedBookSlug}`} className="hover:underline">
-            {book.title}
-          </a>
-          <span className="mx-2">/</span>
-          <span className="font-medium text-foreground">{chapter.title}</span>
-        </nav>
-
-        <h1 className="text-4xl font-bold mb-4">{chapter.title}</h1>
-
-        {chapter.description && (
-          <p className="text-muted-foreground mt-2 mb-8">{chapter.description}</p>
-        )}
-
-        {/* Notes list */}
-        <h2 className="text-2xl font-semibold mt-12 mb-6">Notes</h2>
-        {notes.docs.length === 0 ? (
-          <p className="text-muted-foreground">No notes published yet.</p>
-        ) : (
-          <div className="grid gap-4">
-            {notes.docs.map((note, index) => (
-              <a
-                key={note.id}
-                href={`/books/${decodedBookSlug}/${decodedChapterSlug}/${note.slug}`}
-                className="flex items-center gap-4 p-4 border rounded-lg hover:border-primary transition-colors"
-              >
-                <span className="text-2xl font-bold text-muted-foreground w-10 text-center">
-                  {index + 1}
-                </span>
-                <div className="flex-1">
-                  <h3 className="text-lg font-medium">{note.title}</h3>
-                  {note.noteType && (
-                    <span className="text-xs uppercase tracking-wider text-muted-foreground mt-1 inline-block">
-                      {note.noteType}
-                    </span>
-                  )}
-                </div>
-              </a>
-            ))}
-          </div>
-        )}
-      </section>
-    </main>
+    <ChapterContentView
+      bookTitle={book.title}
+      bookSlug={decodedBookSlug}
+      chapterTitle={chapter.title}
+      chapterSlug={decodedChapterSlug}
+      chapterDescription={chapter.description}
+      notes={serializedNotes}
+      flashCards={serializedFlashCards}
+      initialView={initialView}
+    />
   )
 }
 

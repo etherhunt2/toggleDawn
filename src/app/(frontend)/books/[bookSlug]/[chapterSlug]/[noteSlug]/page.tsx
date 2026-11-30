@@ -6,8 +6,10 @@ import React, { cache } from 'react'
 import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
 
-import { RichText } from '@payloadcms/richtext-lexical/react'
 import { generateMeta } from '@/utilities/generateMeta'
+import { NoteDetailClient, type SerializedNoteDetail } from '@/components/Chapter/NoteDetailClient'
+import { canManageChapterDoc } from '@/components/Chapter/chapterUtils'
+import { getAuthenticatedChapterContext } from '@/components/Chapter/chapterServer'
 
 type Args = {
   params: Promise<{ bookSlug: string; chapterSlug: string; noteSlug: string }>
@@ -16,7 +18,7 @@ type Args = {
 /**
  * Single Note page — /books/{bookSlug}/{chapterSlug}/{noteSlug}
  * Leaf-level SEO content in the silo hierarchy.
- * Renders the rich text note content.
+ * Renders the rich text note content with top Edit action for owners/admins.
  */
 export default async function NotePage({ params: paramsPromise }: Args) {
   const { bookSlug, chapterSlug, noteSlug } = await paramsPromise
@@ -24,54 +26,34 @@ export default async function NotePage({ params: paramsPromise }: Args) {
   const decodedChapterSlug = decodeURIComponent(chapterSlug)
   const decodedNoteSlug = decodeURIComponent(noteSlug)
 
-  const { book, chapter, note } = await queryNoteBySlug({
-    bookSlug: decodedBookSlug,
-    chapterSlug: decodedChapterSlug,
-    noteSlug: decodedNoteSlug,
-  })
+  const [{ book, chapter, note }, { user }] = await Promise.all([
+    queryNoteBySlug({
+      bookSlug: decodedBookSlug,
+      chapterSlug: decodedChapterSlug,
+      noteSlug: decodedNoteSlug,
+    }),
+    getAuthenticatedChapterContext(),
+  ])
 
   if (!book || !chapter || !note) return notFound()
 
+  const serializedNote: SerializedNoteDetail = {
+    id: note.id,
+    title: note.title,
+    slug: note.slug || String(note.id),
+    noteType: (note.noteType as SerializedNoteDetail['noteType']) ?? null,
+    isCompleted: note.isCompleted ?? null,
+    content: (note.content as SerializedNoteDetail['content']) ?? null,
+    book: { title: book.title, slug: decodedBookSlug },
+    chapter: { title: chapter.title, slug: decodedChapterSlug },
+  }
+
   return (
-    <main className="pt-16 pb-24">
-      <article className="container py-12 max-w-3xl mx-auto">
-        {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground">
-          <a href="/books" className="hover:underline">
-            Books
-          </a>
-          <span className="mx-2">/</span>
-          <a href={`/books/${decodedBookSlug}`} className="hover:underline">
-            {book.title}
-          </a>
-          <span className="mx-2">/</span>
-          <a
-            href={`/books/${decodedBookSlug}/${decodedChapterSlug}`}
-            className="hover:underline"
-          >
-            {chapter.title}
-          </a>
-          <span className="mx-2">/</span>
-          <span className="font-medium text-foreground">{note.title}</span>
-        </nav>
-
-        {/* Note type badge */}
-        {note.noteType && (
-          <span className="inline-block text-xs uppercase tracking-wider px-2 py-1 rounded bg-muted text-muted-foreground mb-4">
-            {note.noteType}
-          </span>
-        )}
-
-        <h1 className="text-4xl font-bold mb-8">{note.title}</h1>
-
-        {/* Rich text content */}
-        {note.content && (
-          <div className="prose prose-lg dark:prose-invert max-w-none">
-            <RichText data={note.content} />
-          </div>
-        )}
-      </article>
-    </main>
+    <NoteDetailClient
+      key={`${serializedNote.id}:${note.updatedAt ?? ''}`}
+      initialNote={serializedNote}
+      canEdit={canManageChapterDoc(user, note.owner)}
+    />
   )
 }
 

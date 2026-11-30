@@ -314,6 +314,28 @@ export interface Media {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Canonical storage source path in DB (e.g. Backblaze S3 URL https://s3.us-west-004.backblazeb2.com/...). Used to fetch signed download URLs.
+   */
+  src?: string | null;
+  storageProvider?: ('backblaze' | 'local') | null;
+  b2Folder?: ('uploads' | 'extra') | null;
+  /**
+   * S3 object key in Backblaze B2 bucket (auto-set on B2 upload)
+   */
+  b2Key?: string | null;
+  /**
+   * Original filename of the B2-uploaded file
+   */
+  b2Filename?: string | null;
+  /**
+   * MIME type of the B2-uploaded file
+   */
+  b2MimeType?: string | null;
+  /**
+   * File size in bytes
+   */
+  b2Size?: number | null;
   folder?: (number | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
@@ -1472,6 +1494,11 @@ export interface FlashCard {
    */
   sortOrder?: number | null;
   owner?: (number | null) | User;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -2765,6 +2792,8 @@ export interface FlashCardsSelect<T extends boolean = true> {
   chapter?: T;
   sortOrder?: T;
   owner?: T;
+  generateSlug?: T;
+  slug?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3212,6 +3241,13 @@ export interface CategoriesSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
+  src?: T;
+  storageProvider?: T;
+  b2Folder?: T;
+  b2Key?: T;
+  b2Filename?: T;
+  b2MimeType?: T;
+  b2Size?: T;
   folder?: T;
   updatedAt?: T;
   createdAt?: T;

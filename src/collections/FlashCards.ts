@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionBeforeValidateHook, CollectionConfig } from 'payload'
 
 import {
   BlocksFeature,
@@ -8,10 +8,63 @@ import {
   InlineToolbarFeature,
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
+import { slugField } from 'payload'
 
 import { authenticated } from '../access/authenticated'
 import { ownOnly } from '../access/ownOnly'
 import { setOwner } from '../hooks/setOwner'
+
+function toFlashCardSlug(input: string): string {
+  return (
+    input
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/[\s_-]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'flash-card'
+  )
+}
+
+/**
+ * Ensures `slug` is populated before Payload field validation runs
+ * (Payload's built-in `slugField()` only auto-generates in `beforeChange`, after `required: true` checks).
+ */
+const ensureFlashCardSlug: CollectionBeforeValidateHook = async ({
+  data,
+  operation,
+  req,
+  originalDoc,
+}) => {
+  if (!data) return data
+  if (typeof data.slug === 'string' && data.slug.trim()) {
+    data.slug = toFlashCardSlug(data.slug)
+    return data
+  }
+  if (operation === 'create' || !originalDoc?.slug) {
+    const sourceTitle =
+      typeof data.title === 'string' && data.title.trim()
+        ? data.title
+        : `flash-card-${Date.now()}`
+    const base = toFlashCardSlug(sourceTitle)
+    let candidate = base
+    try {
+      const existing = await req.payload.find({
+        collection: 'flash-cards',
+        where: { slug: { equals: candidate } },
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+      })
+      if (existing.docs && existing.docs.length > 0) {
+        candidate = `${base}-${Date.now().toString(36).slice(-4)}`
+      }
+    } catch {
+      candidate = `${base}-${Date.now().toString(36).slice(-4)}`
+    }
+    data.slug = candidate
+  }
+  return data
+}
 
 /**
  * FlashCards collection — micro-study cards linked to Books (and optionally Chapters).
@@ -32,7 +85,12 @@ export const FlashCards: CollectionConfig = {
     group: 'Study',
     description: 'Flash cards for quick revision — text, image, or PDF per card.',
   },
+  defaultPopulate: {
+    title: true,
+    slug: true,
+  },
   hooks: {
+    beforeValidate: [ensureFlashCardSlug],
     beforeChange: [setOwner],
   },
   fields: [
@@ -139,6 +197,7 @@ export const FlashCards: CollectionConfig = {
         condition: (data) => Boolean(data?.owner),
       },
     },
+    slugField(),
   ],
   timestamps: true,
 }

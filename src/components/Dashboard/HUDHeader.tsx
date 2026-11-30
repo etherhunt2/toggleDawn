@@ -59,10 +59,10 @@ export const HUDHeader: React.FC<HUDHeaderProps> = ({
 
   const threatColor =
     focusLevel >= 70
-      ? 'text-emerald-400'
+      ? 'text-emerald-700 dark:text-emerald-400'
       : focusLevel >= 40
-        ? 'text-amber-400'
-        : 'text-red-400';
+        ? 'text-amber-700 dark:text-amber-400'
+        : 'text-rose-700 dark:text-red-400';
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -87,34 +87,34 @@ export const HUDHeader: React.FC<HUDHeaderProps> = ({
   };
 
   return (
-    <div className="w-full px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2 border-b border-[#00f0ff]/10">
+    <div className="w-full px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2 border-b border-sky-600/15 dark:border-[#00f0ff]/10">
       {/* Left: Operator Badge */}
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         <div className="flex items-center gap-1.5">
-          <Shield className="w-3.5 h-3.5 text-[#00f0ff]/60 shrink-0" />
+          <Shield className="w-3.5 h-3.5 text-sky-700/80 dark:text-[#00f0ff]/60 shrink-0" />
           <span
-            className="font-hud text-[9px] sm:text-[10px] tracking-[2px] text-[#00f0ff]/70 uppercase truncate"
+            className="font-hud text-[9px] sm:text-[10px] tracking-[2px] text-sky-800 dark:text-[#00f0ff]/70 uppercase truncate"
             suppressHydrationWarning
           >
             {activeUserName ? `OPR: ${activeUserName}` : 'SYSTEM ACTIVE'}
           </span>
         </div>
         <div className="hidden sm:flex items-center gap-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 hud-pulse shrink-0" />
-          <span className="font-data text-[10px] text-emerald-400/80">ONLINE</span>
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 hud-pulse shrink-0" />
+          <span className="font-data text-[10px] text-emerald-700 dark:text-emerald-400/80 font-medium">ONLINE</span>
         </div>
       </div>
 
       {/* Center: Clock */}
       <div className="flex flex-col items-center shrink-0">
         <span
-          className="font-data text-sm sm:text-base text-[#00f0ff] tracking-[3px] text-glow-cyan"
+          className="font-data text-sm sm:text-base text-sky-700 dark:text-[#00f0ff] tracking-[3px] text-glow-cyan font-semibold"
           suppressHydrationWarning
         >
           {time}
         </span>
         <span
-          className="font-hud text-[7px] sm:text-[8px] tracking-[2px] text-slate-500 -mt-0.5"
+          className="font-hud text-[7px] sm:text-[8px] tracking-[2px] text-slate-600 dark:text-slate-500 -mt-0.5"
           suppressHydrationWarning
         >
           {date}
@@ -135,11 +135,11 @@ export const HUDHeader: React.FC<HUDHeaderProps> = ({
 
         <div className="hidden sm:flex items-center gap-1.5">
           <Activity className="w-3 h-3 text-slate-500" />
-          <span className={`font-data text-[10px] ${threatColor}`}>{focusLevel}%</span>
+          <span className={`font-data text-[10px] font-semibold ${threatColor}`}>{focusLevel}%</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <Wifi className="w-3 h-3 text-[#00f0ff]/40" />
-          <Eye className="w-3 h-3 text-[#00f0ff]/40" />
+          <Wifi className="w-3 h-3 text-sky-700/60 dark:text-[#00f0ff]/40" />
+          <Eye className="w-3 h-3 text-sky-700/60 dark:text-[#00f0ff]/40" />
           {/* User dropdown */}
           {/* <div className="relative" ref={dropdownRef}>
             <button

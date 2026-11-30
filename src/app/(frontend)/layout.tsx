@@ -62,7 +62,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link href="/icons/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180" />
         <meta name="apple-mobile-web-app-title" content="ToggleDawn" />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <InitTheme />
         <Providers>
           <AdminBar

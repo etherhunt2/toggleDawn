@@ -83,14 +83,14 @@ interface Props {
 // ─── Constants ────────────────────────────────────────────────
 
 const STATUS_COLORS: Record<string, string> = {
-  active: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-  planning: 'bg-blue-500/20 text-blue-300 border-blue-500/40',
-  paused: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-  'on-hold': 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-  completed: 'bg-[#00f0ff]/20 text-[#00f0ff] border-[#00f0ff]/40',
-  archived: 'bg-slate-500/20 text-slate-400 border-slate-500/40',
-  terminated: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
-  'admin-completed': 'bg-[#00f0ff]/20 text-[#00f0ff] border-[#00f0ff]/40',
+  active: 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/40',
+  planning: 'bg-sky-100 text-sky-800 border-sky-300 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-500/40',
+  paused: 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/40',
+  'on-hold': 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/40',
+  completed: 'bg-cyan-100 text-cyan-800 border-cyan-300 dark:bg-[#00f0ff]/20 dark:text-[#00f0ff] dark:border-[#00f0ff]/40',
+  archived: 'bg-slate-200 text-slate-700 border-slate-300 dark:bg-slate-500/20 dark:text-slate-400 dark:border-slate-500/40',
+  terminated: 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-500/20 dark:text-rose-300 dark:border-rose-500/40',
+  'admin-completed': 'bg-cyan-100 text-cyan-800 border-cyan-300 dark:bg-[#00f0ff]/20 dark:text-[#00f0ff] dark:border-[#00f0ff]/40',
 }
 
 const STATUS_TABS = ['all', 'active', 'paused', 'planning', 'completed', 'archived'] as const
@@ -245,17 +245,17 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
   const totalMinutesLogged = enrichedMissions.reduce((sum, m) => sum + m.minutesLogged, 0)
 
   return (
-    <div className="hud-bg min-h-screen text-slate-100 font-body">
+    <div className="hud-bg min-h-screen text-slate-900 dark:text-slate-100 font-body">
       <div className="scanline-overlay" />
 
       <div className="relative z-10 max-w-5xl mx-auto px-3 sm:px-6 py-6 sm:py-8 pb-32">
         {/* Back Navigation */}
         <Link
           href="/"
-          className="inline-flex items-center gap-2 mb-6 px-3 py-2 rounded-lg bg-white/5 border border-white/10 hover:border-[#00f0ff]/30 hover:bg-white/10 transition-all group"
+          className="inline-flex items-center gap-2 mb-6 px-3 py-2 rounded-lg bg-white/85 border border-slate-200 hover:border-sky-400 hover:bg-sky-50 dark:bg-white/5 dark:border-white/10 dark:hover:border-[#00f0ff]/30 dark:hover:bg-white/10 transition-all group"
         >
-          <ArrowLeft className="w-4 h-4 text-slate-400 group-hover:text-[#00f0ff] transition-colors" />
-          <span className="font-hud text-[10px] uppercase tracking-wider text-slate-400 group-hover:text-[#00f0ff] transition-colors">
+          <ArrowLeft className="w-4 h-4 text-slate-600 group-hover:text-sky-700 dark:text-slate-400 dark:group-hover:text-[#00f0ff] transition-colors" />
+          <span className="font-hud text-[10px] uppercase tracking-wider text-slate-700 group-hover:text-sky-700 dark:text-slate-400 dark:group-hover:text-[#00f0ff] transition-colors font-semibold">
             Back to Operations
           </span>
         </Link>
@@ -264,18 +264,18 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
         {/* PAGE HEADER                         */}
         {/* ═══════════════════════════════════ */}
         <div className="hud-card relative overflow-hidden p-5 sm:p-6 mb-6">
-          <div className="absolute top-1 left-1 w-3 h-3 border-t-2 border-l-2 border-[#00f0ff]/40 rounded-tl pointer-events-none" />
-          <div className="absolute bottom-1 right-1 w-3 h-3 border-b-2 border-r-2 border-[#00f0ff]/40 rounded-br pointer-events-none" />
+          <div className="absolute top-1 left-1 w-3 h-3 border-t-2 border-l-2 border-sky-600/40 dark:border-[#00f0ff]/40 rounded-tl pointer-events-none" />
+          <div className="absolute bottom-1 right-1 w-3 h-3 border-b-2 border-r-2 border-sky-600/40 dark:border-[#00f0ff]/40 rounded-br pointer-events-none" />
 
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-[#00f0ff]/10 border border-[#00f0ff]/30 flex items-center justify-center">
-              <Crosshair className="w-5 h-5 text-[#00f0ff]" />
+            <div className="w-10 h-10 rounded-xl bg-sky-100 border border-sky-300 dark:bg-[#00f0ff]/10 dark:border-[#00f0ff]/30 flex items-center justify-center">
+              <Crosshair className="w-5 h-5 text-sky-700 dark:text-[#00f0ff]" />
             </div>
             <div>
-              <h1 className="font-hud text-lg sm:text-xl font-bold text-slate-100 uppercase tracking-wider">
+              <h1 className="font-hud text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider">
                 All Missions
               </h1>
-              <span className="font-data text-[9px] text-slate-500 uppercase tracking-wider">
+              <span className="font-data text-[9px] text-slate-600 dark:text-slate-500 uppercase tracking-wider">
                 Mission Control Registry
               </span>
             </div>
@@ -283,27 +283,27 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
 
           {/* Summary Stats */}
           <div className="grid grid-cols-3 gap-3">
-            <div className="rounded-xl bg-black/40 border border-white/5 p-3 text-center">
-              <span className="font-data text-lg font-bold text-[#00f0ff] block">
+            <div className="rounded-xl bg-slate-100 border border-slate-200 dark:bg-black/40 dark:border-white/5 p-3 text-center">
+              <span className="font-data text-lg font-bold text-sky-700 dark:text-[#00f0ff] block">
                 {totalMissions}
               </span>
-              <span className="font-data text-[8px] text-slate-500 uppercase tracking-wider">
+              <span className="font-data text-[8px] text-slate-600 dark:text-slate-500 uppercase tracking-wider">
                 Total Missions
               </span>
             </div>
-            <div className="rounded-xl bg-black/40 border border-white/5 p-3 text-center">
-              <span className="font-data text-lg font-bold text-emerald-300 block">
+            <div className="rounded-xl bg-slate-100 border border-slate-200 dark:bg-black/40 dark:border-white/5 p-3 text-center">
+              <span className="font-data text-lg font-bold text-emerald-700 dark:text-emerald-300 block">
                 {activeCount}
               </span>
-              <span className="font-data text-[8px] text-slate-500 uppercase tracking-wider">
+              <span className="font-data text-[8px] text-slate-600 dark:text-slate-500 uppercase tracking-wider">
                 Active
               </span>
             </div>
-            <div className="rounded-xl bg-black/40 border border-white/5 p-3 text-center">
-              <span className="font-data text-lg font-bold text-amber-300 block">
+            <div className="rounded-xl bg-slate-100 border border-slate-200 dark:bg-black/40 dark:border-white/5 p-3 text-center">
+              <span className="font-data text-lg font-bold text-amber-700 dark:text-amber-300 block">
                 {formatHours(totalMinutesLogged)}
               </span>
-              <span className="font-data text-[8px] text-slate-500 uppercase tracking-wider">
+              <span className="font-data text-[8px] text-slate-600 dark:text-slate-500 uppercase tracking-wider">
                 Logged (30d)
               </span>
             </div>
@@ -323,9 +323,9 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
                   key={tab}
                   type="button"
                   onClick={() => setStatusFilter(tab)}
-                  className={`font-hud text-[9px] uppercase tracking-wider px-2.5 py-1.5 rounded-lg border transition-all whitespace-nowrap ${statusFilter === tab
-                    ? 'bg-[#00f0ff]/15 text-[#00f0ff] border-[#00f0ff]/40 font-bold'
-                    : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-white/5'
+                  className={`font-hud text-[9px] uppercase tracking-wider px-2.5 py-1.5 rounded-lg border transition-all whitespace-nowrap cursor-pointer ${statusFilter === tab
+                    ? 'bg-sky-100 text-sky-800 border-sky-400 dark:bg-[#00f0ff]/15 dark:text-[#00f0ff] dark:border-[#00f0ff]/40 font-bold'
+                    : 'text-slate-600 border-transparent hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-white/5'
                     }`}
                 >
                   {tab}
@@ -341,7 +341,7 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
                 placeholder="Search missions..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-3 py-2 rounded-lg bg-black/40 border border-white/10 focus:border-[#00f0ff]/40 font-data text-[11px] text-slate-200 placeholder-slate-500 outline-none transition-colors"
+                className="hud-input w-full pl-8 pr-3 py-2 rounded-lg font-data text-[11px] outline-none transition-colors"
               />
             </div>
           </div>
@@ -354,9 +354,9 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
                 key={tab}
                 type="button"
                 onClick={() => setPriorityFilter(tab)}
-                className={`font-hud text-[9px] uppercase tracking-wider px-2.5 py-1.5 rounded-lg border transition-all whitespace-nowrap ${priorityFilter === tab
-                  ? 'bg-amber-500/15 text-amber-300 border-amber-500/40 font-bold'
-                  : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-white/5'
+                className={`font-hud text-[9px] uppercase tracking-wider px-2.5 py-1.5 rounded-lg border transition-all whitespace-nowrap cursor-pointer ${priorityFilter === tab
+                  ? 'bg-amber-100 text-amber-800 border-amber-400 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/40 font-bold'
+                  : 'text-slate-600 border-transparent hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-white/5'
                   }`}
               >
                 {tab === 'all' ? 'all priorities' : `${PRIORITY_EMOJI[tab] || ''} ${tab}`}
@@ -371,8 +371,8 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
         <div className="space-y-3">
           {filteredMissions.length === 0 ? (
             <div className="hud-card p-8 text-center">
-              <Crosshair className="w-10 h-10 text-slate-600 mx-auto mb-3" />
-              <p className="font-hud text-[11px] text-slate-400 uppercase tracking-wider">
+              <Crosshair className="w-10 h-10 text-slate-400 dark:text-slate-600 mx-auto mb-3" />
+              <p className="font-hud text-[11px] text-slate-600 dark:text-slate-400 uppercase tracking-wider font-semibold">
                 {searchQuery
                   ? 'No missions match your search'
                   : `No ${statusFilter === 'all' ? '' : statusFilter + ' '}missions yet`}
@@ -385,12 +385,12 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
                 nowMs > 0 && m.deadline && new Date(m.deadline).getTime() < nowMs,
               )
               const targetLabel = getTargetLabel(m.targetConfig, m.targetHours)
-              const projectColor = m.project?.color || '#00f0ff'
+              const projectColor = m.project?.color || '#0284c7'
 
               return (
                 <div key={m.id} className="group block">
                   <div
-                    className="hud-card relative overflow-hidden p-4 sm:p-5 transition-all duration-300 hover:shadow-[0_0_25px_rgba(0,240,255,0.12)] hover:border-[#00f0ff]/40"
+                    className="hud-card relative overflow-hidden p-4 sm:p-5 transition-all duration-300 hover:shadow-lg dark:hover:shadow-[0_0_25px_rgba(0,240,255,0.12)] hover:border-sky-500/45 dark:hover:border-[#00f0ff]/40"
                     style={{
                       borderLeftColor: projectColor,
                       borderLeftWidth: '3px',
@@ -402,14 +402,14 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
                         <div
                           className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border text-base"
                           style={{
-                            backgroundColor: `${projectColor}15`,
-                            borderColor: `${projectColor}40`,
+                            backgroundColor: `${projectColor}18`,
+                            borderColor: `${projectColor}45`,
                           }}
                         >
                           {getMissionTypeIcon(m)}
                         </div>
                         <div className="min-w-0">
-                          <h3 className="font-hud text-sm sm:text-base font-bold text-slate-100 truncate group-hover:text-[#00f0ff] transition-colors">
+                          <h3 className="font-hud text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 truncate group-hover:text-sky-700 dark:group-hover:text-[#00f0ff] transition-colors">
                             <Link
                               href={`/missions/${m.slug || m.id}`}
                               className="after:absolute after:inset-0 after:z-0 focus:outline-none"
@@ -419,7 +419,7 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
                           </h3>
                           <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                             {/* Mission type badge */}
-                            <span className="font-hud text-[7px] px-1.5 py-0.5 rounded border uppercase tracking-wider bg-purple-500/15 text-purple-300 border-purple-500/30">
+                            <span className="font-hud text-[7px] px-1.5 py-0.5 rounded border uppercase tracking-wider bg-purple-100 text-purple-800 border-purple-300 dark:bg-purple-500/15 dark:text-purple-300 dark:border-purple-500/30">
                               {getMissionTypeLabel(m)}
                             </span>
 
@@ -442,7 +442,7 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
                             )}
 
                             {/* Priority badge */}
-                            <span className="font-hud text-[7px] px-1.5 py-0.5 rounded border uppercase tracking-wider bg-white/5 border-white/10 text-slate-400">
+                            <span className="font-hud text-[7px] px-1.5 py-0.5 rounded border uppercase tracking-wider bg-slate-100 border-slate-300 text-slate-700 dark:bg-white/5 dark:border-white/10 dark:text-slate-400">
                               {PRIORITY_EMOJI[m.priority] || '🟡'} {m.priority}
                             </span>
 
@@ -453,12 +453,12 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
                         </div>
                       </div>
 
-                      <ChevronRight className="w-4 h-4 text-slate-600 group-hover:text-[#00f0ff] transition-colors shrink-0 mt-1" />
+                      <ChevronRight className="w-4 h-4 text-slate-400 dark:text-slate-600 group-hover:text-sky-700 dark:group-hover:text-[#00f0ff] transition-colors shrink-0 mt-1" />
                     </div>
 
                     {/* Description */}
                     {m.description && (
-                      <p className="font-body text-[10px] sm:text-[11px] text-slate-400 leading-relaxed mb-3 line-clamp-1">
+                      <p className="font-body text-[10px] sm:text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed mb-3 line-clamp-1">
                         {m.description}
                       </p>
                     )}
@@ -467,8 +467,8 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
                     <div className="flex items-center gap-4 sm:gap-5 flex-wrap mb-1">
                       {/* Time logged */}
                       <div className="flex items-center gap-1.5">
-                        <Clock className="w-3 h-3 text-[#00f0ff]/60" />
-                        <span className="font-data text-[10px] text-slate-300 font-bold">
+                        <Clock className="w-3 h-3 text-sky-600 dark:text-[#00f0ff]/60" />
+                        <span className="font-data text-[10px] text-slate-800 dark:text-slate-300 font-bold">
                           {formatHours(m.minutesLogged)}
                         </span>
                         <span className="font-data text-[8px] text-slate-500">logged</span>
@@ -477,8 +477,8 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
                       {/* Target info */}
                       {targetLabel && (
                         <div className="flex items-center gap-1.5">
-                          <Target className="w-3 h-3 text-amber-400/60" />
-                          <span className="font-data text-[10px] text-amber-300 font-bold">
+                          <Target className="w-3 h-3 text-amber-600 dark:text-amber-400/60" />
+                          <span className="font-data text-[10px] text-amber-800 dark:text-amber-300 font-bold">
                             {targetLabel}
                           </span>
                         </div>
@@ -487,8 +487,8 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
                       {/* Streak */}
                       {m.streakData && m.streakData.currentStreak > 0 && (
                         <div className="flex items-center gap-1">
-                          <Flame className="w-3 h-3 text-orange-400/80" />
-                          <span className="font-data text-[10px] text-orange-300 font-bold">
+                          <Flame className="w-3 h-3 text-orange-600 dark:text-orange-400/80" />
+                          <span className="font-data text-[10px] text-orange-800 dark:text-orange-300 font-bold">
                             {m.streakData.currentStreak}
                           </span>
                           <span className="font-data text-[8px] text-slate-500">days</span>
@@ -499,10 +499,10 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
                       {deadlineLabel && (
                         <div className="flex items-center gap-1.5">
                           <CalendarClock
-                            className={`w-3 h-3 ${isOverdue ? 'text-rose-400/60' : 'text-amber-400/60'}`}
+                            className={`w-3 h-3 ${isOverdue ? 'text-rose-600 dark:text-rose-400/60' : 'text-amber-600 dark:text-amber-400/60'}`}
                           />
                           <span
-                            className={`font-data text-[10px] font-bold ${isOverdue ? 'text-rose-400' : 'text-slate-300'}`}
+                            className={`font-data text-[10px] font-bold ${isOverdue ? 'text-rose-700 dark:text-rose-400' : 'text-slate-800 dark:text-slate-300'}`}
                           >
                             {deadlineLabel}
                           </span>
@@ -517,9 +517,9 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
                         >
                           <span
                             className="w-2 h-2 rounded-full shrink-0"
-                            style={{ backgroundColor: m.project.color || '#00f0ff' }}
+                            style={{ backgroundColor: m.project.color || '#0284c7' }}
                           />
-                          <span className="font-hud text-[8px] uppercase tracking-wider text-slate-400 hover:text-[#00f0ff] transition-colors">
+                          <span className="font-hud text-[8px] uppercase tracking-wider text-slate-600 dark:text-slate-400 hover:text-sky-700 dark:hover:text-[#00f0ff] transition-colors font-semibold">
                             {m.project.title}
                           </span>
                         </Link>
@@ -529,17 +529,17 @@ export const MissionsListClient: React.FC<Props> = ({ data }) => {
                     {/* Progress bar */}
                     {m.computedProgress > 0 && (
                       <div className="mt-2 flex items-center gap-2">
-                        <div className="flex-1 h-1.5 rounded-full bg-black/60 border border-white/5 overflow-hidden">
+                        <div className="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-black/60 border border-slate-300/60 dark:border-white/5 overflow-hidden">
                           <div
                             className="h-full rounded-full transition-all duration-500"
                             style={{
                               width: `${Math.min(100, m.computedProgress)}%`,
                               backgroundColor: projectColor,
-                              boxShadow: `0 0 6px ${projectColor}60`,
+                              boxShadow: `0 0 6px ${projectColor}45`,
                             }}
                           />
                         </div>
-                        <span className="font-data text-[8px] text-slate-500 w-8 text-right shrink-0">
+                        <span className="font-data text-[8px] text-slate-600 dark:text-slate-500 w-8 text-right shrink-0">
                           {Math.round(m.computedProgress)}%
                         </span>
                       </div>
