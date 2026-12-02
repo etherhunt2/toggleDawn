@@ -179,7 +179,7 @@ export const ProjectsListClient: React.FC<Props> = ({ data }) => {
     <div className="hud-bg min-h-screen text-slate-900 dark:text-slate-100 font-body">
       <div className="scanline-overlay" />
 
-      <div className="relative z-10 max-w-5xl mx-auto px-3 sm:px-6 py-6 sm:py-8 pb-32">
+      <div className="relative z-10 max-w-5xl mx-auto px-3 sm:px-6 pt-6 sm:pt-8 pb-32 sm:pb-36">
         {/* Back Navigation */}
         <Link
           href="/"

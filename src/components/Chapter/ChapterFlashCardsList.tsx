@@ -59,7 +59,7 @@ export const ChapterFlashCardsList: React.FC<ChapterFlashCardsListProps> = ({
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       {flashCards.map((card, index) => {
         const meta = CONTENT_TYPE_META[card.contentType] || CONTENT_TYPE_META.text
         const Icon = meta.icon
@@ -68,7 +68,7 @@ export const ChapterFlashCardsList: React.FC<ChapterFlashCardsListProps> = ({
         return (
           <div
             key={card.id}
-            className="flex items-center justify-between gap-4 p-4 rounded-xl border border-slate-200 dark:border-border bg-white/90 dark:bg-card/70 hover:border-sky-500 dark:hover:border-primary shadow-xs hover:shadow-md dark:shadow-none transition-all group"
+            className="min-w-0 overflow-hidden flex items-center justify-between gap-3 sm:gap-4 p-4 rounded-xl border border-slate-200 dark:border-border bg-white/90 dark:bg-card/70 hover:border-sky-500 dark:hover:border-primary shadow-xs hover:shadow-md dark:shadow-none transition-all group"
           >
             <Link href={detailHref} className="flex-1 min-w-0 flex items-start gap-4">
               <span className="text-2xl font-bold text-slate-400 dark:text-muted-foreground group-hover:text-sky-600 dark:group-hover:text-primary w-10 text-center shrink-0 pt-0.5 transition-colors">

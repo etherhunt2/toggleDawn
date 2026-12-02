@@ -235,7 +235,7 @@ export const FlashCardDetailClient: React.FC<FlashCardDetailClientProps> = ({
   const backLabel = card.chapter ? `Back to ${card.chapter.title}` : 'Back to Flash Cards'
 
   return (
-    <main className="pt-16 pb-24">
+    <main className="pt-16 pb-32 sm:pb-36">
       <article className="container py-12 max-w-3xl mx-auto">
         <DetailTopActionsBar
           breadcrumbs={breadcrumbs}

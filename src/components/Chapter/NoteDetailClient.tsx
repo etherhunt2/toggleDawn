@@ -150,7 +150,7 @@ export const NoteDetailClient: React.FC<NoteDetailClientProps> = ({
   const backHref = `/books/${encodeURIComponent(note.book.slug)}/${encodeURIComponent(note.chapter.slug)}`
 
   return (
-    <main className="pt-16 pb-24">
+    <main className="pt-16 pb-32 sm:pb-36">
       <article className="container py-12 max-w-3xl mx-auto">
         <DetailTopActionsBar
           breadcrumbs={breadcrumbs}

@@ -322,7 +322,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
 
   if (!mounted) {
     return (
-      <div className="hud-bg min-h-screen pb-32 text-slate-800 dark:text-slate-100 font-body">
+      <div className="hud-bg min-h-screen pb-32 sm:pb-36 text-slate-800 dark:text-slate-100 font-body">
         <div className="scanline-overlay pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
           <div className="relative rounded-2xl p-6 bg-white/95 dark:bg-gradient-to-r dark:from-[#060e1a]/95 dark:via-[#09152a]/90 dark:to-[#060e1a]/95 border border-slate-200 dark:border-[rgba(0,240,255,0.25)] h-36 flex items-center justify-between">
@@ -351,7 +351,7 @@ export const DraftsManager: React.FC<DraftsManagerProps> = ({
   }
 
   return (
-    <div className="hud-bg min-h-screen pb-32 text-slate-800 dark:text-slate-100 font-body">
+    <div className="hud-bg min-h-screen pb-32 sm:pb-36 text-slate-800 dark:text-slate-100 font-body">
       {/* Background HUD elements */}
       <div className="scanline-overlay pointer-events-none" />
 

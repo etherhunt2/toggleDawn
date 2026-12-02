@@ -6,7 +6,6 @@ import { ownOnly } from '../access/ownOnly'
 import { adminOnly, adminOnlyField, authenticatedField } from '../access/adminOnly'
 import { setOwner } from '../hooks/setOwner'
 import { computeMissionProgress } from '../hooks/computeMissionProgress'
-import { checkRole } from '../access/checkRole'
 import { withCacheHooks, CacheTTL } from '../lib/payloadCacheHooks'
 
 /**
@@ -31,7 +30,7 @@ import { withCacheHooks, CacheTTL } from '../lib/payloadCacheHooks'
  *   mission-planners.mission → missions.id  (reverse)
  *
  * Access control:
- *   - Normal users:  create / read-own / update-own / delete-own
+ *   - Normal users:  create / read-own / update-own (delete restricted to admin)
  *   - Admins:        full CRUD + admin-only fields (adminStatus, adminForcedProgress)
  */
 export const Missions: CollectionConfig = {
@@ -40,11 +39,8 @@ export const Missions: CollectionConfig = {
     create: authenticated,
     read: ownOnly,
     update: ownOnly,
-    delete: ({ req: { user } }) => {
-      if (!user) return false
-      if (checkRole('admin', user)) return true
-      return { owner: { equals: user.id } }
-    },
+    // Only admins can hard-delete missions from /super-master; users update status instead
+    delete: adminOnly,
   },
   admin: {
     useAsTitle: 'title',

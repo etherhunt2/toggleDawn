@@ -2,7 +2,7 @@ import React from 'react'
 
 export default function Loading() {
   return (
-    <div className="min-h-screen pt-20 pb-24 px-4 sm:px-6 max-w-7xl mx-auto animate-in fade-in duration-150">
+    <div className="min-h-screen pt-20 pb-32 sm:pb-36 px-4 sm:px-6 max-w-7xl mx-auto animate-in fade-in duration-150">
       {/* ── TOP HUD TELEMETRY SKELETON ── */}
       <div className="relative mb-6 p-4 rounded-2xl bg-white/90 dark:bg-[#060e1a]/80 border border-sky-300 dark:border-[#00f0ff]/20 backdrop-blur-xl shadow-md dark:shadow-[0_4px_24px_rgba(0,0,0,0.6)] overflow-hidden">
         <div className="absolute top-1 left-1 w-2.5 h-2.5 border-t-2 border-l-2 border-sky-500/60 dark:border-[#00f0ff]/60 rounded-tl pointer-events-none" />

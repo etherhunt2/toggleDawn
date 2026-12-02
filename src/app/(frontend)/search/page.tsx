@@ -34,7 +34,7 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
   const { q = '' } = (await searchParamsPromise) || {}
 
   return (
-    <div className="hud-bg min-h-screen pt-20 pb-24 text-slate-900 dark:text-slate-100">
+    <div className="hud-bg min-h-screen pt-20 pb-32 sm:pb-36 text-slate-900 dark:text-slate-100">
       <div className="scanline-overlay pointer-events-none" />
       <CodexSearchClient initialQuery={q} />
     </div>

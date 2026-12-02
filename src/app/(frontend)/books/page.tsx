@@ -49,7 +49,7 @@ export default async function BooksPage() {
   })
 
   return (
-    <main className="pt-16 pb-24">
+    <main className="pt-16 pb-32 sm:pb-36">
       <section className="container py-12">
         <h1 className="text-4xl font-bold mb-8">Study Books</h1>
 

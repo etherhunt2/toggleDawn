@@ -48,7 +48,7 @@ export default async function BookPage({ params: paramsPromise }: Args) {
   })
 
   return (
-    <main className="pt-16 pb-24">
+    <main className="pt-16 pb-32 sm:pb-36">
       <section className="container py-12">
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground">

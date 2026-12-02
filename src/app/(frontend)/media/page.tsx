@@ -61,7 +61,7 @@ export default async function MediaVaultPage() {
   const cfg = getB2Config()
 
   return (
-    <main className="pt-2 pb-24">
+    <main className="pt-2">
       <MediaVaultClient
         initialItems={initialItems}
         b2Status={{

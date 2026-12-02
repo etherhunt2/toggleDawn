@@ -279,7 +279,7 @@ export const MediaVaultClient: React.FC<MediaVaultClientProps> = ({
   )
 
   return (
-    <div className="hud-bg min-h-screen pb-32 text-slate-900 dark:text-slate-100 font-body">
+    <div className="hud-bg min-h-screen pb-32 sm:pb-36 text-slate-900 dark:text-slate-100 font-body">
       <div className="scanline-overlay pointer-events-none" />
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">

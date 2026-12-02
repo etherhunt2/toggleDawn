@@ -11,6 +11,7 @@ import { ScheduleView } from './ScheduleView'
 import { PieChartComponent } from './PieChart'
 import { FlashCardWidget } from './FlashCardWidget'
 import { GoogleTasksWidget } from './GoogleTasksWidget'
+import { MissionsWidget } from './MissionsWidget'
 import { DashboardSearchTerminal } from './DashboardSearchTerminal'
 import { OpsTimerManageModal } from './OpsTimer/OpsTimerManageModal'
 import { PomodoroRatingPrompt } from './OpsTimer/PomodoroRatingPrompt'
@@ -335,6 +336,21 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialData }) => {
                       onTaskCompleted={(title) =>
                         triggerReward(`TASK COMPLETE // ${title.slice(0, 32)}`, 20)
                       }
+                    />
+                  </div>
+
+                  {/* Top 3 Missions Feed with Active / Inactive / Completed Toggle */}
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className="w-1 h-4 bg-emerald-500/80 rounded-full" />
+                      <span className="font-hud text-[9px] sm:text-[10px] tracking-[3px] text-sky-800/85 dark:text-[#00f0ff]/60 uppercase font-semibold">
+                        Missions Overview
+                      </span>
+                    </div>
+                    <MissionsWidget
+                      missions={initialData?.missions}
+                      projects={initialData?.projects}
+                      timeLogs={initialData?.timeLogs}
                     />
                   </div>
                 </div>

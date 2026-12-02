@@ -6,7 +6,6 @@ import { ownOnly } from '../access/ownOnly'
 import { adminOnly, adminOnlyField, authenticatedField } from '../access/adminOnly'
 import { setOwner } from '../hooks/setOwner'
 import { computeProjectProgress } from '../hooks/computeProjectProgress'
-import { checkRole } from '../access/checkRole'
 import { withCacheHooks, CacheTTL } from '../lib/payloadCacheHooks'
 
 /**
@@ -31,13 +30,8 @@ export const Projects: CollectionConfig = {
     read: ownOnly,
     // Update: authenticated but field-level rules restrict sensitive fields to admin
     update: ownOnly,
-    // Only admins can hard-delete projects; users use status:'archived'
-    delete: ({ req: { user } }) => {
-      if (!user) return false
-      if (checkRole('admin', user)) return true
-      // Regular users can delete their own projects
-      return { owner: { equals: user.id } }
-    },
+    // Only admins can hard-delete projects from /super-master; users update status instead
+    delete: adminOnly,
   },
   admin: {
     useAsTitle: 'title',

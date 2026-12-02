@@ -39,11 +39,11 @@ export const ChapterNotesList: React.FC<ChapterNotesListProps> = ({
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       {notes.map((note, index) => (
         <div
           key={note.id}
-          className="flex items-center justify-between gap-4 p-4 rounded-xl border border-slate-200 dark:border-border bg-white/90 dark:bg-card/70 hover:border-sky-500 dark:hover:border-primary shadow-xs hover:shadow-md dark:shadow-none transition-all group"
+          className="min-w-0 overflow-hidden flex items-center justify-between gap-3 sm:gap-4 p-4 rounded-xl border border-slate-200 dark:border-border bg-white/90 dark:bg-card/70 hover:border-sky-500 dark:hover:border-primary shadow-xs hover:shadow-md dark:shadow-none transition-all group"
         >
           <Link
             href={`/books/${encodeURIComponent(bookSlug)}/${encodeURIComponent(chapterSlug)}/${encodeURIComponent(note.slug || String(note.id))}`}

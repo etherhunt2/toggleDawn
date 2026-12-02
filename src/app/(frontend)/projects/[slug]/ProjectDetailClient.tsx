@@ -218,7 +218,7 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
     <div className="hud-bg min-h-screen text-slate-800 dark:text-slate-100 font-body">
       <div className="scanline-overlay" />
 
-      <div className="relative z-10 max-w-4xl mx-auto px-3 sm:px-6 py-6 sm:py-8 pb-32">
+      <div className="relative z-10 max-w-4xl mx-auto px-3 sm:px-6 pt-6 sm:pt-8 pb-32 sm:pb-36">
         {/* Back Navigation */}
         <Link
           href="/"
@@ -545,7 +545,7 @@ export const ProjectDetailClient: React.FC<Props> = ({ data }) => {
                 return (
                   <Link
                     key={m.id}
-                    href={`/missions/${m.slug || m.id}`}
+                    href={`/mission/${m.slug || m.id}`}
                     className="block group"
                   >
                     <div className="flex items-center gap-3 px-3 py-3 rounded-xl bg-slate-100/80 dark:bg-black/30 border border-slate-200 dark:border-white/5 hover:border-sky-400 dark:hover:border-[#00f0ff]/40 hover:bg-slate-200/60 dark:hover:bg-black/50 transition-all">

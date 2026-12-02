@@ -133,7 +133,7 @@ export const PlannersListClient: React.FC<Props> = ({
   return (
     <div className="hud-bg min-h-screen text-slate-900 dark:text-slate-100 font-body">
       <div className="scanline-overlay" />
-      <div className="relative z-10 max-w-5xl mx-auto px-3 sm:px-6 py-6 sm:py-8 pb-32">
+      <div className="relative z-10 max-w-5xl mx-auto px-3 sm:px-6 pt-6 sm:pt-8 pb-32 sm:pb-36">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <Link
@@ -284,7 +284,7 @@ export const PlannersListClient: React.FC<Props> = ({
                   )}
                   {p.mission && (
                     <Link
-                      href={`/missions/${p.mission.slug || p.mission.id}`}
+                      href={`/mission/${p.mission.slug || p.mission.id}`}
                       className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 hover:text-purple-700 dark:bg-white/5 dark:border-white/10 text-[8px] font-data dark:text-slate-400 dark:hover:text-purple-400 transition-colors"
                     >
                       <Target className="w-2.5 h-2.5 text-purple-600 dark:text-purple-400" />

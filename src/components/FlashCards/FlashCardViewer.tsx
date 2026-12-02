@@ -267,7 +267,7 @@ export const FlashCardViewer: React.FC<FlashCardViewerProps> = ({ bookOptions })
   return (
     <div
       ref={containerRef}
-      className="hud-bg min-h-screen text-slate-900 dark:text-slate-100 flex flex-col"
+      className="hud-bg min-h-screen pt-16 sm:pt-20 text-slate-900 dark:text-slate-100 flex flex-col"
     >
       <div className="scanline-overlay" />
 
@@ -564,7 +564,7 @@ export const FlashCardViewer: React.FC<FlashCardViewerProps> = ({ bookOptions })
       {cards.length > 0 && (
         <div
           ref={progressRef}
-          className="relative z-20 border-t border-slate-200 dark:border-[#00f0ff]/10 bg-white/90 dark:bg-black/40 backdrop-blur-xl pb-20"
+          className="relative z-20 border-t border-slate-200 dark:border-[#00f0ff]/10 bg-white/90 dark:bg-black/40 backdrop-blur-xl pb-28 sm:pb-32"
         >
           <div className="max-w-5xl mx-auto px-4 py-3">
             <div className="flex items-center justify-between mb-2">

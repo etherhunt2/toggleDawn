@@ -120,7 +120,7 @@ export function SyncPageClient() {
   }
 
   return (
-    <main className="min-h-screen hud-bg relative pt-8 pb-28 px-4 md:px-8 text-slate-900 dark:text-slate-100">
+    <main className="min-h-screen hud-bg relative pt-24 pb-32 sm:pb-36 px-4 md:px-8 text-slate-900 dark:text-slate-100">
       <div className="scanline-overlay" />
 
       <div className="max-w-4xl mx-auto relative z-10">
